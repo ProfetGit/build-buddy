@@ -223,11 +223,11 @@ final class PickScenes {
         act(() -> {
             SaveScreen sv = (SaveScreen) screen();
             int ctrl = com.mojang.blaze3d.platform.InputConstants.MOD_CONTROL;
-            sv.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_Z, 0, ctrl));
+            sv.keyPressed(KeyPress.event(com.mojang.blaze3d.platform.InputConstants.KEY_Z, 0, ctrl));
             check("pick/Ctrl+Z puts the block back", sv.removedCount() == 0 && sv.captured().totalBlocks() == houseA[0], sv.removedCount() + " removed, " + sv.captured().totalBlocks() + " blocks");
-            sv.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_Y, 0, ctrl));
+            sv.keyPressed(KeyPress.event(com.mojang.blaze3d.platform.InputConstants.KEY_Y, 0, ctrl));
             check("pick/Ctrl+Y takes it out again", sv.removedCount() == 1 && sv.captured().totalBlocks() == houseA[0] - 1, sv.removedCount() + " removed");
-            sv.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_Z, 0, ctrl));
+            sv.keyPressed(KeyPress.event(com.mojang.blaze3d.platform.InputConstants.KEY_Z, 0, ctrl));
             Interaction.testModifiers = -1;
             io.github.profetgit.buildbuddy.ui.Ui.testMouse = null;
             check("pick/undone: what is saved is the whole build again", sv.captured().totalBlocks() == houseA[0], sv.captured().totalBlocks() + " blocks");
@@ -237,7 +237,7 @@ final class PickScenes {
         });
         waitTicks(12);
         shot("pick_5_save");
-        act(() -> screen().keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0)));
+        act(() -> screen().keyPressed(KeyPress.event(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0)));
         until("pick/saved", 300, () -> SaveScreen.lastSaved != null);
         waitTicks(6);
         act(() -> check("pick/the tool ends after saving", screen() == null && Placements.mode() == Placements.Mode.IDLE, "mode " + Placements.mode()));
@@ -301,7 +301,7 @@ final class PickScenes {
         });
         waitTicks(4);
         shot("pick_6_save_no_plants");
-        act(() -> screen().keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0)));
+        act(() -> screen().keyPressed(KeyPress.event(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0)));
         until("pick/saved again", 300, () -> SaveScreen.lastSaved != null);
         act(() -> {
             try {
@@ -386,7 +386,7 @@ final class PickScenes {
         shot("pick_8_tree_gone");
         act(() -> {
             SaveScreen sv = (SaveScreen) screen();
-            sv.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_Z, 0, com.mojang.blaze3d.platform.InputConstants.MOD_CONTROL));
+            sv.keyPressed(KeyPress.event(com.mojang.blaze3d.platform.InputConstants.KEY_Z, 0, com.mojang.blaze3d.platform.InputConstants.MOD_CONTROL));
             check("pick/Ctrl+Z puts the whole tree back at once", sv.removedCount() == 0, sv.removedCount() + " removed");
         });
         until("pick/the tree is drawn again", 200, () -> ((SaveScreen) screen()).preview().current());

@@ -109,7 +109,11 @@ public final class Ghost {
         int bakedVersion = -1, bakingVersion;
         GpuBuffer buffer;
         /** The vertex format the mesh in the buffer was written in (null when there is no mesh). */
+        //? if >=26.4 {
+        /*com.mojang.blaze3d.vertex.VertexFormat meshFormat;
+        *///?} else {
         com.mojang.renderpearl.api.vertex.VertexFormat meshFormat;
+        //?}
         /** Failed bakes or uploads so far, and when the last one was: a failed section is tried again after a while, a few times. */
         int failures;
         long failedNs;
@@ -169,7 +173,11 @@ public final class Ghost {
         boolean exact;
         int bakedVersion = -1, bakingVersion;
         GpuBuffer buffer;
+        //? if >=26.4 {
+        /*com.mojang.blaze3d.vertex.VertexFormat meshFormat;
+        *///?} else {
         com.mojang.renderpearl.api.vertex.VertexFormat meshFormat;
+        //?}
         int indexCount, quads;
 
         Cap(boolean top, int layer) {

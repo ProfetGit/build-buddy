@@ -4,7 +4,11 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
+//? if >=26.4 {
+/*import com.mojang.blaze3d.vertex.VertexFormat;
+*///?} else {
 import com.mojang.renderpearl.api.vertex.VertexFormat;
+//?}
 import io.github.profetgit.buildbuddy.verify.Verifier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -34,7 +38,11 @@ final class SectionMesher {
      * the end of each layer; {@code wetQuads} (null when nothing stands in water) is the same for the quads that come after them
      * and belong to blocks standing in water, which are drawn before the water is.
      */
+    //? if >=26.4 {
+    /*record Baked(MeshData mesh, ByteBufferBuilder bytes, int quads, int[] layerQuads, int[] wetQuads, VertexFormat format) implements AutoCloseable {
+    *///?} else {
     record Baked(MeshData mesh, ByteBufferBuilder bytes, int quads, int[] layerQuads, int[] wetQuads) implements AutoCloseable {
+    //?}
         @Override
         public void close() {
             mesh.close();
@@ -43,7 +51,11 @@ final class SectionMesher {
     }
 
     /** A cap mesh: the quads of one layer that the layer next to it hides in the whole build. */
+    //? if >=26.4 {
+    /*record BakedCap(MeshData mesh, ByteBufferBuilder bytes, int quads, VertexFormat format) implements AutoCloseable {
+    *///?} else {
     record BakedCap(MeshData mesh, ByteBufferBuilder bytes, int quads) implements AutoCloseable {
+    //?}
         @Override
         public void close() {
             mesh.close();
@@ -84,7 +96,11 @@ final class SectionMesher {
             ps.pushPose();
             ps.translate(x, y, z);
             if (tint[0] != 0) {
+                //? if >=26.4 {
+                /*instance.setColor(net.minecraft.util.ARGB.multiply(instance.getColor(), tint[0]));
+                *///?} else {
                 instance.multiplyColor(tint[0]);
+                //?}
                 ps.translate(0.5f, 0.5f, 0.5f);
                 ps.scale(WRONG_GROW, WRONG_GROW, WRONG_GROW);
                 ps.translate(-0.5f, -0.5f, -0.5f);
@@ -123,7 +139,11 @@ final class SectionMesher {
             bytes.close();
             return null;
         }
+        //? if >=26.4 {
+        /*return new Baked(mesh, bytes, quads[0], layerQuads, wetQuads != null && wetQuads[h] > wetQuads[0] ? wetQuads : null, format);
+        *///?} else {
         return new Baked(mesh, bytes, quads[0], layerQuads, wetQuads != null && wetQuads[h] > wetQuads[0] ? wetQuads : null);
+        //?}
     }
 
     /**
@@ -154,7 +174,11 @@ final class SectionMesher {
             ps.pushPose();
             ps.translate(x, y, z);
             if (tint[0] != 0) {
+                //? if >=26.4 {
+                /*instance.setColor(net.minecraft.util.ARGB.multiply(instance.getColor(), tint[0]));
+                *///?} else {
                 instance.multiplyColor(tint[0]);
+                //?}
                 ps.translate(0.5f, 0.5f, 0.5f);
                 ps.scale(WRONG_GROW, WRONG_GROW, WRONG_GROW);
                 ps.translate(-0.5f, -0.5f, -0.5f);
@@ -190,6 +214,10 @@ final class SectionMesher {
             bytes.close();
             return null;
         }
+        //? if >=26.4 {
+        /*return new BakedCap(mesh, bytes, quads[0], format);
+        *///?} else {
         return new BakedCap(mesh, bytes, quads[0]);
+        //?}
     }
 }

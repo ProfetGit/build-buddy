@@ -159,7 +159,11 @@ public final class BlockLook {
             return new Look(new Tex[]{t, t, t, t, t, t}, null, true);
         }
         // a banner has no baked model (the game draws it with its own renderer): a pole and a flag of its colour are built here
+        //? if >=26.4 {
+        /*if (s.getBlock() instanceof net.minecraft.world.level.block.AbstractBannerBlock banner) return banner(s, net.minecraft.util.CommonColors.TEXTURE_TINT_COLORS.pick(banner.getColor()) | 0xFF000000);
+        *///?} else {
         if (s.getBlock() instanceof net.minecraft.world.level.block.AbstractBannerBlock banner) return banner(s, banner.getColor().getTextureDiffuseColor() | 0xFF000000);
+        //?}
         BlockStateModel model = models.get(s);
         List<BlockStateModelPart> parts = new ArrayList<>();
         model.collectParts(RandomSource.create(42L), parts);

@@ -128,13 +128,22 @@ public abstract class LevelRendererMixin {
         method = "executeClassicTransparency",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;executeTranslucent(Lcom/mojang/renderpearl/api/commands/RenderPass;)V")
     )
+    //? if >=26.4 {
+    /*private void buildbuddy$ghostInWater(ChunkSectionsToRender chunkSectionsToRender, ChunkSectionsToRender.ImprovedFogTextures improvedFogTextures,
+                                         FeatureRenderDispatcher.PreparedFrame featureFrame, RenderPass renderPass, boolean hasWaterMask, CallbackInfo ci) {
+    *///?} else {
     private void buildbuddy$ghostInWater(ChunkSectionsToRender chunkSectionsToRender, FeatureRenderDispatcher.PreparedFrame featureFrame, RenderPass renderPass, CallbackInfo ci) {
+    //?}
         GhostRenderer.drawEarly(renderPass);
     }
 
     /** With improved transparency the water goes in through its own passes: the blocks in water are drawn just before them. */
     @Inject(method = "executeOit", at = @At("HEAD"))
+    //? if >=26.4 {
+    /*private void buildbuddy$ghostInWaterOit(ChunkSectionsToRender chunkSectionsToRender, FeatureRenderDispatcher.PreparedFrame featureFrame, boolean hasWaterMask, CallbackInfo ci) {
+    *///?} else {
     private void buildbuddy$ghostInWaterOit(ChunkSectionsToRender chunkSectionsToRender, FeatureRenderDispatcher.PreparedFrame featureFrame, CallbackInfo ci) {
+    //?}
         GhostRenderer.drawEarly(Minecraft.getInstance().gameRenderer.mainRenderTarget());
     }
 
