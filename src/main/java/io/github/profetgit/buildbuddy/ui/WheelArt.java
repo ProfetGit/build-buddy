@@ -4,7 +4,11 @@ import com.mojang.blaze3d.platform.NativeImage;
 import io.github.profetgit.buildbuddy.BuildBuddy;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//? if >=26.4 {
+/*import io.github.profetgit.buildbuddy.compat.RenderPipelines;
+*///?} else {
 import net.minecraft.client.renderer.RenderPipelines;
+//?}
 import net.minecraft.resources.Identifier;
 
 /**
@@ -40,8 +44,16 @@ final class WheelArt {
         Minecraft mc = Minecraft.getInstance();
         baseTex = new Skin.Smooth("Build Buddy wheel", paint(n, size, r, false), false);
         wedgeTex = new Skin.Smooth("Build Buddy wheel wedge", paint(n, size, r, true), false);
+        //? if >=26.4 {
+        /*baseTex.register(BASE);
+        *///?} else {
         mc.getTextureManager().register(BASE, baseTex);
+        //?}
+        //? if >=26.4 {
+        /*wedgeTex.register(WEDGE);
+        *///?} else {
         mc.getTextureManager().register(WEDGE, wedgeTex);
+        //?}
         builtN = n;
         builtSize = size;
     }
@@ -50,6 +62,10 @@ final class WheelArt {
         if (baseTex != null) {
             Minecraft.getInstance().getTextureManager().release(BASE);
             Minecraft.getInstance().getTextureManager().release(WEDGE);
+            //? if >=26.4 {
+            /*baseTex.close();
+            wedgeTex.close();
+            *///?}
             baseTex = null;
             wedgeTex = null;
         }

@@ -307,7 +307,7 @@ final class UiScenes {
     }
 
     private static void key(int code) {
-        screen().keyPressed(new net.minecraft.client.input.KeyEvent(code, 0, 0));
+        screen().keyPressed(KeyPress.event(code, 0, 0));
     }
 
     /** The wheel cut for other numbers of tools, to see that the lines stay between the icons. */

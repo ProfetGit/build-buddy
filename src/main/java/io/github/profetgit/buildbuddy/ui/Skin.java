@@ -14,8 +14,16 @@ import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//? if >=26.4 {
+/*import io.github.profetgit.buildbuddy.compat.RenderPipelines;
+*///?} else {
 import net.minecraft.client.renderer.RenderPipelines;
+//?}
+//? if >=26.4 {
+/*import io.github.profetgit.buildbuddy.compat.DynamicTexture;
+*///?} else {
 import net.minecraft.client.renderer.texture.DynamicTexture;
+//?}
 import net.minecraft.resources.Identifier;
 
 /**
@@ -76,10 +84,18 @@ public final class Skin {
             NativeImage atlas = image("ui/atlas.png");
             texW = atlas.getWidth();
             texH = atlas.getHeight();
+            //? if >=26.4 {
+            /*new Smooth("Build Buddy atlas", atlas, false).register(ATLAS);
+            *///?} else {
             mc.getTextureManager().register(ATLAS, new Smooth("Build Buddy atlas", atlas, false));
+            //?}
             NativeImage hatch = image("ui/hatch.png");
             hatchPx = hatch.getWidth();
+            //? if >=26.4 {
+            /*new Smooth("Build Buddy hatch", hatch, true).register(HATCH);
+            *///?} else {
             mc.getTextureManager().register(HATCH, new Smooth("Build Buddy hatch", hatch, true));
+            //?}
             loaded = true;
         } catch (IOException | RuntimeException e) {
             failed = true;
@@ -102,7 +118,11 @@ public final class Skin {
             NativeImage sheet = image("ui/pixel.png");
             pixelW = sheet.getWidth();
             pixelH = sheet.getHeight();
+            //? if >=26.4 {
+            /*new Crisp("Build Buddy pixels", sheet).register(PIXEL);
+            *///?} else {
             Minecraft.getInstance().getTextureManager().register(PIXEL, new Crisp("Build Buddy pixels", sheet));
+            //?}
             pixelLoaded = true;
         } catch (IOException | RuntimeException e) {
             pixelFailed = true;

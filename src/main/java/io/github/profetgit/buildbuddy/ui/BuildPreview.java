@@ -7,8 +7,16 @@ import java.nio.ByteOrder;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//? if >=26.4 {
+/*import io.github.profetgit.buildbuddy.compat.RenderPipelines;
+*///?} else {
 import net.minecraft.client.renderer.RenderPipelines;
+//?}
+//? if >=26.4 {
+/*import io.github.profetgit.buildbuddy.compat.DynamicTexture;
+*///?} else {
 import net.minecraft.client.renderer.texture.DynamicTexture;
+//?}
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
@@ -280,7 +288,11 @@ public final class BuildPreview {
             NativeImage img = new NativeImage(tw, th, true);
             texture = new Skin.Smooth("Build Buddy build preview", img, false);
             textureId = Identifier.fromNamespaceAndPath(BuildBuddy.MOD_ID, "preview/" + System.nanoTime());
+            //? if >=26.4 {
+            /*texture.register(textureId);
+            *///?} else {
             mc.getTextureManager().register(textureId, texture);
+            //?}
             texW = tw;
             texH = th;
         }

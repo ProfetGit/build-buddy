@@ -46,7 +46,13 @@ public final class AutoDisclaimerScreen extends Screen {
     }
 
     @Override
+    //? if >=26.4 {
+    /*public void extractBackground(GuiGraphicsExtractor g) {
+        int mx = g.mouseX(), my = g.mouseY();
+        float a = net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+    *///?} else {
     public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float a) {
+    //?}
         g.fillGradient(0, 0, width, height, 0x40000000, 0x80000000);
     }
 
@@ -93,7 +99,13 @@ public final class AutoDisclaimerScreen extends Screen {
     }
 
     @Override
+    //? if >=26.4 {
+    /*public void extractRenderState(GuiGraphicsExtractor g) {
+        int rawX = g.mouseX(), rawY = g.mouseY();
+        float partial = net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+    *///?} else {
     public void extractRenderState(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
+    //?}
         Motion.frame();
         int mx = Ui.mx(rawX), my = Ui.my(rawY);
         double open = Motion.reduced() ? 1 : Math.min(1, (System.nanoTime() - openedNs) / 1e9 / 0.2);

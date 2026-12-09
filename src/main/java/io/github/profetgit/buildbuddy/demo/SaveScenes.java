@@ -258,13 +258,13 @@ final class SaveScenes {
         // no name: Enter does nothing
         act(() -> ((SaveScreen) screen()).setName(""));
         waitTicks(3);
-        act(() -> screen().keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0)));
+        act(() -> screen().keyPressed(KeyPress.event(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0)));
         waitTicks(4);
         act(() -> check("save/without a name Save does nothing", screen() instanceof SaveScreen s && !s.busy() && SaveScreen.lastSaved == null, "screen " + screen()));
         act(() -> ((SaveScreen) screen()).setName("Test Hut"));
         waitTicks(3);
         // Esc goes back to the box, Enter saves
-        act(() -> screen().keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE, 0, 0)));
+        act(() -> screen().keyPressed(KeyPress.event(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE, 0, 0)));
         waitTicks(4);
         act(() -> check("save/Esc goes back to the box", screen() == null && Selecting.box() != null && Placements.mode() == Placements.Mode.SELECT, "screen " + screen() + ", mode " + Placements.mode()));
         rightClick();
@@ -277,7 +277,7 @@ final class SaveScenes {
             s.setTags("hut, Wood");
         });
         waitTicks(4);
-        act(() -> screen().keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0)));
+        act(() -> screen().keyPressed(KeyPress.event(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0)));
         until("save/saved", 200, () -> SaveScreen.lastSaved != null);
         waitTicks(6);
         act(() -> check("save/the tool ends and the screen closes", screen() == null && Placements.mode() == Placements.Mode.IDLE && Selecting.box() == null, "screen " + screen() + ", mode " + Placements.mode()));
@@ -354,7 +354,7 @@ final class SaveScenes {
         });
         waitTicks(4);
         shot("save_8_second");
-        act(() -> screen().keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0)));
+        act(() -> screen().keyPressed(KeyPress.event(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0)));
         until("save/second saved", 200, () -> SaveScreen.lastSaved != null);
         act(() -> {
             try {

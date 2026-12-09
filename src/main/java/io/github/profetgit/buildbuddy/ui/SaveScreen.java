@@ -142,7 +142,13 @@ public final class SaveScreen extends Screen {
     }
 
     @Override
+    //? if >=26.4 {
+    /*public void extractBackground(GuiGraphicsExtractor g) {
+        int mx = g.mouseX(), my = g.mouseY();
+        float a = net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+    *///?} else {
     public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float a) {
+    //?}
         g.fillGradient(0, 0, width, height, 0x30000000, 0x70000000);
     }
 
@@ -432,7 +438,13 @@ public final class SaveScreen extends Screen {
     // ---- drawing
 
     @Override
+    //? if >=26.4 {
+    /*public void extractRenderState(GuiGraphicsExtractor g) {
+        int rawX = g.mouseX(), rawY = g.mouseY();
+        float partial = net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+    *///?} else {
     public void extractRenderState(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
+    //?}
         Motion.frame();
         int mx = Ui.mx(rawX), my = Ui.my(rawY);
         double open = Motion.reduced() ? 1 : Math.min(1, (System.nanoTime() - openedNs) / 1e9 / 0.22);
@@ -600,7 +612,11 @@ public final class SaveScreen extends Screen {
         f.setX(x + 4);
         f.setY(y + 13);
         f.setWidth(w - 8);
+        //? if >=26.4 {
+        /*f.extractRenderState(g);
+        *///?} else {
         f.extractRenderState(g, mx, my, partial);
+        //?}
         if (hint != null && f.getValue().isEmpty() && !f.isFocused()) Ui.text(g, hint, x + 6, y + 13, Ui.withAlpha(Ui.DIM, inner * 0.55f));
     }
 

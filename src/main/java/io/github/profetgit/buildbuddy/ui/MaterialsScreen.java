@@ -70,7 +70,13 @@ public final class MaterialsScreen extends Screen {
     }
 
     @Override
+    //? if >=26.4 {
+    /*public void extractBackground(GuiGraphicsExtractor g) {
+        int mx = g.mouseX(), my = g.mouseY();
+        float a = net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+    *///?} else {
     public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float a) {
+    //?}
         g.fillGradient(0, 0, width, height, 0x30000000, 0x70000000);
     }
 
@@ -223,7 +229,13 @@ public final class MaterialsScreen extends Screen {
     // ---- drawing
 
     @Override
+    //? if >=26.4 {
+    /*public void extractRenderState(GuiGraphicsExtractor g) {
+        int rawX = g.mouseX(), rawY = g.mouseY();
+        float partial = net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+    *///?} else {
     public void extractRenderState(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
+    //?}
         Motion.frame();
         int mx = Ui.mx(rawX), my = Ui.my(rawY);
         refresh();

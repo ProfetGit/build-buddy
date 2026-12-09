@@ -173,7 +173,7 @@ final class AutoScenes {
             check("auto/the panel's switch turns the next-block marker on", io.github.profetgit.buildbuddy.interaction.Interaction.guide, "guide " + io.github.profetgit.buildbuddy.interaction.Interaction.guide);
             SaveScenes.clickScreen(cs.anchor(4));
             check("auto/and off again", !io.github.profetgit.buildbuddy.interaction.Interaction.guide, "guide " + io.github.profetgit.buildbuddy.interaction.Interaction.guide);
-            screen().keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE, 0, 0));
+            screen().keyPressed(KeyPress.event(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE, 0, 0));
         });
         waitTicks(6);
 
@@ -394,7 +394,7 @@ final class AutoScenes {
         waitTicks(4);
         act(() -> check("auto/a click on it before then does nothing", screen() instanceof AutoDisclaimerScreen && !AutoBuilder.on(), String.valueOf(screen())));
         // Enter has the focus on "Keep it off"
-        act(() -> screen().keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0)));
+        act(() -> screen().keyPressed(KeyPress.event(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0)));
         waitTicks(4);
         act(() -> {
             check("auto/Enter keeps it off", screen() == null && !AutoBuilder.on(), String.valueOf(screen()));

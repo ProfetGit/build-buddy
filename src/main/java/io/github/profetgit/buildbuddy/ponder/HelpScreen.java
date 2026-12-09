@@ -62,7 +62,13 @@ public final class HelpScreen extends Screen {
     }
 
     @Override
+    //? if >=26.4 {
+    /*public void extractBackground(GuiGraphicsExtractor g) {
+        int mx = g.mouseX(), my = g.mouseY();
+        float a = net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+    *///?} else {
     public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float a) {
+    //?}
         g.fillGradient(0, 0, width, height, 0x40000000, 0x80000000);
     }
 
@@ -121,7 +127,13 @@ public final class HelpScreen extends Screen {
     }
 
     @Override
+    //? if >=26.4 {
+    /*public void extractRenderState(GuiGraphicsExtractor g) {
+        int rawX = g.mouseX(), rawY = g.mouseY();
+        float partial = net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+    *///?} else {
     public void extractRenderState(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
+    //?}
         Motion.frame();
         int mx = Ui.mx(rawX), my = Ui.my(rawY);
         refresh();
@@ -136,7 +148,11 @@ public final class HelpScreen extends Screen {
         Ui.inset(g, sbx, py + 5, 124, 14);
         search.setX(sbx + 4);
         search.setY(py + 7);
+        //? if >=26.4 {
+        /*search.extractRenderState(g);
+        *///?} else {
         search.extractRenderState(g, mx, my, partial);
+        //?}
         if (search.getValue().isEmpty()) Ui.text(g, "Search lessons", sbx + 12, py + 8, Ui.withAlpha(Ui.DIM, inner * 0.8f));
 
         int top = listTop(), bottom = listBottom();

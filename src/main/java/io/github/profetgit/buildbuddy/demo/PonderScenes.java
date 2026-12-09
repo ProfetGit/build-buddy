@@ -46,7 +46,7 @@ final class PonderScenes {
     }
 
     private static void key(int code) {
-        screen().keyPressed(new net.minecraft.client.input.KeyEvent(code, 0, 0));
+        screen().keyPressed(KeyPress.event(code, 0, 0));
     }
 
     private static void cleanup() {

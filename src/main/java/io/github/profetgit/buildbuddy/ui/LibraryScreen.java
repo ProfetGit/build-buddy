@@ -17,8 +17,16 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+//? if >=26.4 {
+/*import io.github.profetgit.buildbuddy.compat.RenderPipelines;
+*///?} else {
 import net.minecraft.client.renderer.RenderPipelines;
+//?}
+//? if >=26.4 {
+/*import io.github.profetgit.buildbuddy.compat.DynamicTexture;
+*///?} else {
 import net.minecraft.client.renderer.texture.DynamicTexture;
+//?}
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -82,7 +90,13 @@ public final class LibraryScreen extends Screen {
     }
 
     @Override
+    //? if >=26.4 {
+    /*public void extractBackground(GuiGraphicsExtractor g) {
+        int mx = g.mouseX(), my = g.mouseY();
+        float a = net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+    *///?} else {
     public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float a) {
+    //?}
         g.fillGradient(0, 0, width, height, 0x30000000, 0x70000000);
     }
 
@@ -167,7 +181,11 @@ public final class LibraryScreen extends Screen {
         }
         Skin.Smooth tex = new Skin.Smooth("Build Buddy library preview", img, false);
         Identifier id = Identifier.fromNamespaceAndPath(BuildBuddy.MOD_ID, "library/" + Integer.toHexString(System.identityHashCode(e)) + "_" + System.nanoTime());
+        //? if >=26.4 {
+        /*tex.register(id);
+        *///?} else {
         minecraft.getTextureManager().register(id, tex);
+        //?}
         DynamicTexture old = owned.put(e, tex);
         if (old != null) old.close();
         textures.put(e, id);
@@ -176,7 +194,13 @@ public final class LibraryScreen extends Screen {
     }
 
     @Override
+    //? if >=26.4 {
+    /*public void extractRenderState(GuiGraphicsExtractor g) {
+        int rawX = g.mouseX(), rawY = g.mouseY();
+        float partial = net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+    *///?} else {
     public void extractRenderState(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
+    //?}
         Motion.frame();
         int mx = Ui.mx(rawX), my = Ui.my(rawY);
         lastMx = mx;
@@ -194,7 +218,11 @@ public final class LibraryScreen extends Screen {
         Ui.inset(g, sbx, py + 5, 124, 14);
         search.setX(sbx + 4);
         search.setY(py + 7);
+        //? if >=26.4 {
+        /*search.extractRenderState(g);
+        *///?} else {
         search.extractRenderState(g, mx, my, partial);
+        //?}
         if (search.getValue().isEmpty()) Ui.text(g, "Name or tag", sbx + 12, py + 8, Ui.withAlpha(Ui.DIM, inner * 0.8f));
 
         // sort tabs

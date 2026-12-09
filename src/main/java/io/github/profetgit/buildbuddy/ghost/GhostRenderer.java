@@ -5,8 +5,13 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
+//? if >=26.4 {
+/*import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.vertex.VertexFormat;
+*///?} else {
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.vertex.VertexFormat;
+//?}
 import io.github.profetgit.buildbuddy.BuildBuddy;
 import io.github.profetgit.buildbuddy.blueprint.Blueprint;
 import io.github.profetgit.buildbuddy.placement.Placement;
@@ -596,7 +601,11 @@ public final class GhostRenderer {
         SectionMesher.BakedCap b = c.baked;
         c.baked = null;
         c.bakedVersion = c.bakingVersion;
+        //? if >=26.4 {
+        /*if (b != null && liveFormat != null && !sameFormat(b.format(), liveFormat)) {
+        *///?} else {
         if (b != null && liveFormat != null && !sameFormat(b.mesh().drawState().format(), liveFormat)) {
+        //?}
             b.close();
             c.state = Ghost.Section.IDLE;
             return;
@@ -615,7 +624,11 @@ public final class GhostRenderer {
             if (c.buffer != null) c.buffer.close();
             c.buffer = fresh;
             c.indexCount = b.mesh().drawState().indexCount();
+            //? if >=26.4 {
+            /*c.meshFormat = b.format();
+            *///?} else {
             c.meshFormat = b.mesh().drawState().format();
+            //?}
             c.quads = b.quads();
             //? if >=26.3 {
             RenderSystem.getSequentialBuffer(SectionMesher.renderType().primitiveTopology()).requestIndexCount(c.indexCount);
@@ -819,7 +832,11 @@ public final class GhostRenderer {
             return 0;
         }
         // made for a layout that is no longer the one drawn (a shader pack was switched while it baked): throw it away and bake again
+        //? if >=26.4 {
+        /*if (liveFormat != null && !sameFormat(b.format(), liveFormat)) {
+        *///?} else {
         if (liveFormat != null && !sameFormat(b.mesh().drawState().format(), liveFormat)) {
+        //?}
             b.close();
             s.state = Ghost.Section.IDLE;
             return 0;
@@ -830,7 +847,11 @@ public final class GhostRenderer {
             if (s.buffer != null) s.buffer.close();
             s.buffer = fresh;
             s.indexCount = b.mesh().drawState().indexCount();
+            //? if >=26.4 {
+            /*s.meshFormat = b.format();
+            *///?} else {
             s.meshFormat = b.mesh().drawState().format();
+            //?}
             s.quads = b.quads();
             s.layerQuads = b.layerQuads();
             s.wetQuads = b.wetQuads();
@@ -857,8 +878,13 @@ public final class GhostRenderer {
     /** Draws the items in a render pass of their own on the main target; false when the pipeline is not (yet) the layout the meshes are in. */
     private static boolean drawOwnPass(RenderTarget target, List<DrawItem> items) {
         if (!pipelineFits()) return false;
+        //? if >=26.4 {
+        /*try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+            () -> "Build Buddy ghost", net.minecraft.client.renderer.RenderPassLayouts.COLOR_DEPTH, target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
+        *///?} else {
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
             () -> "Build Buddy ghost", target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
+        //?}
             RenderSystem.bindDefaultUniforms(pass);
             return drawItems(pass, items);
         }
@@ -866,7 +892,12 @@ public final class GhostRenderer {
 
     /** The pipeline must expect the layout the meshes were written in; if it moved on this very frame, wait for the next. */
     private static boolean pipelineFits() {
+        //? if >=26.4 {
+        /*RenderPipeline pipeline = SectionMesher.renderType().prepare().pipelineProvider().apply(null);
+        if (pipeline == null) return false;
+        *///?} else {
         RenderPipeline pipeline = SectionMesher.renderType().prepare().pipeline();
+        //?}
         VertexFormat expected = pipeline.getVertexFormatBinding(0);
         return expected == null || liveFormat == null || sameFormat(expected, liveFormat);
     }
@@ -874,11 +905,20 @@ public final class GhostRenderer {
     /** Draws the items in an open pass (the default uniforms are bound); false when the layout does not fit. */
     private static boolean drawItems(RenderPass pass, List<DrawItem> items) {
         PreparedRenderType prepared = SectionMesher.renderType().prepare();
+        //? if >=26.4 {
+        /*RenderPipeline pipeline = prepared.pipelineProvider().apply(null);
+        if (pipeline == null) return false;
+        *///?} else {
         RenderPipeline pipeline = prepared.pipeline();
+        //?}
         VertexFormat expected = pipeline.getVertexFormatBinding(0);
         if (expected != null && liveFormat != null && !sameFormat(expected, liveFormat)) return false;
         var index = RenderSystem.getSequentialBuffer(SectionMesher.renderType().primitiveTopology());
+        //? if >=26.4 {
+        /*pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, pass.activeSubpass()));
+        *///?} else {
         pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+        //?}
         for (PreparedRenderType.Texture t : prepared.textures()) pass.setUniform(t.name(), t.textureView(), t.sampler());
         for (DrawItem it : items) {
             pass.setUniform("DynamicTransforms", it.transforms());
