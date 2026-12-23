@@ -1,5 +1,6 @@
 package io.github.profetgit.buildbuddy.ponder;
 
+import io.github.profetgit.buildbuddy.blueprint.Nbt;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -60,11 +61,11 @@ class ShippedLessonsTest {
                 assertTrue(io.github.profetgit.buildbuddy.ponder.PonderLooks.known(spec), s.id + ": unknown block " + spec);
                 CompoundTag given = SchematicReader.stateTag(spec);
                 CompoundTag written = NbtUtils.writeBlockState(PaletteEntry.read(given).state());
-                CompoundTag props = given.getCompoundOrEmpty("Properties");
+                CompoundTag props = Nbt.getCompoundOrEmpty(given, "Properties");
                 // 26.3 writes {id, properties}, 26.2 {Name, Properties}
-                CompoundTag out = written.contains("properties") ? written.getCompoundOrEmpty("properties") : written.getCompoundOrEmpty("Properties");
-                for (String k : props.keySet()) {
-                    assertEquals(props.getStringOr(k, ""), out.getStringOr(k, "?"), s.id + ": " + spec + " property " + k + " does not mean what it says");
+                CompoundTag out = written.contains("properties") ? Nbt.getCompoundOrEmpty(written, "properties") : Nbt.getCompoundOrEmpty(written, "Properties");
+                for (String k : Nbt.keys(props)) {
+                    assertEquals(Nbt.getStringOr(props, k, ""), Nbt.getStringOr(out, k, "?"), s.id + ": " + spec + " property " + k + " does not mean what it says");
                 }
             }
         }

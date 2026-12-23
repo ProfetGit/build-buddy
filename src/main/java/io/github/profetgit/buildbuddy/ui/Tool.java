@@ -116,7 +116,11 @@ public enum Tool {
         if (Placements.all().isEmpty()) return "Place a blueprint first: open the Library.";
         if (p == null) return "Pick the build you work on: aim at it and tap " + Ui.keyName(io.github.profetgit.buildbuddy.interaction.Keys.MAIN) + ".";
         if (!p.locked) return "Click to put the blueprint down first.";
+        if (p.status == Placement.Status.MISSING) return "The file of " + p.name + " is gone.";
+        if (p.status == Placement.Status.FAILED) return "The file of " + p.name + " cannot be read.";
         if (!p.ready()) return "The blueprint is still loading.";
+        if (!Interaction.here(Minecraft.getInstance(), p)) return p.name + " is in " + Interaction.dimensionName(p.dimension) + ". Aim at a build here and tap " + Ui.keyName(io.github.profetgit.buildbuddy.interaction.Keys.MAIN) + ".";
+        if (!p.visible) return p.name + " is hidden. Show it in the Library, under Placed.";
         if (GhostRenderer.verifierOf(p) == null) return "Still checking the world.";
         return "";
     }

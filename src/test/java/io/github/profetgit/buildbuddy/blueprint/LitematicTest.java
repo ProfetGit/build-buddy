@@ -148,10 +148,10 @@ class LitematicTest {
         Region r = bp.regions.get(0);
         assertEquals(1, r.blockEntities.size());
         CompoundTag te = r.blockEntities.get(0);
-        assertEquals(1, te.getIntOr("x", -1));
-        assertEquals(0, te.getIntOr("y", -1));
-        assertEquals(0, te.getIntOr("z", -1));
-        assertFalse(te.getListOrEmpty("Items").isEmpty() && te.getCompoundOrEmpty("components").isEmpty(), "the chest's contents should still be there: " + te);
+        assertEquals(1, Nbt.getIntOr(te, "x", -1));
+        assertEquals(0, Nbt.getIntOr(te, "y", -1));
+        assertEquals(0, Nbt.getIntOr(te, "z", -1));
+        assertFalse(Nbt.getListOrEmpty(te, "Items").isEmpty() && Nbt.getCompoundOrEmpty(te, "components").isEmpty(), "the chest's contents should still be there: " + te);
     }
 
     @Test
@@ -170,7 +170,7 @@ class LitematicTest {
         Region r2 = again.regions.get(0);
         assertTrue(r2.at(1, 0, 0).unknown());
         assertEquals("othermod:gadget", r2.at(1, 0, 0).name());
-        assertEquals("fast", r2.at(1, 0, 0).source().getCompoundOrEmpty("Properties").getStringOr("mode", r2.at(1, 0, 0).source().getCompoundOrEmpty("properties").getStringOr("mode", "?")));
+        assertEquals("fast", Nbt.getStringOr(Nbt.getCompoundOrEmpty(r2.at(1, 0, 0).source(), "Properties"), "mode", Nbt.getStringOr(Nbt.getCompoundOrEmpty(r2.at(1, 0, 0).source(), "properties"), "mode", "?")));
     }
 
     private static Blueprint roundTrip(Blueprint bp) throws IOException {
@@ -233,9 +233,9 @@ class LitematicTest {
     void writerPutsAirFirst() {
         Region r = new Region("r", 0, 0, 0, 2, 1, 1, new PaletteEntry[]{PaletteEntry.of(Blocks.STONE.defaultBlockState()), PaletteEntry.AIR}, new short[]{0, 1}, new ArrayList<>());
         CompoundTag tag = LitematicWriter.toTag(new Blueprint(Blueprint.Metadata.of("a"), List.of(r)));
-        ListTag palette = tag.getCompoundOrEmpty("Regions").getCompoundOrEmpty("r").getListOrEmpty("BlockStatePalette");
-        CompoundTag first = palette.getCompoundOrEmpty(0);
-        assertEquals("minecraft:air", first.getString("id").orElseGet(() -> first.getStringOr("Name", "")));
+        ListTag palette = Nbt.getListOrEmpty(Nbt.getCompoundOrEmpty(Nbt.getCompoundOrEmpty(tag, "Regions"), "r"), "BlockStatePalette");
+        CompoundTag first = Nbt.getCompoundOrEmpty(palette, 0);
+        assertEquals("minecraft:air", Nbt.getString(first, "id").orElseGet(() -> Nbt.getStringOr(first, "Name", "")));
         assertEquals(2, palette.size());
     }
 
@@ -243,14 +243,14 @@ class LitematicTest {
     void damagedFilesGetAPlayerMessage() throws IOException {
         short[] blocks = new short[8];
         CompoundTag root = rawFile(0, 0, 0, 0, 2, 2, 2, List.of(legacyEntry("minecraft:air"), legacyEntry("minecraft:stone")), blocks, List.of());
-        CompoundTag region = root.getCompoundOrEmpty("Regions").getCompoundOrEmpty("main");
+        CompoundTag region = Nbt.getCompoundOrEmpty(Nbt.getCompoundOrEmpty(root, "Regions"), "main");
         region.putLongArray("BlockStates", new long[0]);
         LitematicException e = assertThrows(LitematicException.class, () -> LitematicReader.fromTag(root, "x"));
         assertTrue(e.getMessage().contains("damaged"), e.getMessage());
 
         CompoundTag bad = rawFile(0, 0, 0, 0, 2, 1, 1, List.of(legacyEntry("minecraft:air"), legacyEntry("minecraft:stone")), new short[]{0, 1}, List.of());
         // palette of 2 entries is 2 bits wide, so an index of 3 fits the bits but not the palette
-        bad.getCompoundOrEmpty("Regions").getCompoundOrEmpty("main").putLongArray("BlockStates", BitPacking.pack(new short[]{0, 3}, 2));
+        Nbt.getCompoundOrEmpty(Nbt.getCompoundOrEmpty(bad, "Regions"), "main").putLongArray("BlockStates", BitPacking.pack(new short[]{0, 3}, 2));
         assertTrue(assertThrows(LitematicException.class, () -> LitematicReader.fromTag(bad, "x")).getMessage().contains("palette"));
 
         assertThrows(LitematicException.class, () -> LitematicReader.read(new ByteArrayInputStream("not nbt at all".getBytes()), "x"));

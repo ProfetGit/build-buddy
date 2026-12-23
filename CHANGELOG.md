@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.0.98
+
+- Now for Minecraft 26.4.1, 26.3, 1.21.1 and 1.20.1, on Fabric, NeoForge and Forge, and on Quilt up to 26.3. (NeoForge players on 1.20.1 use the Forge file. Quilt itself is not ready for 26.4.1 yet.)
+- On 1.20.1, short grass in a build saved on a newer version is read as grass instead of a red block.
+- On 1.21.1 and 1.20.1, signs in a build saved on a newer version keep their text.
+- With a shader pack on, the frame, the arrows and the labels are drawn clear and in full colour. They came out pale, and the ghost covered some of the arrows.
+
+Also new since 0.0.94:
+
+- The whole interface is redrawn in crisp pixel art, and every screen is laid out again.
+- A build you are placing or carrying stays on the ground you look at. It no longer jumps to you.
+- Esc leaves the tool you are using, or puts back the build you are carrying.
+- After rejoining a world the mod remembers the build you were working on, and ghosts no longer get stuck.
+- The corners of the Save box reach 160 blocks (was 64).
+- Many smaller fixes to undo, portals, saved builds on LAN worlds and Realms, and builds near the bottom or top of the world.
+
+## 0.0.97
+
+- Esc now leaves the tool you are using: it cancels placing, puts back a build you are carrying or dragging, and ends Edit, Layers, Smart Pick and the Save box. With no tool in use it opens the menu as always.
+- Fixed: after rejoining a world the mod forgot which build you were working on, so Layers, Materials and Build asked you to pick one again. When there is only one build around, it is picked for you.
+- Fixed: Ctrl+Z, Delete or opening another tool while placing could leave a ghost stuck in the world. They now cancel the placing, and the build you worked on before is the active one again.
+- Fixed: leaving the world while placing saved a ghost that could not be edited.
+- Fixed: Edit in the Placed list could open the build you were looking at instead of the one you clicked. It also shows a hidden build again and says how far away it is.
+- Fixed: going through a portal, or hiding the build, while editing kept the scroll wheel busy and moved the build out of sight. A build you are placing comes through the portal with you.
+- Fixed: Ctrl+Z twice after two pastes left one of them half in the world and lost its ghost.
+- Fixed: a build could be pushed out through the bottom or the top of the world.
+- Fixed: Ctrl+Z while carrying or dragging changed something else in the meantime.
+- Fixed: worlds with names in other alphabets shared one list of placed builds. Placed builds on LAN worlds and Realms are now found again when the address changes.
+- The corners of the Save box reach 160 blocks (was 64).
+- The tools say why they cannot be used: the build is in another dimension, it is hidden, or its file is gone.
+
 ## 0.0.96
 
 - Fixed: a build being placed jumped to the player, in mid-air, when the view went to far ground, the horizon or the sky. It now reaches ground up to 160 blocks away and otherwise keeps its distance and stays on the ground.

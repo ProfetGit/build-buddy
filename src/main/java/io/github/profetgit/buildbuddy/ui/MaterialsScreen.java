@@ -13,9 +13,7 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -27,7 +25,7 @@ import net.minecraft.world.item.ItemStack;
  * left to get ("3 stacks + 12"), the biggest shortage first. Click a row to light up where it goes in the world, pick a
  * layer to see only what that layer takes, group wood and dye variants, and copy or save the shopping list.
  */
-public final class MaterialsScreen extends Screen {
+public final class MaterialsScreen extends BaseScreen {
     private static final int ROW_H = 20, ICON = 16;
 
     private Materials.Result result = new Materials.Result(List.of(), 0, 0);
@@ -64,13 +62,15 @@ public final class MaterialsScreen extends Screen {
         return false;
     }
 
+    //? if >=1.21.9 {
     @Override
     public boolean isInGameUi() {
         return true;
     }
+    //?}
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float a) {
+    protected void drawBackground(GuiGraphicsExtractor g) {
         g.fillGradient(0, 0, width, height, 0x30000000, 0x70000000);
     }
 
@@ -223,7 +223,7 @@ public final class MaterialsScreen extends Screen {
     // ---- drawing
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
+    protected void draw(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
         Motion.frame();
         int mx = Ui.mx(rawX), my = Ui.my(rawY);
         refresh();
@@ -540,7 +540,7 @@ public final class MaterialsScreen extends Screen {
         Placement p = placement();
         String name = (p == null ? "list" : p.name).replaceAll("[^A-Za-z0-9 _.-]", "_").trim();
         if (name.isEmpty()) name = "list";
-        Path file = FabricLoader.getInstance().getConfigDir().resolve("buildbuddy").resolve("shopping").resolve(name + ".txt");
+        Path file = io.github.profetgit.buildbuddy.platform.Dirs.config().resolve("buildbuddy").resolve("shopping").resolve(name + ".txt");
         try {
             Files.createDirectories(file.getParent());
             Files.writeString(file, shoppingText());

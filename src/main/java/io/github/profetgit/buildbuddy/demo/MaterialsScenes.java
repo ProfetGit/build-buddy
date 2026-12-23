@@ -22,7 +22,6 @@ import io.github.profetgit.buildbuddy.ui.Ui;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
@@ -54,8 +53,8 @@ final class MaterialsScenes {
     static void click(int[] at) {
         MaterialsScreen s = screen();
         MouseButtonInfo info = new MouseButtonInfo(0, 0);
-        s.mouseClicked(new MouseButtonEvent(at[0], at[1], info), false);
-        s.mouseReleased(new MouseButtonEvent(at[0], at[1], info));
+        Press.click(s, new MouseButtonEvent(at[0], at[1], info));
+        Press.release(s, new MouseButtonEvent(at[0], at[1], info));
     }
 
     static void give(String... commands) {
@@ -180,7 +179,7 @@ final class MaterialsScenes {
         });
         act(() -> {
             try {
-                Path file = FabricLoader.getInstance().getConfigDir().resolve("buildbuddy").resolve("shopping").resolve(UiScenes.house.name.replaceAll("[^A-Za-z0-9 _.-]", "_").trim() + ".txt");
+                Path file = io.github.profetgit.buildbuddy.platform.Dirs.config().resolve("buildbuddy").resolve("shopping").resolve(UiScenes.house.name.replaceAll("[^A-Za-z0-9 _.-]", "_").trim() + ".txt");
                 Files.deleteIfExists(file);
                 screen().saveList();
                 check("materials/the list is saved as a text file", Files.isRegularFile(file) && Files.readString(file).contains("Shopping list"), file.toString());

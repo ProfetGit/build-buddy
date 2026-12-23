@@ -1,6 +1,7 @@
 package io.github.profetgit.buildbuddy.ponder;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.profetgit.buildbuddy.ui.BaseScreen;
 import io.github.profetgit.buildbuddy.ui.Chips;
 import io.github.profetgit.buildbuddy.ui.LessonActions;
 import io.github.profetgit.buildbuddy.ui.Motion;
@@ -25,7 +26,7 @@ import org.jspecify.annotations.Nullable;
  * is used it ends in Try it or Skip, and both start the tool (it was asked for); opened again from a ? it ends in Try it or Close,
  * and Close starts nothing.
  */
-public final class PonderScreen extends Screen {
+public final class PonderScreen extends BaseScreen {
     public enum Mode { FIRST_USE, REPLAY }
 
     private static final int PAD = 10, CTL_H = 18, CHIP_ROW = Chips.ROW_H + 1;
@@ -109,7 +110,7 @@ public final class PonderScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float a) {
+    protected void drawBackground(GuiGraphicsExtractor g) {
         g.fillGradient(0, 0, width, height, 0x50000000, 0x90000000);
     }
 
@@ -172,7 +173,7 @@ public final class PonderScreen extends Screen {
     // ---- drawing
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
+    protected void draw(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
         Motion.frame();
         int mx = Ui.mx(rawX), my = Ui.my(rawY);
         if (!scrubbing) player.update(Motion.dt());

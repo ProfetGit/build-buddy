@@ -19,3 +19,6 @@ dev/icon/frames60/
 dev/icon/banner_frames60/
 dev/server/.work/
 dev/server/__pycache__/
+forge-*/build/
+forge-*/run/
+forge-*/.gradle/

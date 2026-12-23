@@ -1,6 +1,7 @@
 package io.github.profetgit.buildbuddy.ponder;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.profetgit.buildbuddy.ui.BaseScreen;
 import io.github.profetgit.buildbuddy.ui.LessonActions;
 import io.github.profetgit.buildbuddy.ui.Motion;
 import io.github.profetgit.buildbuddy.ui.Settings;
@@ -23,7 +24,7 @@ import org.jspecify.annotations.Nullable;
  * to watch it; closing it brings you back here. It is the fifth layer of the in-game help (PRD 7.12): the place to look when you
  * do not know which tool you want.
  */
-public final class HelpScreen extends Screen {
+public final class HelpScreen extends BaseScreen {
     private static final int ROW_H = 30;
 
     private final @Nullable Screen parent;
@@ -47,7 +48,9 @@ public final class HelpScreen extends Screen {
         search.setBordered(false);
         search.setMaxLength(40);
         search.setTextColor(Ui.WHITE);
+        //? if >=1.21.9 {
         search.setTextShadow(false);
+        //?}
         addRenderableWidget(search);
         setInitialFocus(search);
         Sfx.play(Sfx.OPEN);
@@ -64,7 +67,7 @@ public final class HelpScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float a) {
+    protected void drawBackground(GuiGraphicsExtractor g) {
         g.fillGradient(0, 0, width, height, 0x40000000, 0x80000000);
     }
 
@@ -123,7 +126,7 @@ public final class HelpScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
+    protected void draw(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
         Motion.frame();
         int mx = Ui.mx(rawX), my = Ui.my(rawY);
         refresh();
@@ -140,7 +143,7 @@ public final class HelpScreen extends Screen {
         search.setX(sbx + 17);
         search.setY(py + 10);
         if (search.getValue().isEmpty()) Ui.emptyField(g, "Search lessons", sbx + 18, py + 10, search.isFocused(), inner);
-        else search.extractRenderState(g, mx, my, partial);
+        else widget(g, search, mx, my, partial);
 
         int top = listTop(), bottom = listBottom();
         float max = Math.max(0, shown.size() * (ROW_H + 2) - 2 - (bottom - top));

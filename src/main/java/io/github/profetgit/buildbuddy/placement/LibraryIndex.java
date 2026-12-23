@@ -14,7 +14,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
-import net.fabricmc.loader.api.FabricLoader;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -46,7 +45,7 @@ public final class LibraryIndex {
     }
 
     private static Path file() {
-        return override != null ? override : FabricLoader.getInstance().getConfigDir().resolve("buildbuddy").resolve("library.json");
+        return override != null ? override : io.github.profetgit.buildbuddy.platform.Dirs.config().resolve("buildbuddy").resolve("library.json");
     }
 
     private static String key(Path f) {

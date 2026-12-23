@@ -1,0 +1,24 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "buildbuddy"
+version = "${version}"
+displayName = "${name}"
+authors = "${author}"
+displayURL = "${homepage}"
+logoFile = "assets/buildbuddy/icon.png"
+description = '''${description}'''
+# client only: servers do not need it
+displayTest = "IGNORE_ALL_VERSION"
+
+[[mixins]]
+config = "buildbuddy.mixins.json"
+
+[[dependencies.buildbuddy]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${mc},${mc_next})"
+ordering = "NONE"
+side = "CLIENT"

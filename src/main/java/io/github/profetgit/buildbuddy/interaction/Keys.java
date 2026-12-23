@@ -11,7 +11,16 @@ import net.minecraft.resources.Identifier;
  * Added to the options by OptionsMixin (no loader API needed).
  */
 public final class Keys {
+    //? if >=1.21.9 {
     public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(BuildBuddy.MOD_ID, BuildBuddy.MOD_ID));
+    //?} else {
+    /*public static final String CATEGORY = "key.category.buildbuddy.buildbuddy";
+
+    static {
+        var order = io.github.profetgit.buildbuddy.mixin.KeyMappingAccessor.buildbuddy$order();
+        order.putIfAbsent(CATEGORY, order.values().stream().mapToInt(Integer::intValue).max().orElse(0) + 1);
+    }
+    *///?}
 
     public static final KeyMapping MAIN = new KeyMapping("key.buildbuddy.main", InputConstants.KEY_V, CATEGORY);
     public static final KeyMapping TOGGLE = new KeyMapping("key.buildbuddy.toggle", InputConstants.KEY_H, CATEGORY);

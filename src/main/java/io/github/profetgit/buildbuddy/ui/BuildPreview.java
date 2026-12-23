@@ -3,12 +3,9 @@ package io.github.profetgit.buildbuddy.ui;
 import com.mojang.blaze3d.platform.NativeImage;
 import io.github.profetgit.buildbuddy.BuildBuddy;
 import io.github.profetgit.buildbuddy.blueprint.Blueprint;
-import java.nio.ByteOrder;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
@@ -42,8 +39,7 @@ public final class BuildPreview {
     private volatile boolean removeMode, whole = true;
     private volatile int wantW = 1, wantH = 1, wantRes = 1;
     private volatile long lastMoveNs;
-    private DynamicTexture texture;
-    private Identifier textureId;
+    private GuiTex texture;
     private int texW, texH;
 
     public BuildPreview(Minecraft mc) {
@@ -259,7 +255,7 @@ public final class BuildPreview {
         point(mouseX - x, mouseY - y, mouseX >= x && mouseY >= y && mouseX < x + w && mouseY < y + h);
         if (s != null && sh != null && sh.frame().w() == tw * sh.ss() && sh.frame().h() == th * sh.ss()) {
             if (frameSeq != uploadedSeq) upload(sh, tw, th);
-            if (textureId != null) g.blit(RenderPipelines.GUI_TEXTURED, textureId, x, y, 0f, 0f, w, h, tw, th, tw, th);
+            if (texture != null) texture.draw(g, x, y, w, h, tw, th);
             // a picture drawn quickly while the hand moved is drawn again, fully, once it has stopped
             if (System.nanoTime() - lastMoveNs > SETTLE_NS && sh.low()) request();
             if (s.empty()) Ui.centered(g, "Nothing in the box", x + w / 2, y + h / 2 - 4, Ui.DIM);
@@ -278,15 +274,13 @@ public final class BuildPreview {
         if (texture == null || texW != tw || texH != th) {
             close();
             NativeImage img = new NativeImage(tw, th, true);
-            texture = new Skin.Smooth("Build Buddy build preview", img, false);
-            textureId = Identifier.fromNamespaceAndPath(BuildBuddy.MOD_ID, "preview/" + System.nanoTime());
-            mc.getTextureManager().register(textureId, texture);
+            texture = new GuiTex(Identifier.fromNamespaceAndPath(BuildBuddy.MOD_ID, "preview/" + System.nanoTime()), "Build Buddy build preview", img, true, false);
             texW = tw;
             texH = th;
         }
-        NativeImage img = texture.getPixels();
+        NativeImage img = texture.pixels();
         if (img == null) return;
-        img.getPixelBytes().order(ByteOrder.nativeOrder()).asIntBuffer().put(sh.abgr(), 0, tw * th);
+        GuiTex.fill(img, sh.abgr(), tw, th);
         texture.upload();
         uploadedSeq = frameSeq;
     }
@@ -311,7 +305,6 @@ public final class BuildPreview {
         if (texture != null) {
             texture.close();
             texture = null;
-            textureId = null;
         }
     }
 

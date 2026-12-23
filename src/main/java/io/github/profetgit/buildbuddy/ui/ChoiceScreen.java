@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -16,7 +15,7 @@ import net.minecraft.network.chat.Component;
  * select a box), so the wheel itself stays six icons. Enter or a click takes the focused choice and closes the panel; Esc
  * closes it; the arrow keys and Tab move the focus.
  */
-public final class ChoiceScreen extends Screen {
+public final class ChoiceScreen extends BaseScreen {
     /** One choice. {@code selected} marks the one that is on now (a radio); a choice that is not enabled is dim and does nothing. */
     public record Choice(String icon, String label, String desc, boolean enabled, boolean selected, Runnable run, String lesson) {
         public Choice(String icon, String label, String desc, boolean enabled, boolean selected, Runnable run) {
@@ -64,7 +63,7 @@ public final class ChoiceScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float a) {
+    protected void drawBackground(GuiGraphicsExtractor g) {
         g.fillGradient(0, 0, width, height, 0x30000000, 0x70000000);
     }
 
@@ -102,7 +101,7 @@ public final class ChoiceScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
+    protected void draw(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
         Motion.frame();
         int mx = Ui.mx(rawX), my = Ui.my(rawY);
         double open = Motion.reduced() ? 1 : Math.min(1, (System.nanoTime() - openedNs) / 1e9 / 0.2);

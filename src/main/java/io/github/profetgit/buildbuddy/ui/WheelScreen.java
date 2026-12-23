@@ -5,7 +5,6 @@ import io.github.profetgit.buildbuddy.interaction.Interaction;
 import io.github.profetgit.buildbuddy.interaction.Keys;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -15,7 +14,7 @@ import net.minecraft.network.chat.Component;
  * spring and the chosen one pulses once; the world stays visible behind it and the game does not pause. Letting go in the
  * middle (or Esc) closes it without choosing.
  */
-public final class WheelScreen extends Screen {
+public final class WheelScreen extends BaseScreen {
     /** Dev demo only: whether the tool key counts as held, and where the mouse is (null = the real ones). */
     public static volatile Boolean testHeld;
 
@@ -59,13 +58,15 @@ public final class WheelScreen extends Screen {
         return false;
     }
 
+    //? if >=1.21.9 {
     @Override
     public boolean isInGameUi() {
         return true;
     }
+    //?}
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float a) {
+    protected void drawBackground(GuiGraphicsExtractor g) {
         // the world stays as it is; only a soft shade toward the edges so the wheel reads
         g.fillGradient(0, 0, width, height, 0x22000000, 0x55000000);
     }
@@ -144,7 +145,7 @@ public final class WheelScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
+    protected void draw(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
         Motion.frame();
         int mx = Ui.mx(rawX), my = Ui.my(rawY);
         int cx = width / 2, cy = height / 2;

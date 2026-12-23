@@ -11,6 +11,11 @@ public final class Moves {
         return new int[]{(int) Math.floor(cx - nsx / 2.0 + 0.5), (int) Math.floor(cz - nsz / 2.0 + 0.5)};
     }
 
+    /** The height nearest to {@code y} at which the whole build is inside the world; a build taller than the world stands on its bottom. */
+    public static int clampY(int y, int sy, int minY, int maxY) {
+        return Math.max(minY, Math.min(maxY + 1 - sy, y));
+    }
+
     /** The origin that centres a {@code sx × sz} footprint on a target cell. */
     public static int[] centerOn(int tx, int tz, int sx, int sz) {
         return new int[]{tx - Math.floorDiv(sx, 2), tz - Math.floorDiv(sz, 2)};

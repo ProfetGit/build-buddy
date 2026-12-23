@@ -1,5 +1,6 @@
 package io.github.profetgit.buildbuddy.demo;
 
+import io.github.profetgit.buildbuddy.blueprint.Nbt;
 import static io.github.profetgit.buildbuddy.demo.Director.G;
 import static io.github.profetgit.buildbuddy.demo.Director.act;
 import static io.github.profetgit.buildbuddy.demo.Director.camera;
@@ -106,8 +107,8 @@ final class SaveScenes {
     static void clickScreen(int[] at) {
         Screen sc = screen();
         var info = new net.minecraft.client.input.MouseButtonInfo(0, 0);
-        sc.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(at[0], at[1], info), false);
-        sc.mouseReleased(new net.minecraft.client.input.MouseButtonEvent(at[0], at[1], info));
+        Press.click(sc, new net.minecraft.client.input.MouseButtonEvent(at[0], at[1], info));
+        Press.release(sc, new net.minecraft.client.input.MouseButtonEvent(at[0], at[1], info));
     }
 
     static void startThroughTheWheel(Tool tool) {
@@ -201,7 +202,7 @@ final class SaveScenes {
         click();
         act(() -> check("save/first corner set on the roof", Selecting.stage() == Selecting.Stage.SECOND, "stage " + Selecting.stage()));
         // second corner: the south foot, one block short of the hut's east wall (x 25)
-        camera(31, G + 3, 30, -140, 12);
+        camera(29, G + 3, 30, -140, 12);
         waitTicks(12);
         aimCell(X1 - 1, G + 1, Z1);
         shot("save_2_second_corner_following");
@@ -258,13 +259,13 @@ final class SaveScenes {
         // no name: Enter does nothing
         act(() -> ((SaveScreen) screen()).setName(""));
         waitTicks(3);
-        act(() -> screen().keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0)));
+        act(() -> Press.key(screen(), new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0)));
         waitTicks(4);
         act(() -> check("save/without a name Save does nothing", screen() instanceof SaveScreen s && !s.busy() && SaveScreen.lastSaved == null, "screen " + screen()));
         act(() -> ((SaveScreen) screen()).setName("Test Hut"));
         waitTicks(3);
         // Esc goes back to the box, Enter saves
-        act(() -> screen().keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE, 0, 0)));
+        act(() -> Press.key(screen(), new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE, 0, 0)));
         waitTicks(4);
         act(() -> check("save/Esc goes back to the box", screen() == null && Selecting.box() != null && Placements.mode() == Placements.Mode.SELECT, "screen " + screen() + ", mode " + Placements.mode()));
         rightClick();
@@ -277,7 +278,7 @@ final class SaveScenes {
             s.setTags("hut, Wood");
         });
         waitTicks(4);
-        act(() -> screen().keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0)));
+        act(() -> Press.key(screen(), new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0)));
         until("save/saved", 200, () -> SaveScreen.lastSaved != null);
         waitTicks(6);
         act(() -> check("save/the tool ends and the screen closes", screen() == null && Placements.mode() == Placements.Mode.IDLE && Selecting.box() == null, "screen " + screen() + ", mode " + Placements.mode()));
@@ -309,7 +310,7 @@ final class SaveScenes {
                 check("save/every block is the one in the world", wrong == 0, wrong + " differ");
                 boolean sign = false, chest = false, itemsKept = false;
                 for (CompoundTag te : r.blockEntities) {
-                    String id = te.getStringOr("id", "");
+                    String id = Nbt.getStringOr(te, "id", "");
                     if (id.contains("sign")) sign = true;
                     if (id.contains("chest")) {
                         chest = true;
@@ -354,7 +355,7 @@ final class SaveScenes {
         });
         waitTicks(4);
         shot("save_8_second");
-        act(() -> screen().keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0)));
+        act(() -> Press.key(screen(), new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0)));
         until("save/second saved", 200, () -> SaveScreen.lastSaved != null);
         act(() -> {
             try {

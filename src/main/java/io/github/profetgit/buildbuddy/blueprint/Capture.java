@@ -208,7 +208,7 @@ public final class Capture {
             }
             List<CompoundTag> tes = new ArrayList<>();
             for (CompoundTag te : blockEntities) {
-                int x = te.getIntOr("x", 0) - lx, y = te.getIntOr("y", 0) - ly, z = te.getIntOr("z", 0) - lz;
+                int x = Nbt.getIntOr(te, "x", 0) - lx, y = Nbt.getIntOr(te, "y", 0) - ly, z = Nbt.getIntOr(te, "z", 0) - lz;
                 if (x < 0 || y < 0 || z < 0 || x >= nx || y >= ny || z >= nz) continue;
                 te.putInt("x", x);
                 te.putInt("y", y);

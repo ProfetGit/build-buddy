@@ -139,13 +139,18 @@ final class StrictScenes {
             Placements.select(AutoScenes.build);
             Placements.setMode(Placements.Mode.EDIT);
         });
+        act(() -> {
+            // the player stays up here, and the sight line keeps clear of the arrows
+            mc().player.getAbilities().flying = true;
+            mc().player.onUpdateAbilities();
+        });
         camera(28.0, G + 5, 27.5, 0, 0);
         waitTicks(6);
-        act(() -> aim(mc(), 31.0, G + 2.99, 31.0));
+        act(() -> aim(mc(), 33.5, G + 2.99, 31.0));
         waitTicks(4);
         act(() -> PlaceScenes.hold(mc().options.keyAttack));
         waitTicks(4);
-        act(() -> check("finish/(carry) the build is being carried", Interaction.grabbing(), "grabbing " + Interaction.grabbing() + " hover '" + Interaction.hoverName() + "'"));
+        act(() -> check("finish/(carry) the build is being carried", Interaction.grabbing(), "grabbing " + Interaction.grabbing() + " hover '" + Interaction.hoverName() + "' eye " + mc().player.getEyePosition() + " looking " + mc().player.getYRot() + " " + mc().player.getXRot()));
         complete();
         until("finish/(carry) the ghost is gone", 300, () -> !Placements.all().contains(AutoScenes.build));
         act(() -> {
@@ -520,7 +525,7 @@ final class StrictScenes {
             "setblock " + (OX - 2) + " " + (G + 1) + " " + (OZ - 4) + " minecraft:oak_door[half=lower,facing=south,open=false]",
             "setblock " + (OX - 2) + " " + (G + 2) + " " + (OZ - 4) + " minecraft:oak_door[half=upper,facing=south,open=false]",
             "setblock " + (OX + 2) + " " + (G + 1) + " " + (OZ - 4) + " minecraft:stone",
-            "summon item_frame " + (OX + 2) + " " + (G + 1) + " " + (OZ - 3) + " {Facing:3b,Invulnerable:1b,Item:{id:\"minecraft:stick\",count:1}}",
+            "summon item_frame " + (OX + 2) + " " + (G + 1) + " " + (OZ - 3) + " {Facing:3b,Invulnerable:1b,Item:{id:\"minecraft:stick\",count:1,Count:1b}}",
             "summon wandering_trader " + (OX + 4.5) + " " + (G + 1) + " " + (OZ - 4.5) + " {NoAI:1b,Silent:1b,Invulnerable:1b,DespawnDelay:100000}");
         waitTicks(20);
         double bx = OX - 6 + 0.5, cx = OX - 4 + 0.5, dx = OX - 2 + 0.5, fx = OX + 2 + 0.5, tx = OX + 4.5;
@@ -540,6 +545,8 @@ final class StrictScenes {
         act(() -> check("interact-lock/off: a right click on a trader opens the trade screen", screen() instanceof net.minecraft.client.gui.screens.inventory.MerchantScreen, String.valueOf(screen())));
         closeScreen();
 
+        // taken away first: the older versions copy "open" from the other half
+        cmd("fill " + (OX - 2) + " " + (G + 1) + " " + (OZ - 4) + " " + (OX - 2) + " " + (G + 2) + " " + (OZ - 4) + " minecraft:air");
         cmd("setblock " + (OX - 2) + " " + (G + 1) + " " + (OZ - 4) + " minecraft:oak_door[half=lower,facing=south,open=false]", "setblock " + (OX - 2) + " " + (G + 2) + " " + (OZ - 4) + " minecraft:oak_door[half=upper,facing=south,open=false]");
         waitTicks(6);
         for (AutoBuilder.Mode mode : new AutoBuilder.Mode[]{AutoBuilder.Mode.ASSIST, AutoBuilder.Mode.SWEEP}) {

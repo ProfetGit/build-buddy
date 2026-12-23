@@ -9,7 +9,6 @@ import io.github.profetgit.buildbuddy.verify.Counts;
 import io.github.profetgit.buildbuddy.verify.Verifier;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
@@ -18,7 +17,7 @@ import net.minecraft.network.chat.Component;
  * hide or show it, one to edit it, one to remove it; Undo and Redo underneath. It is where the things that once had their
  * own wheel segments live, reached from the Library. Removing asks first (and can be undone).
  */
-public final class PlacedScreen extends Screen {
+public final class PlacedScreen extends BaseScreen {
     private static final int ROW_H = 26, BTN = 20;
 
     private final long openedNs = System.nanoTime();
@@ -40,7 +39,7 @@ public final class PlacedScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float a) {
+    protected void drawBackground(GuiGraphicsExtractor g) {
         g.fillGradient(0, 0, width, height, 0x30000000, 0x70000000);
     }
 
@@ -93,7 +92,7 @@ public final class PlacedScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
+    protected void draw(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
         Motion.frame();
         int mx = Ui.mx(rawX), my = Ui.my(rawY);
         double open = Motion.reduced() ? 1 : Math.min(1, (System.nanoTime() - openedNs) / 1e9 / 0.2);
@@ -129,6 +128,8 @@ public final class PlacedScreen extends Screen {
                 info = "file missing";
             } else if (p.status == Placement.Status.FAILED) {
                 info = "cannot read it";
+            } else if (p.ready() && !Interaction.here(minecraft, p)) {
+                info += "   in " + Interaction.dimensionName(p.dimension);
             }
             Ui.text(g, Ui.fit(info, textW), px + 22, y + 15, Ui.withAlpha(p.status == Placement.Status.READY ? Ui.DIM : Ui.WARN, inner));
             int by = y + (ROW_H - BTN) / 2;
@@ -213,9 +214,8 @@ public final class PlacedScreen extends Screen {
                         PlacementStore.markDirty();
                         Sfx.play(p.visible ? Sfx.OPEN : Sfx.CLOSE);
                     } else if (was.equals("edit" + i) && Ui.inside(mx, my, editX(), by, BTN, BTN)) {
-                        Placements.select(p);
                         onClose();
-                        Interaction.enterEdit(minecraft);
+                        Interaction.enterEdit(minecraft, p);
                     } else if (was.equals("trash" + i) && Ui.inside(mx, my, trashX(), by, BTN, BTN)) {
                         Placements.removeUndoable(p);
                         Sfx.play(Sfx.CLOSE, 0.8f);

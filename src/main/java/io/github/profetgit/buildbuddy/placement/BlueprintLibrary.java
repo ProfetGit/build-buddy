@@ -12,7 +12,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.util.Util;
 
 /**
@@ -31,11 +30,11 @@ public final class BlueprintLibrary {
     }
 
     public static Path ownDir() {
-        return FabricLoader.getInstance().getConfigDir().resolve("buildbuddy").resolve("blueprints");
+        return io.github.profetgit.buildbuddy.platform.Dirs.config().resolve("buildbuddy").resolve("blueprints");
     }
 
     public static Path litematicaDir() {
-        return FabricLoader.getInstance().getGameDir().resolve("schematics");
+        return io.github.profetgit.buildbuddy.platform.Dirs.game().resolve("schematics");
     }
 
     /** Where a new build is written: the game's schematics folder (shared with Litematica) unless the setting says the mod's own folder. */

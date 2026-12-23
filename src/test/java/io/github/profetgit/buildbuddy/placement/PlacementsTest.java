@@ -33,6 +33,7 @@ class PlacementsTest {
         Placement b = make("tower", -1, -5, 7);
         b.dimension = "minecraft:the_nether";
         b.visible = false;
+        b.locked = true;
         String json = PlacementStore.toJson(List.of(a, b));
         List<PlacementStore.Entry> back = PlacementStore.parse(json);
         assertEquals(2, back.size());
@@ -192,5 +193,67 @@ class PlacementsTest {
         a.set(new BlockPos(1, 2, 4), Orientation.NONE);
         assertTrue(a.lastMoveNs >= before);
         assertEquals(new BlockPos(1, 2, 4), a.origin);
+    }
+
+    @Test
+    void theBuildWorkedOnIsRememberedAndAnAimedGhostIsNot() {
+        Placement a = make("a", 0, 0, 0), b = make("b", 5, 0, 0), aimed = make("aimed", 9, 0, 0);
+        a.locked = b.locked = true;
+        Placements.add(a);
+        Placements.add(b);
+        Placements.add(aimed);
+        Placements.select(a);
+        List<PlacementStore.Entry> back = PlacementStore.parse(PlacementStore.toJson(Placements.all()));
+        assertEquals(List.of("a", "b"), back.stream().map(PlacementStore.Entry::name).toList());
+        assertTrue(back.get(0).active());
+        assertFalse(back.get(1).active());
+    }
+
+    @Test
+    void worldsWithDifferentNamesNeverShareAFile() {
+        assertEquals("sp-house", PlacementStore.key("sp-", "house"));
+        assertEquals("mp-play.example.net", PlacementStore.key("mp-", "play.example.net"));
+        List<String> names = List.of("Мир", "Дом", "世界", "世 界", "New World", "New_World", "new_world", "new world", "House", "house");
+        assertEquals(names.size(), names.stream().map(n -> PlacementStore.key("sp-", n)).distinct().count());
+        for (String n : names) assertTrue(PlacementStore.key("sp-", n).matches("[a-z0-9._-]+"), n);
+    }
+
+    @Test
+    void anOlderWriteNeverReplacesANewerOne(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws java.io.IOException {
+        java.nio.file.Path f = dir.resolve("world.json");
+        PlacementStore.write(f, "new", 2);
+        PlacementStore.write(f, "old", 1);
+        assertEquals("new", java.nio.file.Files.readString(f));
+        PlacementStore.write(f, "newer", 3);
+        assertEquals("newer", java.nio.file.Files.readString(f));
+    }
+
+    @Test
+    void aGhostComingBackDoesNotTakeOverTheToolInUse() {
+        Placement pasted = make("pasted", 0, 0, 0), aimed = make("aimed", 0, 0, 0);
+        pasted.locked = true;
+        Placements.add(aimed);
+        Placements.setMode(Placements.Mode.PLACING);
+        Placements.putBack(pasted);
+        assertEquals(aimed, Placements.active());
+        assertEquals(Placements.Mode.PLACING, Placements.mode());
+        assertTrue(Placements.all().contains(pasted));
+    }
+
+    @Test
+    void coloursGoOnTakingTurnsAfterALoad() {
+        Placement a = make("a", 0, 0, 0), b = make("b", 0, 0, 0);
+        a.accent = Placement.ACCENTS[0];
+        Placements.restore(a);
+        Placements.add(b);
+        assertEquals(Placement.ACCENTS[1], b.accent);
+    }
+
+    @Test
+    void aBuildStaysInsideTheWorldsHeight() {
+        assertEquals(70, io.github.profetgit.buildbuddy.interaction.Moves.clampY(70, 10, -64, 319));
+        assertEquals(-64, io.github.profetgit.buildbuddy.interaction.Moves.clampY(-90, 10, -64, 319));
+        assertEquals(310, io.github.profetgit.buildbuddy.interaction.Moves.clampY(400, 10, -64, 319));
+        assertEquals(-64, io.github.profetgit.buildbuddy.interaction.Moves.clampY(0, 900, -64, 319));
     }
 }

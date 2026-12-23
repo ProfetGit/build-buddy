@@ -1,0 +1,21 @@
+modLoader = "javafml"
+loaderVersion = "[0,)"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "buildbuddy"
+version = "${version}"
+displayName = "${name}"
+authors = "${author}"
+displayURL = "${homepage}"
+logoFile = "assets/buildbuddy/icon.png"
+description = '''${description}'''
+# client only: servers do not need it
+displayTest = "IGNORE_ALL_VERSION"
+
+[[dependencies.buildbuddy]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[${mc},${mc_next})"
+ordering = "NONE"
+side = "CLIENT"

@@ -1,0 +1,100 @@
+[
+ {
+  "regex": "net\\.minecraft\\.client\\.renderer\\.rendertype\\.RenderType\\b",
+  "to": "net.minecraft.client.renderer.RenderType",
+  "when": "<=1.21.8",
+  "name": "net.minecraft.client.renderer.rendertype.RenderType"
+ },
+ {
+  "regex": "net\\.minecraft\\.resources\\.Identifier\\b",
+  "to": "net.minecraft.resources.ResourceLocation",
+  "when": "<=1.21.8",
+  "name": "net.minecraft.resources.Identifier"
+ },
+ {
+  "regex": "\\bIdentifier\\b",
+  "to": "ResourceLocation",
+  "when": "<=1.21.8",
+  "name": "Identifier"
+ },
+ {
+  "regex": "net\\.minecraft\\.util\\.Util\\b",
+  "to": "net.minecraft.Util",
+  "when": "<=1.21.8",
+  "name": "net.minecraft.util.Util"
+ },
+ {
+  "regex": "net\\.minecraft\\.world\\.level\\.block\\.VegetationBlock\\b",
+  "to": "net.minecraft.world.level.block.BushBlock",
+  "when": "<=1.21.4",
+  "name": "net.minecraft.world.level.block.VegetationBlock"
+ },
+ {
+  "regex": "\\bVegetationBlock\\b",
+  "to": "BushBlock",
+  "when": "<=1.21.4",
+  "name": "VegetationBlock"
+ },
+ {
+  "regex": "net\\.minecraft\\.world\\.level\\.chunk\\.status\\.ChunkStatus\\b",
+  "to": "net.minecraft.world.level.chunk.ChunkStatus",
+  "when": "<=1.20.1",
+  "name": "net.minecraft.world.level.chunk.status.ChunkStatus"
+ },
+ {
+  "regex": "(?<=\\.|::)SHORT_GRASS\\b",
+  "to": "GRASS",
+  "when": "<=1.20.1",
+  "name": "SHORT_GRASS",
+  "files": "^(?:PickScenes\\.java)$"
+ },
+ {
+  "regex": "(?<=\\.|::)getApproximateNearest\\b",
+  "to": "getNearest",
+  "when": "<=1.21.1",
+  "name": "getApproximateNearest",
+  "files": "^(?:Selecting\\.java)$"
+ },
+ {
+  "regex": "(?<=\\.|::)getDefaultMaxStackSize\\b",
+  "to": "getMaxStackSize",
+  "when": "<=1.20.1",
+  "name": "getDefaultMaxStackSize",
+  "files": "^(?:AutoBuilder\\.java)$"
+ },
+ {
+  "regex": "(?<=\\.|::)getDepthTexture\\b",
+  "to": "getDepthTextureId",
+  "when": "<=1.21.4",
+  "name": "getDepthTexture",
+  "files": "^(?:LevelRendererMixin\\.java)$"
+ },
+ {
+  "regex": "(?<=\\.|::)getTextureDiffuseColor\\b",
+  "to": "getTextureDiffuseColors",
+  "when": "<=1.20.1",
+  "name": "getTextureDiffuseColor",
+  "files": "^(?:BlockLook\\.java)$"
+ },
+ {
+  "regex": "(?<=\\.|::)identifier\\b",
+  "to": "location",
+  "when": "<=1.21.8",
+  "name": "identifier",
+  "files": "^(?:Paste\\.java)$"
+ },
+ {
+  "regex": "(?<=\\.|::)setPixelABGR\\b",
+  "to": "setPixelRGBA",
+  "when": "<=1.21.1",
+  "name": "setPixelABGR",
+  "files": "^(?:WaterScenes\\.java)$"
+ },
+ {
+  "regex": "(?<=\\.|::)setSelectedSlot\\b",
+  "to": "setSelectedHotbarSlot",
+  "when": "=1.21.4",
+  "name": "setSelectedSlot",
+  "files": "^(?:AutoBuilder\\.java)$"
+ }
+]

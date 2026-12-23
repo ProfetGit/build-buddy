@@ -35,18 +35,22 @@ public record PaletteEntry(BlockState state, CompoundTag source, boolean unknown
     /** Reads either spelling of an entry: the current {id, properties} or the older {Name, Properties}. */
     public static PaletteEntry read(CompoundTag tag) {
         String name = nameOf(tag);
+        //? if <1.20.3 {
+        /*// newer files call it by the name it got in 1.20.3
+        if (name.equals("minecraft:short_grass")) name = "minecraft:grass";
+        *///?}
         Identifier id = Identifier.tryParse(name);
         if (id == null || !BuiltInRegistries.BLOCK.containsKey(id)) {
             return new PaletteEntry(Blocks.CONCRETE.pick(net.minecraft.world.item.DyeColor.RED).defaultBlockState(), tag.copy(), true);
         }
         Block block = BuiltInRegistries.BLOCK.getValue(id);
         BlockState state = block.defaultBlockState();
-        Optional<CompoundTag> props = tag.getCompound("properties").or(() -> tag.getCompound("Properties"));
+        Optional<CompoundTag> props = Nbt.getCompound(tag, "properties").or(() -> Nbt.getCompound(tag, "Properties"));
         if (props.isPresent()) {
             StateDefinition<Block, BlockState> def = block.getStateDefinition();
-            for (String key : props.get().keySet()) {
+            for (String key : Nbt.keys(props.get())) {
                 Property<?> property = def.getProperty(key);
-                if (property != null) state = withValue(state, property, props.get().getStringOr(key, ""));
+                if (property != null) state = withValue(state, property, Nbt.getStringOr(props.get(), key, ""));
             }
         }
         return new PaletteEntry(state, tag.copy(), false);
@@ -57,7 +61,7 @@ public record PaletteEntry(BlockState state, CompoundTag source, boolean unknown
     }
 
     private static String nameOf(CompoundTag tag) {
-        return tag.getString("id").orElseGet(() -> tag.getStringOr("Name", ""));
+        return Nbt.getString(tag, "id").orElseGet(() -> Nbt.getStringOr(tag, "Name", ""));
     }
 
     /** The entry as the current game version writes a block state; unknown blocks keep their original tag. */

@@ -49,12 +49,23 @@ final class WaterScenes {
         Director.cmd("gamemode spectator Builder");
         pool();
         run("classic", "water");
-        act(() -> Minecraft.getInstance().options.improvedTransparency().set(true));
-        waitTicks(20);
-        run("improved transparency", "water_oit");
-        act(() -> Minecraft.getInstance().options.improvedTransparency().set(false));
+        // Iris has no improved transparency; switching it on under it crashes the older versions
+        if (!io.github.profetgit.buildbuddy.platform.ShaderPacks.inUse()) {
+            act(() -> oit(true));
+            waitTicks(20);
+            run("improved transparency", "water_oit");
+            act(() -> oit(false));
+        }
         waitTicks(10);
         drain();
+    }
+
+    private static void oit(boolean on) {
+        //? if >=1.21.9 {
+        Minecraft.getInstance().options.improvedTransparency().set(on);
+        //?} else {
+        /*Minecraft.getInstance().options.graphicsMode().set(on ? net.minecraft.client.GraphicsStatus.FABULOUS : net.minecraft.client.GraphicsStatus.FANCY);
+        *///?}
     }
 
     private static void pool() {
@@ -174,7 +185,7 @@ final class WaterScenes {
         Director.add(mc -> {
             if (state[0] == 0) {
                 state[0] = 1;
-                Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), (NativeImage img) -> {
+                Director.picture(mc, img -> {
                     try (img) {
                         int w = img.getWidth(), h = img.getHeight();
                         int[] px = new int[2 + w * h];

@@ -44,7 +44,7 @@ LOG_ERRORS = "Build Buddy.*(cannot|failed|error)"
 
 def jar(mc: str) -> Path:
     version = re.search(r"^mod\.version=(.+)$", (ROOT / "gradle.properties").read_text(), re.M).group(1).strip()
-    j = ROOT / "versions" / mc / "build/libs" / f"buildbuddy-{version}+{mc}-fabric.jar"
+    j = ROOT / "versions" / f"{mc}-fabric" / "build/libs" / f"buildbuddy-{version}+{mc}-fabric.jar"
     if not j.is_file():
         sys.exit(f"no {j.name} in {j.parent}: build it first (./gradlew build --offline)")
     return j

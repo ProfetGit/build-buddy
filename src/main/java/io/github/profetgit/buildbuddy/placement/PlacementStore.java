@@ -13,9 +13,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import net.fabricmc.loader.api.FabricLoader;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.core.BlockPos;
@@ -36,7 +37,7 @@ public final class PlacementStore {
     private static final long SAVE_DELAY_MS = 800;
 
     /** One saved placement, before its blueprint has been read. */
-    public record Entry(String name, String ref, String dimension, BlockPos origin, Orientation orientation, float opacity, boolean visible, boolean locked, int accent, int layerLo, int layerHi) {
+    public record Entry(String name, String ref, String dimension, BlockPos origin, Orientation orientation, float opacity, boolean visible, boolean locked, int accent, int layerLo, int layerHi, boolean active) {
     }
 
     private static volatile long dirtyAtMs;
@@ -52,6 +53,8 @@ public final class PlacementStore {
         root.addProperty("version", VERSION);
         JsonArray list = new JsonArray();
         for (Placement p : placements) {
+            // one that still follows the crosshair is not anywhere yet
+            if (!p.locked) continue;
             JsonObject o = new JsonObject();
             o.addProperty("name", p.name);
             o.addProperty("file", p.ref);
@@ -73,6 +76,7 @@ public final class PlacementStore {
                 layers.add(p.layerHi);
                 o.add("layers", layers);
             }
+            if (p == Placements.active()) o.addProperty("active", true);
             list.add(o);
         }
         root.add("placements", list);
@@ -103,7 +107,8 @@ public final class PlacementStore {
                     new BlockPos(at.get(0).getAsInt(), at.get(1).getAsInt(), at.get(2).getAsInt()), new Orientation(rotation, mirror),
                     o.has("opacity") ? Math.max(0.05f, Math.min(1f, o.get("opacity").getAsFloat())) : 0.6f,
                     !o.has("visible") || o.get("visible").getAsBoolean(), !o.has("locked") || o.get("locked").getAsBoolean(), color,
-                    o.has("layers") ? o.getAsJsonArray("layers").get(0).getAsInt() : -1, o.has("layers") ? o.getAsJsonArray("layers").get(1).getAsInt() : -1));
+                    o.has("layers") ? o.getAsJsonArray("layers").get(0).getAsInt() : -1, o.has("layers") ? o.getAsJsonArray("layers").get(1).getAsInt() : -1,
+                    o.has("active") && o.get("active").getAsBoolean()));
             } catch (RuntimeException ex) {
                 BuildBuddy.LOG.warn("Skipping a placement that cannot be read: {}", ex.toString());
             }
@@ -117,11 +122,26 @@ public final class PlacementStore {
     public static String worldKey(Minecraft mc) {
         if (mc.getSingleplayerServer() != null) {
             Path root = mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize();
-            return "sp-" + sanitize(root.getFileName().toString());
+            return key("sp-", root.getFileName().toString());
         }
         ServerData server = mc.getCurrentServer();
-        if (server != null) return "mp-" + sanitize(server.ip);
-        return "other";
+        if (server == null) return "other";
+        // a LAN world gets another port each time it is opened, and a Realm another address: their names stay
+        if ((server.isLan() || server.isRealm()) && server.name != null && !server.name.isBlank()) return key(server.isLan() ? "lan-" : "realm-", server.name);
+        return key("mp-", server.ip.toLowerCase(Locale.ROOT));
+    }
+
+    /** The name the file of this world had before 0.0.97, when different names could end up as the same file. */
+    static String oldWorldKey(Minecraft mc) {
+        if (mc.getSingleplayerServer() != null) return "sp-" + sanitize(mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().getFileName().toString());
+        ServerData server = mc.getCurrentServer();
+        return server != null ? "mp-" + sanitize(server.ip) : "other";
+    }
+
+    /** A file name for a world: readable, and with a mark of its own when the name had to be changed, so that no two worlds share one. */
+    static String key(String prefix, String name) {
+        String s = sanitize(name);
+        return prefix + (s.equals(name) ? s : s + "-" + String.format(Locale.ROOT, "%08x", name.hashCode()));
     }
 
     static String sanitize(String s) {
@@ -129,32 +149,40 @@ public final class PlacementStore {
     }
 
     public static Path fileFor(String key) {
-        return FabricLoader.getInstance().getConfigDir().resolve("buildbuddy").resolve("placements").resolve(key + ".json");
+        return io.github.profetgit.buildbuddy.platform.Dirs.config().resolve("buildbuddy").resolve("placements").resolve(key + ".json");
     }
 
     // ---- loading and saving
 
     /** Reads the placements of a world; their blueprints load in the background and the ghosts appear as they arrive. */
     public static void load(String key) {
+        load(key, key);
+    }
+
+    /** @param oldKey the name the file may still have from an older version: read when there is no file of this name yet, and left where it is */
+    static void load(String key, String oldKey) {
         file = fileFor(key);
         Placements.clear();
-        if (!Files.isRegularFile(file)) return;
+        Path from = Files.isRegularFile(file) ? file : fileFor(oldKey);
+        if (!Files.isRegularFile(from)) return;
         String text;
         try {
-            text = Files.readString(file);
+            text = Files.readString(from);
         } catch (IOException e) {
-            BuildBuddy.LOG.warn("Cannot read {}", file, e);
+            BuildBuddy.LOG.warn("Cannot read {}", from, e);
             return;
         }
         for (Entry e : parse(text)) {
             Placement p = new Placement(e.name, null, e.ref, e.dimension, e.origin, e.orientation);
             p.opacity = e.opacity;
             p.visible = e.visible;
-            p.locked = e.locked;
+            // older versions also saved one that was still being aimed when the player left: it stands where it was then
+            p.locked = true;
             p.accent = e.accent;
             p.layerLo = e.layerLo;
             p.layerHi = e.layerHi;
             Placements.restore(p);
+            if (e.active) Placements.select(p);
             Path bp = BlueprintLibrary.resolve(e.ref);
             BlueprintLibrary.load(bp, blueprint -> {
                 p.blueprint = blueprint;
@@ -187,11 +215,18 @@ public final class PlacementStore {
         dirtyAtMs = 0;
         Path target = file;
         String json = toJson(new ArrayList<>(Placements.all()));
-        if (sync) write(target, json);
-        else Util.ioPool().execute(() -> write(target, json));
+        long turn = ++turns;
+        if (sync) write(target, json, turn);
+        else Util.ioPool().execute(() -> write(target, json, turn));
     }
 
-    static void write(Path target, String json) {
+    private static long turns;
+    private static final Map<Path, Long> WRITTEN = new HashMap<>();
+
+    /** Writes one state of a file, unless a newer one is there already: the background writes may arrive in any order. */
+    static synchronized void write(Path target, String json, long turn) {
+        if (turn < WRITTEN.getOrDefault(target, 0L)) return;
+        WRITTEN.put(target, turn);
         try {
             Files.createDirectories(target.getParent());
             Path tmp = target.resolveSibling(target.getFileName() + ".tmp");

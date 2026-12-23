@@ -3,8 +3,6 @@ package io.github.profetgit.buildbuddy.ui;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.renderpearl.api.textures.FilterMode;
 import io.github.profetgit.buildbuddy.BuildBuddy;
 import java.io.IOException;
 import java.io.InputStream;
@@ -14,8 +12,6 @@ import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -27,22 +23,6 @@ import net.minecraft.resources.Identifier;
 public final class Skin {
     /** A rectangle of the atlas: texels in the file, and the size it has in GUI units. */
     record Sprite(int x, int y, int w, int h, int lw, int lh, int slice) {
-    }
-
-    /** A dynamic texture the game samples smoothly (the game's own ones are sharp when shrunk). */
-    public static final class Smooth extends DynamicTexture {
-        public Smooth(String label, NativeImage image, boolean repeat) {
-            super(() -> label, image);
-            this.sampler = repeat ? RenderSystem.getSamplerCache().getRepeat(FilterMode.LINEAR) : RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
-        }
-    }
-
-    /** A texture sampled with no smoothing: pixel art stays square at any GUI scale. */
-    public static final class Crisp extends DynamicTexture {
-        public Crisp(String label, NativeImage image, boolean repeat) {
-            super(() -> label, image);
-            this.sampler = repeat ? RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST) : RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
-        }
     }
 
     private static final Identifier PIXEL = Identifier.fromNamespaceAndPath(BuildBuddy.MOD_ID, "skin/pixel");
@@ -61,7 +41,6 @@ public final class Skin {
 
     private static void load() {
         if (loaded || failed) return;
-        Minecraft mc = Minecraft.getInstance();
         try {
             JsonObject meta;
             try (InputStream in = open("ui/atlas.json")) {
@@ -77,10 +56,10 @@ public final class Skin {
             NativeImage atlas = image("ui/atlas.png");
             texW = atlas.getWidth();
             texH = atlas.getHeight();
-            mc.getTextureManager().register(ATLAS, new Crisp("Build Buddy atlas", atlas, false));
+            new GuiTex(ATLAS, "Build Buddy atlas", atlas, false, false);
             NativeImage hatch = image("ui/hatch.png");
             hatchPx = hatch.getWidth();
-            mc.getTextureManager().register(HATCH, new Crisp("Build Buddy hatch", hatch, true));
+            new GuiTex(HATCH, "Build Buddy hatch", hatch, false, true);
             loaded = true;
         } catch (IOException | RuntimeException e) {
             failed = true;
@@ -103,7 +82,7 @@ public final class Skin {
             NativeImage sheet = image("ui/pixel.png");
             pixelW = sheet.getWidth();
             pixelH = sheet.getHeight();
-            Minecraft.getInstance().getTextureManager().register(PIXEL, new Crisp("Build Buddy pixels", sheet, false));
+            new GuiTex(PIXEL, "Build Buddy pixels", sheet, false, false);
             pixelLoaded = true;
         } catch (IOException | RuntimeException e) {
             pixelFailed = true;
@@ -129,7 +108,7 @@ public final class Skin {
         loadPixel();
         int[] s = PIXELS.get(name);
         if (s == null || w <= 0 || h <= 0 || alpha <= 0.003f) return;
-        g.blit(RenderPipelines.GUI_TEXTURED, PIXEL, x, y, s[0], s[1], w, h, s[2], s[3], pixelW, pixelH, white(alpha));
+        GuiTex.blit(g, PIXEL, x, y, s[0], s[1], w, h, s[2], s[3], pixelW, pixelH, white(alpha));
     }
 
     /**
@@ -148,7 +127,7 @@ public final class Skin {
         for (int j = 0; j < 3; j++) {
             for (int i = 0; i < 3; i++) {
                 if (dw[i] <= 0 || dh[j] <= 0) continue;
-                g.blit(RenderPipelines.GUI_TEXTURED, PIXEL, dx[i], dy[j], sx[i], sy[j], dw[i], dh[j], sw[i], sh[j], pixelW, pixelH, white(alpha));
+                GuiTex.blit(g, PIXEL, dx[i], dy[j], sx[i], sy[j], dw[i], dh[j], sw[i], sh[j], pixelW, pixelH, white(alpha));
             }
         }
     }
@@ -183,7 +162,7 @@ public final class Skin {
         Sprite s = SPRITES.get(name);
         if (s == null || w <= 0 || h <= 0) return;
         if (s.slice() == 0) {
-            g.blit(RenderPipelines.GUI_TEXTURED, ATLAS, x, y, s.x(), s.y(), w, h, s.w(), s.h(), texW, texH, color);
+            GuiTex.blit(g, ATLAS, x, y, s.x(), s.y(), w, h, s.w(), s.h(), texW, texH, color);
             return;
         }
         int b = s.slice(), bt = b * density;
@@ -196,7 +175,7 @@ public final class Skin {
         for (int j = 0; j < 3; j++) {
             for (int i = 0; i < 3; i++) {
                 if (dw[i] <= 0 || dh[j] <= 0) continue;
-                g.blit(RenderPipelines.GUI_TEXTURED, ATLAS, dx[i], dy[j], sx[i], sy[j], dw[i], dh[j], sw[i], sh[j], texW, texH, color);
+                GuiTex.blit(g, ATLAS, dx[i], dy[j], sx[i], sy[j], dw[i], dh[j], sw[i], sh[j], texW, texH, color);
             }
         }
     }
@@ -207,6 +186,6 @@ public final class Skin {
         if (!loaded || w <= 0 || h <= 0 || alpha <= 0.003f) return;
         double scale = Minecraft.getInstance().getWindow().getGuiScale();
         float u = (float) (Math.floorMod(Math.round(shiftUnits * scale), Math.round(hatchPx * scale)) / scale);
-        g.blit(RenderPipelines.GUI_TEXTURED, HATCH, x, y, u, 0f, w, h, w, h, hatchPx, hatchPx, white(alpha));
+        GuiTex.blit(g, HATCH, x, y, u, 0f, w, h, w, h, hatchPx, hatchPx, white(alpha));
     }
 }

@@ -1,7 +1,6 @@
 package io.github.profetgit.buildbuddy.auto;
 
 import io.github.profetgit.buildbuddy.verify.Matcher;
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -84,7 +83,6 @@ public final class PlacePlanner {
     /** Margin kept off the game's reach, so a block placed at the edge is not refused by the server's own rounding. */
     private static final double REACH_MARGIN = 0.3, REACH_CAP = 5.0;
     private static final float[] YAWS = {0, 90, 180, 270};
-    private static Method placementState;
 
     private PlacePlanner() {
     }
@@ -240,18 +238,7 @@ public final class PlacePlanner {
 
     /** What the item would place for this context, with the game's own checks (it can stand there, nothing is in the way): null when it would not. */
     private static @Nullable BlockState placementState(BlockItem item, BlockPlaceContext ctx) {
-        try {
-            if (placementState == null) {
-                placementState = BlockItem.class.getDeclaredMethod("getPlacementState", BlockPlaceContext.class);
-                placementState.setAccessible(true);
-            }
-            return (BlockState) placementState.invoke(item, ctx);
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            // the item cannot be asked: fall back on the block's own idea, without the checks of the item
-            BlockState s = item.getBlock().getStateForPlacement(ctx);
-            if (s == null || !s.canSurvive(ctx.getLevel(), ctx.getClickedPos())) return null;
-            return ctx.getLevel().isUnobstructed(s, ctx.getClickedPos(), CollisionContext.placementContext(ctx.getPlayer())) ? s : null;
-        }
+        return ((io.github.profetgit.buildbuddy.mixin.BlockItemInvoker) item).buildbuddy$placementState(ctx);
     }
 
     /** Whether the straight line from the eyes to the click point meets the clicked block first. */

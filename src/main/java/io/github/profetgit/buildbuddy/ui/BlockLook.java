@@ -9,11 +9,15 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+//? if >=26.1 {
 import net.minecraft.client.renderer.block.BlockStateModelSet;
-import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
+//?} else {
+/*import net.minecraft.client.renderer.block.model.BakedQuad;
+*///?}
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
@@ -112,7 +116,7 @@ public final class BlockLook {
         if (have != null) return have;
         Look made;
         try {
-            made = current == null ? null : fromModel(s, (BlockStateModelSet) current);
+            made = current == null ? null : fromModel(s, current);
         } catch (RuntimeException | LinkageError e) {
             if (!warned) {
                 warned = true;
@@ -146,38 +150,49 @@ public final class BlockLook {
         try {
             Minecraft mc = Minecraft.getInstance();
             if (mc == null || mc.getModelManager() == null) return null;
+            //? if >=26.1 {
             return mc.getModelManager().getBlockStateModelSet();
+            //?} else {
+            /*return mc.getModelManager().getBlockModelShaper().getBlockModel(net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            *///?}
         } catch (RuntimeException | LinkageError e) {
             return null;
         }
     }
 
-    private static @Nullable Look fromModel(BlockState s, BlockStateModelSet models) {
+    private static int dye(net.minecraft.world.item.DyeColor c) {
+        //? if >=26.4 {
+        /*return net.minecraft.util.CommonColors.TEXTURE_TINT_COLORS.pick(c) | 0xFF000000;
+        *///?} elif >=1.21 {
+        return c.getTextureDiffuseColor() | 0xFF000000;
+        //?} else {
+        /*float[] f = c.getTextureDiffuseColors();
+        return 0xFF000000 | (int) (f[0] * 255) << 16 | (int) (f[1] * 255) << 8 | (int) (f[2] * 255);
+        *///?}
+    }
+
+    private static @Nullable Look fromModel(BlockState s, Object models) {
         // water has none either: a see-through blue cube, drawn lower at its surface by the preview
         if (s.getBlock() == net.minecraft.world.level.block.Blocks.WATER) {
             Tex t = Tex.flat(0xFF3F76E4);
             return new Look(new Tex[]{t, t, t, t, t, t}, null, true);
         }
         // a banner has no baked model (the game draws it with its own renderer): a pole and a flag of its colour are built here
-        if (s.getBlock() instanceof net.minecraft.world.level.block.AbstractBannerBlock banner) return banner(s, banner.getColor().getTextureDiffuseColor() | 0xFF000000);
-        BlockStateModel model = models.get(s);
-        List<BlockStateModelPart> parts = new ArrayList<>();
-        model.collectParts(RandomSource.create(42L), parts);
-        if (parts.isEmpty()) return null;
+        if (s.getBlock() instanceof net.minecraft.world.level.block.AbstractBannerBlock banner) return banner(s, dye(banner.getColor()));
+        List<List<BakedQuad>> sides = sides(s, models);
+        if (sides == null) return null;
         boolean leaves = s.getBlock() instanceof LeavesBlock;
         Tex[] faces = new Tex[6];
         boolean[] full = new boolean[6];
         List<BakedQuad> all = new ArrayList<>();
-        for (BlockStateModelPart part : parts) {
-            for (int d = 0; d < 6; d++) {
-                for (BakedQuad q : part.getQuads(DIRS[d])) {
-                    all.add(q);
-                    if (faces[d] == null) faces[d] = texOf(q, s, leaves);
-                    if (coversFace(q, d)) full[d] = true;
-                }
+        for (int d = 0; d < 6; d++) {
+            for (BakedQuad q : sides.get(d)) {
+                all.add(q);
+                if (faces[d] == null) faces[d] = texOf(q, s, leaves);
+                if (coversFace(q, d)) full[d] = true;
             }
-            all.addAll(part.getQuads(null));
         }
+        all.addAll(sides.get(6));
         // a block with no quad on a side (a plant drawn as two crossed planes, a torch) shows what it has on every side
         Tex fallback = null;
         for (Tex t : faces) if (t != null) fallback = t;
@@ -190,6 +205,60 @@ public final class BlockLook {
         Quad[] quads = new Quad[all.size()];
         for (int i = 0; i < quads.length; i++) quads[i] = quadOf(all.get(i), s, leaves);
         return new Look(faces, quads);
+    }
+
+    /** The model's quads: one list per side in the order of {@link #DIRS}, and last the ones that belong to no side; null for a block without a model. */
+    private static @Nullable List<List<BakedQuad>> sides(BlockState s, Object models) {
+        List<List<BakedQuad>> out = new ArrayList<>();
+        for (int i = 0; i < 7; i++) out.add(new ArrayList<>());
+        //? if >=26.1 {
+        BlockStateModel model = ((BlockStateModelSet) models).get(s);
+        List<BlockStateModelPart> parts = new ArrayList<>();
+        model.collectParts(RandomSource.create(42L), parts);
+        if (parts.isEmpty()) return null;
+        for (BlockStateModelPart part : parts) for (int i = 0; i < 7; i++) out.get(i).addAll(part.getQuads(i < 6 ? DIRS[i] : null));
+        //?} else {
+        /*if (s.getRenderShape() != net.minecraft.world.level.block.RenderShape.MODEL) return null;
+        var model = Minecraft.getInstance().getModelManager().getBlockModelShaper().getBlockModel(s);
+        for (int i = 0; i < 7; i++) out.get(i).addAll(model.getQuads(s, i < 6 ? DIRS[i] : null, RandomSource.create(42L)));
+        *///?}
+        return out;
+    }
+
+    /** One corner of a quad: x, y, z, and u, v on the atlas. */
+    private static float[] corner(BakedQuad q, int i) {
+        //? if >=26.1 {
+        long packed = q.packedUV(i);
+        return new float[]{q.position(i).x(), q.position(i).y(), q.position(i).z(), net.minecraft.client.model.geom.builders.UVPair.unpackU(packed), net.minecraft.client.model.geom.builders.UVPair.unpackV(packed)};
+        //?} else {
+        /*int[] v = q.getVertices();
+        int at = i * (v.length / 4);
+        return new float[]{Float.intBitsToFloat(v[at]), Float.intBitsToFloat(v[at + 1]), Float.intBitsToFloat(v[at + 2]), Float.intBitsToFloat(v[at + 4]), Float.intBitsToFloat(v[at + 5])};
+        *///?}
+    }
+
+    private static TextureAtlasSprite sprite(BakedQuad q) {
+        //? if >=26.1 {
+        return q.materialInfo().sprite();
+        //?} else {
+        /*return q.getSprite();
+        *///?}
+    }
+
+    private static boolean tinted(BakedQuad q) {
+        //? if >=26.1 {
+        return q.materialInfo().isTinted();
+        //?} else {
+        /*return q.isTinted();
+        *///?}
+    }
+
+    private static Direction facing(BakedQuad q) {
+        //? if >=26.1 {
+        return q.direction();
+        //?} else {
+        /*return q.getDirection();
+        *///?}
     }
 
     /**
@@ -253,7 +322,7 @@ public final class BlockLook {
         float plane = d % 2 == 0 ? 1f : 0f;
         float lo1 = Float.MAX_VALUE, hi1 = -Float.MAX_VALUE, lo2 = Float.MAX_VALUE, hi2 = -Float.MAX_VALUE;
         for (int i = 0; i < 4; i++) {
-            float[] c = {q.position(i).x(), q.position(i).y(), q.position(i).z()};
+            float[] c = corner(q, i);
             if (Math.abs(c[axis] - plane) > 1e-3f) return false;
             float a = c[(axis + 1) % 3], b = c[(axis + 2) % 3];
             lo1 = Math.min(lo1, a);
@@ -266,18 +335,16 @@ public final class BlockLook {
 
     private static Quad quadOf(BakedQuad q, BlockState s, boolean leaves) {
         float[] p = new float[12], uv = new float[8];
-        var sprite = q.materialInfo().sprite();
+        var sprite = sprite(q);
         float u0 = sprite.getU0(), u1 = sprite.getU1(), v0 = sprite.getV0(), v1 = sprite.getV1();
         for (int i = 0; i < 4; i++) {
-            p[i * 3] = q.position(i).x();
-            p[i * 3 + 1] = q.position(i).y();
-            p[i * 3 + 2] = q.position(i).z();
-            long packed = q.packedUV(i);
-            float u = UVPair.unpackU(packed), v = UVPair.unpackV(packed);
+            float[] c = corner(q, i);
+            System.arraycopy(c, 0, p, i * 3, 3);
+            float u = c[3], v = c[4];
             uv[i * 2] = u1 == u0 ? 0 : (u - u0) / (u1 - u0);
             uv[i * 2 + 1] = v1 == v0 ? 0 : (v - v0) / (v1 - v0);
         }
-        Direction dir = q.direction();
+        Direction dir = facing(q);
         // Direction's own order is down, up, north, south, west, east; the previews use +x, -x, +y, -y, +z, -z
         int mapped = switch (dir == null ? Direction.UP : dir) {
             case EAST -> 0;
@@ -291,8 +358,8 @@ public final class BlockLook {
     }
 
     private static Tex texOf(BakedQuad quad, BlockState s, boolean leaves) {
-        Identifier name = quad.materialInfo().sprite().contents().name();
-        int tint = quad.materialInfo().isTinted() ? tintOf(s) : 0xFFFFFFFF;
+        Identifier name = sprite(quad).contents().name();
+        int tint = tinted(quad) ? tintOf(s) : 0xFFFFFFFF;
         String key = name + "#" + Integer.toHexString(tint) + (leaves ? "L" : "");
         Tex have = TEXTURES.get(key);
         if (have != null) return have;

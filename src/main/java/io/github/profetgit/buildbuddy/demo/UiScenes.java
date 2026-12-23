@@ -299,15 +299,15 @@ final class UiScenes {
         io.github.profetgit.buildbuddy.blueprint.LitematicWriter.write(bp, dir.resolve(name + ".litematic"));
     }
 
-    private static void click(int[] at) {
+    static void click(int[] at) {
         Screen s = screen();
         var info = new net.minecraft.client.input.MouseButtonInfo(0, 0);
-        s.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(at[0], at[1], info), false);
-        s.mouseReleased(new net.minecraft.client.input.MouseButtonEvent(at[0], at[1], info));
+        Press.click(s, new net.minecraft.client.input.MouseButtonEvent(at[0], at[1], info));
+        Press.release(s, new net.minecraft.client.input.MouseButtonEvent(at[0], at[1], info));
     }
 
     private static void key(int code) {
-        screen().keyPressed(new net.minecraft.client.input.KeyEvent(code, 0, 0));
+        Press.key(screen(), new net.minecraft.client.input.KeyEvent(code, 0, 0));
     }
 
     /** The wheel cut for other numbers of tools, to see that the lines stay between the icons. */

@@ -112,7 +112,20 @@ public final class Director {
 
     private static void grab(Minecraft mc, Path out) {
         pending.incrementAndGet();
-        Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), (NativeImage img) -> WRITER.execute(() -> {
+        picture(mc, img -> write(img, out));
+    }
+
+    /** The finished frame, handed over when it is there; whoever takes it closes it. */
+    static void picture(Minecraft mc, java.util.function.Consumer<NativeImage> to) {
+        //? if >=1.21.9 {
+        Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), to);
+        //?} else {
+        /*to.accept(Screenshot.takeScreenshot(mc.getMainRenderTarget()));
+        *///?}
+    }
+
+    private static void write(NativeImage img, Path out) {
+        WRITER.execute(() -> {
             try (img) {
                 Files.createDirectories(out.getParent());
                 img.writeToFile(out);
@@ -121,7 +134,7 @@ public final class Director {
             } finally {
                 pending.decrementAndGet();
             }
-        }));
+        });
     }
 
     private static String filming;
@@ -249,6 +262,7 @@ public final class Director {
                 case "wheel" -> UiScenes.wheel();
                 case "motion" -> MotionScenes.motion();
                 case "aim" -> AimScenes.aim();
+                case "edges" -> EdgeScenes.edges();
                 case "wheel-counts" -> UiScenes.wheelCounts();
                 case "remove" -> UiScenes.remove();
                 case "paste" -> PasteScenes.paste();
@@ -510,6 +524,7 @@ public final class Director {
     }
 
     static void hideHud(Minecraft mc, boolean hidden) {
+        //? if >=1.21.9 {
         try {
             Field f = mc.gui.hud.getClass().getDeclaredField("isHidden");
             f.setAccessible(true);
@@ -517,5 +532,8 @@ public final class Director {
         } catch (ReflectiveOperationException e) {
             System.out.println("[cydemo] cannot hide HUD: " + e);
         }
+        //?} else {
+        /*mc.options.hideGui = hidden;
+        *///?}
     }
 }

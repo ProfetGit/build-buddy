@@ -14,7 +14,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import net.fabricmc.loader.api.FabricLoader;
 
 /**
  * What the player has decided about auto-placing on each multiplayer server (PRD 7.8), kept in
@@ -52,7 +51,7 @@ public final class ServerRules {
 
     /** The rules of this installation. */
     public static synchronized ServerRules get() {
-        if (instance == null) instance = new ServerRules(FabricLoader.getInstance().getConfigDir().resolve("buildbuddy").resolve("servers.json"));
+        if (instance == null) instance = new ServerRules(io.github.profetgit.buildbuddy.platform.Dirs.config().resolve("buildbuddy").resolve("servers.json"));
         return instance;
     }
 

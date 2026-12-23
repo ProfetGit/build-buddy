@@ -57,30 +57,30 @@ public final class LitematicReader {
     }
 
     public static Blueprint fromTag(CompoundTag root, String fallbackName, boolean fixShapes) {
-        int version = root.getIntOr("Version", 0);
+        int version = Nbt.getIntOr(root, "Version", 0);
         if (version < 1) throw new LitematicException("This file has no schematic version, so it is not a .litematic.");
         if (version > NEWEST_KNOWN_VERSION) {
             BuildBuddy.LOG.warn("Litematic version {} is newer than the newest this mod knows ({}); reading it anyway", version, NEWEST_KNOWN_VERSION);
         }
-        int fileData = root.getIntOr("MinecraftDataVersion", 0);
+        int fileData = Nbt.getIntOr(root, "MinecraftDataVersion", 0);
         int current = SharedConstants.getCurrentVersion().dataVersion().version();
         if (fileData > current) {
             BuildBuddy.LOG.warn("Litematic was saved by a newer game (data version {} > {}); blocks added since may show as unknown", fileData, current);
         }
-        CompoundTag metaTag = root.getCompoundOrEmpty("Metadata");
+        CompoundTag metaTag = Nbt.getCompoundOrEmpty(root, "Metadata");
         Blueprint.Metadata meta = new Blueprint.Metadata(
-            metaTag.getStringOr("Name", fallbackName),
-            metaTag.getStringOr("Author", ""),
-            metaTag.getStringOr("Description", ""),
-            metaTag.getLongOr("TimeCreated", 0L),
-            metaTag.getLongOr("TimeModified", 0L),
+            Nbt.getStringOr(metaTag, "Name", fallbackName),
+            Nbt.getStringOr(metaTag, "Author", ""),
+            Nbt.getStringOr(metaTag, "Description", ""),
+            Nbt.getLongOr(metaTag, "TimeCreated", 0L),
+            Nbt.getLongOr(metaTag, "TimeModified", 0L),
             fileData);
 
-        CompoundTag regionsTag = root.getCompoundOrEmpty("Regions");
+        CompoundTag regionsTag = Nbt.getCompoundOrEmpty(root, "Regions");
         if (regionsTag.isEmpty()) throw new LitematicException("This .litematic has no regions, so there is nothing to build.");
         List<Region> regions = new ArrayList<>();
-        for (String regionName : regionsTag.keySet()) {
-            regions.add(readRegion(regionName, regionsTag.getCompoundOrEmpty(regionName), fileData, current));
+        for (String regionName : Nbt.keys(regionsTag)) {
+            regions.add(readRegion(regionName, Nbt.getCompoundOrEmpty(regionsTag, regionName), fileData, current));
         }
         // blocks that read their neighbours (panes, fences, walls, stairs) get the shape they have where the blueprint puts them
         Blueprint bp = new Blueprint(meta, regions);
@@ -88,10 +88,10 @@ public final class LitematicReader {
     }
 
     private static Region readRegion(String name, CompoundTag tag, int fileData, int current) {
-        CompoundTag pos = tag.getCompoundOrEmpty("Position");
-        CompoundTag size = tag.getCompoundOrEmpty("Size");
-        int px = pos.getIntOr("x", 0), py = pos.getIntOr("y", 0), pz = pos.getIntOr("z", 0);
-        int rx = size.getIntOr("x", 0), ry = size.getIntOr("y", 0), rz = size.getIntOr("z", 0);
+        CompoundTag pos = Nbt.getCompoundOrEmpty(tag, "Position");
+        CompoundTag size = Nbt.getCompoundOrEmpty(tag, "Size");
+        int px = Nbt.getIntOr(pos, "x", 0), py = Nbt.getIntOr(pos, "y", 0), pz = Nbt.getIntOr(pos, "z", 0);
+        int rx = Nbt.getIntOr(size, "x", 0), ry = Nbt.getIntOr(size, "y", 0), rz = Nbt.getIntOr(size, "z", 0);
         // a negative size runs the other way from Position; blocks are stored from the min corner either way
         int sx = Math.abs(rx), sy = Math.abs(ry), sz = Math.abs(rz);
         int x = rx < 0 ? px + rx + 1 : px;
@@ -100,10 +100,10 @@ public final class LitematicReader {
         long volume = (long) sx * sy * sz;
         if (volume > Integer.MAX_VALUE - 8) throw new LitematicException("Region \"" + name + "\" is too big to load (" + sx + " x " + sy + " x " + sz + ").");
 
-        ListTag paletteTag = tag.getListOrEmpty("BlockStatePalette");
+        ListTag paletteTag = Nbt.getListOrEmpty(tag, "BlockStatePalette");
         if (paletteTag.isEmpty()) throw new LitematicException("Region \"" + name + "\" has no block palette.");
         if (paletteTag.size() > 65536) throw new LitematicException("Region \"" + name + "\" has " + paletteTag.size() + " different blocks; the most this mod reads is 65536.");
-        long[] packed = tag.getLongArray("BlockStates").orElseThrow(() -> new LitematicException("Region \"" + name + "\" has no block data."));
+        long[] packed = Nbt.getLongArray(tag, "BlockStates").orElseThrow(() -> new LitematicException("Region \"" + name + "\" has no block data."));
         int bits = BitPacking.bitsFor(paletteTag.size());
         short[] blocks;
         try {
@@ -115,9 +115,9 @@ public final class LitematicReader {
             if ((b & 0xFFFF) >= paletteTag.size()) throw new LitematicException("Region \"" + name + "\" is damaged: a block points past the end of its palette.");
         }
 
-        ListTag teTag = tag.getListOrEmpty("TileEntities");
+        ListTag teTag = Nbt.getListOrEmpty(tag, "TileEntities");
         List<CompoundTag> blockEntities = new ArrayList<>(teTag.size());
-        for (int i = 0; i < teTag.size(); i++) blockEntities.add(teTag.getCompoundOrEmpty(i).copy());
+        for (int i = 0; i < teTag.size(); i++) blockEntities.add(Nbt.getCompoundOrEmpty(teTag, i).copy());
         return finishRegion(name, x, y, z, sx, sy, sz, paletteTag, blocks, blockEntities, fileData, current);
     }
 
@@ -139,7 +139,7 @@ public final class LitematicReader {
             structure.put("entities", new ListTag());
             ListTag blockList = new ListTag();
             for (CompoundTag te : blockEntities) {
-                int lx = te.getIntOr("x", -1), ly = te.getIntOr("y", -1), lz = te.getIntOr("z", -1);
+                int lx = Nbt.getIntOr(te, "x", -1), ly = Nbt.getIntOr(te, "y", -1), lz = Nbt.getIntOr(te, "z", -1);
                 if (lx < 0 || ly < 0 || lz < 0 || lx >= sx || ly >= sy || lz >= sz) continue;
                 CompoundTag entry = new CompoundTag();
                 ListTag p = new ListTag();
@@ -157,25 +157,25 @@ public final class LitematicReader {
             }
             structure.put("blocks", blockList);
             CompoundTag fixed = DataFixTypes.STRUCTURE.update(DataFixers.getDataFixer(), structure, fileData, current);
-            fixedPalette = fixed.getListOrEmpty("palette");
+            fixedPalette = Nbt.getListOrEmpty(fixed, "palette");
             if (fixedPalette.size() != paletteTag.size()) {
                 throw new LitematicException("Region \"" + name + "\": the data fixer changed the palette size (" + paletteTag.size() + " to " + fixedPalette.size() + ").");
             }
             blockEntities = new ArrayList<>();
-            ListTag fixedBlocks = fixed.getListOrEmpty("blocks");
+            ListTag fixedBlocks = Nbt.getListOrEmpty(fixed, "blocks");
             for (int i = 0; i < fixedBlocks.size(); i++) {
-                CompoundTag b = fixedBlocks.getCompoundOrEmpty(i);
-                ListTag p = b.getListOrEmpty("pos");
-                CompoundTag nbt = b.getCompoundOrEmpty("nbt").copy();
-                nbt.putInt("x", p.getIntOr(0, 0));
-                nbt.putInt("y", p.getIntOr(1, 0));
-                nbt.putInt("z", p.getIntOr(2, 0));
+                CompoundTag b = Nbt.getCompoundOrEmpty(fixedBlocks, i);
+                ListTag p = Nbt.getListOrEmpty(b, "pos");
+                CompoundTag nbt = Nbt.getCompoundOrEmpty(b, "nbt").copy();
+                nbt.putInt("x", Nbt.getIntOr(p, 0, 0));
+                nbt.putInt("y", Nbt.getIntOr(p, 1, 0));
+                nbt.putInt("z", Nbt.getIntOr(p, 2, 0));
                 blockEntities.add(nbt);
             }
         }
 
         PaletteEntry[] palette = new PaletteEntry[fixedPalette.size()];
-        for (int i = 0; i < palette.length; i++) palette[i] = PaletteEntry.read(fixedPalette.getCompoundOrEmpty(i));
+        for (int i = 0; i < palette.length; i++) palette[i] = PaletteEntry.read(Nbt.getCompoundOrEmpty(fixedPalette, i));
         return new Region(name, x, y, z, sx, sy, sz, palette, blocks, blockEntities);
     }
 }

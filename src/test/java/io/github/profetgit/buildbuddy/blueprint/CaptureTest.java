@@ -183,12 +183,12 @@ class CaptureTest {
         Region r = run(w, 5, 0, 5, 20, 8, 20, Capture.Options.DEFAULT).regions.get(0);
         assertEquals(2, r.blockEntities.size());
         CompoundTag first = r.blockEntities.get(0);
-        assertEquals("minecraft:sign", first.getStringOr("id", ""));
-        assertEquals(0, first.getIntOr("x", -1));
-        assertEquals(0, first.getIntOr("y", -1));
-        assertEquals(0, first.getIntOr("z", -1));
+        assertEquals("minecraft:sign", Nbt.getStringOr(first, "id", ""));
+        assertEquals(0, Nbt.getIntOr(first, "x", -1));
+        assertEquals(0, Nbt.getIntOr(first, "y", -1));
+        assertEquals(0, Nbt.getIntOr(first, "z", -1));
         assertFalse(r.blockEntities.get(1).contains("Items"));
-        assertEquals(2, r.blockEntities.get(1).getIntOr("x", -1));
+        assertEquals(2, Nbt.getIntOr(r.blockEntities.get(1), "x", -1));
 
         Region none = run(w, 5, 0, 5, 20, 8, 20, new Capture.Options(true, false)).regions.get(0);
         assertTrue(none.blockEntities.isEmpty());

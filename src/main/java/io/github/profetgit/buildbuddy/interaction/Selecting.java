@@ -36,7 +36,7 @@ public final class Selecting {
         ADJUST
     }
 
-    private static final double RANGE = 64, AIR_DISTANCE = 10;
+    private static final double RANGE = 160, AIR_DISTANCE = 10;
     private static final int CYAN = 0xFF7FE3FF;
 
     private static Stage stage = Stage.FIRST;
@@ -114,6 +114,20 @@ public final class Selecting {
         Placements.setMode(Mode.IDLE);
         Sfx.play(Sfx.CLOSE);
         Interaction.say(mc, "Selection cancelled");
+    }
+
+    /** Esc: lets go of a side being dragged and puts it back, or leaves the tool. */
+    static void escape(Minecraft mc) {
+        if (dragHandle == null) {
+            cancel(mc);
+            return;
+        }
+        box = dragStart;
+        dragHandle = null;
+        dragStart = null;
+        BoxHighlight.clear();
+        Sfx.play(Sfx.CLOSE, 1.1f);
+        Interaction.say(mc, "Put that side back");
     }
 
     /** Leaves the tool after a save. */

@@ -15,7 +15,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
@@ -53,8 +52,10 @@ public final class Paste {
     /** A placement to paste as soon as the world has been looked at (the key was pressed before the check finished), and since when. */
     private static @Nullable Placement queued;
     private static long queuedNs;
-    /** The ghost taken away because its build was pasted: it comes back with the undo. */
-    private static @Nullable Placement removedForPaste;
+    /** The ghost each paste took away: it comes back with the undo of that paste. A paste the undo history has forgotten is forgotten here too. */
+    private static final java.util.Map<PasteRun, Placement> GHOSTS = new java.util.WeakHashMap<>();
+    /** Pastes to take out again as soon as the one being worked on is through (Ctrl+Z twice in a row). */
+    private static final java.util.ArrayDeque<PasteRun> UNDO_NEXT = new java.util.ArrayDeque<>();
 
     private Paste() {
     }
@@ -66,7 +67,15 @@ public final class Paste {
 
     private static boolean isOp(Minecraft mc) {
         Boolean t = testServerOps;
-        return t != null ? t : mc.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
+        return t != null ? t : operator(mc.player);
+    }
+
+    private static boolean operator(net.minecraft.client.player.LocalPlayer player) {
+        //? if >=1.21.9 {
+        return player.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER);
+        //?} else {
+        /*return player.hasPermissions(2);
+        *///?}
     }
 
     /** Why a paste is not possible right now, in words for the player, or empty when it is. */
@@ -88,8 +97,12 @@ public final class Paste {
         return p != null && p.locked && p.ready() && GhostRenderer.verifierOf(p) != null && GhostRenderer.verifierOf(p).scanned();
     }
 
+    private static boolean through(PasteRun j) {
+        return j.state() == PasteJob.State.DONE && !j.undoPending() || j.state() == PasteJob.State.UNDONE;
+    }
+
     public static boolean busy() {
-        return job != null && job.state() != PasteJob.State.DONE && job.state() != PasteJob.State.UNDONE;
+        return !UNDO_NEXT.isEmpty() || job != null && !through(job);
     }
 
     /** When the last op paste (or its undo) was still sending commands: their answers keep arriving a moment after. */
@@ -173,7 +186,7 @@ public final class Paste {
         Placements.rememberPaste(p, () -> undo(mc, made));
         // the ghost steps aside while the build goes in: it would compare and re-draw every block the paste changes, on top of what the game itself does
         Placements.removeAfterPaste(p);
-        removedForPaste = p;
+        GHOSTS.put(made, p);
         Sfx.play(Sfx.PRESS, 1.2f);
         Interaction.say(mc, "Pasting " + String.format(Locale.ROOT, "%,d", job.total()) + " blocks...");
         return true;
@@ -206,6 +219,12 @@ public final class Paste {
     /** Undoes a paste (what went in comes out, what was overwritten comes back). Called by the undo history. */
     public static void undo(Minecraft mc, PasteRun j) {
         if (j == null) return;
+        // one at a time: a paste left half undone would stay in the world for good
+        if (job != null && job != j && (inFlight || !through(job))) {
+            UNDO_NEXT.add(j);
+            Interaction.say(mc, "Undoing that paste next...");
+            return;
+        }
         j.beginUndo();
         job = j;
         wasDone = false;
@@ -259,13 +278,13 @@ public final class Paste {
         PasteRun j = job;
         if (j == null || mc.level == null || mc.player == null) return;
         PasteJob.State s = j.state();
-        boolean finished = s == PasteJob.State.DONE && !j.undoPending() || s == PasteJob.State.UNDONE;
-        if (finished && !inFlight) {
+        if (through(j) && !inFlight) {
             if (!wasDone) {
                 wasDone = true;
                 finishedNs = System.nanoTime();
                 report(mc, j, s);
             }
+            if (!UNDO_NEXT.isEmpty()) undo(mc, UNDO_NEXT.poll());
             return;
         }
         if (inFlight) return;
@@ -291,8 +310,7 @@ public final class Paste {
     private static void report(Minecraft mc, PasteRun j, PasteJob.State s) {
         if (s == PasteJob.State.UNDONE) {
             // undoing a paste brings back the ghost that went when it was pasted
-            Placement back = removedForPaste;
-            removedForPaste = null;
+            Placement back = GHOSTS.remove(j);
             if (back != null) Placements.putBack(back);
             Sfx.play(Sfx.CLOSE, 1.1f);
             String undone = "Undone: " + String.format(Locale.ROOT, "%,d", j.undoable()) + " blocks put back."
@@ -305,8 +323,7 @@ public final class Paste {
         // the build is in the world and the ghost has done its job (it went when the paste started); it comes back when some of the build could
         // not go in, so it can be pasted again or built by hand
         if (!j.stopped().isEmpty() || j.unloaded() > 0) {
-            Placement back = removedForPaste;
-            removedForPaste = null;
+            Placement back = GHOSTS.remove(j);
             if (back != null) Placements.putBack(back);
         }
         String text = "Pasted " + String.format(Locale.ROOT, "%,d", j.placed()) + " blocks"
@@ -336,7 +353,8 @@ public final class Paste {
         job = null;
         target = null;
         queued = null;
-        removedForPaste = null;
+        GHOSTS.clear();
+        UNDO_NEXT.clear();
         inFlight = false;
         wasDone = false;
     }

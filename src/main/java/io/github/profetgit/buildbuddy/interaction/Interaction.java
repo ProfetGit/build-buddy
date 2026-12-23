@@ -136,15 +136,30 @@ public final class Interaction {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
         reveal();
-        cancelPlacing();
+        leaveTools();
         Placement p = new Placement(name, blueprint, ref, mc.level.dimension().identifier().toString(), mc.player.blockPosition(), Orientation.NONE);
         p.locked = false;
         p.opacity = Settings.get().opacity;
         lift = 0;
         scrollAcc = 0;
         aimReach = Double.NaN;
+        before = Placements.active();
         Placements.add(p);
         Placements.setMode(Mode.PLACING);
+        held = p;
+    }
+
+    /** The ghost that follows the crosshair, if any: whatever ends the placing, it does not stay behind (see {@link #tidy}). */
+    private static @Nullable Placement held;
+    /** The build being worked on when the placing began: it is the one again when the placing is cancelled. */
+    private static @Nullable Placement before;
+
+    /** Ends whatever tool is going on, quietly, before another one starts. */
+    private static void leaveTools() {
+        endDragSafely();
+        Selecting.reset();
+        Picking.reset();
+        cancelPlacing();
     }
 
     /** Whether a scroll belongs to the mod (and should not change the hotbar). */
@@ -169,7 +184,7 @@ public final class Interaction {
                 scrollAcc += amount;
                 int n = (int) scrollAcc;
                 scrollAcc -= n;
-                if (n != 0) {
+                if (n != 0 && grabbed != null && fits(mc, grabbed, grabbed.origin.getY() + n)) {
                     grab.lift(n);
                     Sfx.play(Sfx.SNAP, 1.0f + 0.04f * Math.min(12, Math.abs(grab.dy)));
                 }
@@ -184,7 +199,7 @@ public final class Interaction {
         scrollAcc -= steps;
         if (steps == 0) return true;
         if (shift(mc)) {
-            lift += steps;
+            if (fits(mc, p, p.origin.getY() + steps)) lift += steps;
         } else if (ctrl(mc)) {
             Vec3 look = mc.player.getLookAngle();
             p.set(p.origin, p.orientation.flipped(Math.abs(look.x) > Math.abs(look.z) ? Direction.Axis.Z : Direction.Axis.X));
@@ -293,6 +308,20 @@ public final class Interaction {
         say(mc, "Put back where it was");
     }
 
+    /** The spot, moved up or down as far as it takes for the whole build to be inside the world's height. */
+    private static BlockPos inWorld(Minecraft mc, Placement p, BlockPos at) {
+        return at.atY(Moves.clampY(at.getY(), p.sizeY(), mc.level.getMinY(), mc.level.getMaxY()));
+    }
+
+    /** Whether the build can stand at this height; says so when it cannot. */
+    private static boolean fits(Minecraft mc, Placement p, int y) {
+        int allowed = Moves.clampY(y, p.sizeY(), mc.level.getMinY(), mc.level.getMaxY());
+        if (allowed == y) return true;
+        Sfx.play(Sfx.ERROR, 0.6f);
+        say(mc, y < allowed ? "That is the bottom of the world" : "That is as high as the world goes");
+        return false;
+    }
+
     /** One frame of carrying: the build follows the view, in whole blocks. */
     private static void updateGrab(Minecraft mc, Vec3 camera, Vec3 look) {
         Grab g = grab;
@@ -307,8 +336,7 @@ public final class Interaction {
         g.update(camera, look, false);
         BlockPos target = grabOrigin.offset(g.dx, g.dy, g.dz);
         // never out of the world: the build keeps its whole height between the bottom and the top of it
-        int lowest = mc.level.getMinY(), highest = mc.level.getMaxY() - p.sizeY();
-        if (target.getY() < lowest || target.getY() > Math.max(lowest, highest)) target = new BlockPos(target.getX(), Math.max(lowest, Math.min(Math.max(lowest, highest), target.getY())), target.getZ());
+        target = inWorld(mc, p, target);
         if (!target.equals(p.origin)) {
             p.set(target, p.orientation);
             Sfx.play(Sfx.SNAP, 1.0f + 0.03f * Math.min(12, Math.abs(g.dx) + Math.abs(g.dz) + Math.abs(g.dy)));
@@ -374,6 +402,7 @@ public final class Interaction {
     public static void tick(Minecraft mc) {
         if (mc.player == null || mc.level == null) return;
         boolean screen = mc.gui.screen() != null;
+        tidy(mc);
         // the press is read from the key's state, so that a tap and a hold can be told apart; the click count only
         // matters for a tap too short for the state to show
         boolean clicked = false;
@@ -436,6 +465,97 @@ public final class Interaction {
         io.github.profetgit.buildbuddy.ponder.PonderRecorder.tick(mc);
     }
 
+    private static net.minecraft.client.multiplayer.@Nullable ClientLevel lastLevel;
+    private static String lastDimension = "";
+
+    private static String dimensionOf(Minecraft mc) {
+        return mc.level.dimension().identifier().toString();
+    }
+
+    /** "the Nether" for minecraft:the_nether; the id's own words for a dimension of a mod. */
+    public static String dimensionName(String id) {
+        String path = id.substring(id.indexOf(':') + 1);
+        return switch (path) {
+            case "overworld" -> "the Overworld";
+            case "the_nether" -> "the Nether";
+            case "the_end" -> "the End";
+            default -> path.replace('_', ' ').replace('/', ' ');
+        };
+    }
+
+    /** Whether the placement belongs to the dimension the player is in. */
+    public static boolean here(Minecraft mc, Placement p) {
+        return mc.level != null && p.dimension.equals(dimensionOf(mc));
+    }
+
+    /**
+     * Keeps the tools honest when something else happened to what they work on: a portal, a build hidden or taken away. A tool
+     * never works on what is not there, no aimed ghost stays behind, and the only build around is the one being worked on.
+     */
+    private static void tidy(Minecraft mc) {
+        String dimension = dimensionOf(mc);
+        boolean moved = !dimension.equals(lastDimension) && !lastDimension.isEmpty(), other = mc.level != lastLevel;
+        lastDimension = dimension;
+        lastLevel = mc.level;
+        // a box or a pick is made of the blocks of the world it began in
+        if (moved && Placements.mode() == Mode.SELECT) Selecting.cancel(mc);
+        if (other && Placements.mode() == Mode.PICK) Picking.cancel(mc);
+        Placement p = Placements.active();
+        if (Placements.mode() == Mode.PLACING && p != null && !p.locked) {
+            if (!p.visible) {
+                cancelPlacing();
+                say(mc, "Placing cancelled");
+            } else if (!p.dimension.equals(dimension)) {
+                // a ghost still in the hand comes along through the portal
+                p.dimension = dimension;
+                aimReach = Double.NaN;
+            }
+        } else if ((Placements.mode() == Mode.EDIT || Placements.mode() == Mode.LAYERS) && p != null && (!p.visible || !here(mc, p))) {
+            endDragSafely();
+            Placements.setMode(Mode.IDLE);
+            if (!here(mc, p)) say(mc, p.name + " stays in " + dimensionName(p.dimension));
+        }
+        if (held != null && (held.locked || Placements.mode() != Mode.PLACING || Placements.active() != held)) {
+            if (!held.locked) Placements.remove(held);
+            held = null;
+        }
+        if (Placements.active() == null && Placements.mode() == Mode.IDLE) {
+            Placement only = null;
+            for (Placement q : Placements.all()) {
+                if (!q.locked || !q.visible || !here(mc, q)) continue;
+                if (only != null) return;
+                only = q;
+            }
+            if (only != null) Placements.select(only);
+        }
+    }
+
+    /** Esc in the world. @return true when it ended a tool (or put back what was being moved), so the pause menu stays away */
+    public static boolean onEscape(Minecraft mc) {
+        if (mc.level == null || mc.player == null || GhostRenderer.hidden) return false;
+        if (grab != null) {
+            cancelGrab(mc);
+            return true;
+        }
+        if (drag != null) {
+            Drag d = drag;
+            drag = null;
+            d.placement.set(d.startOrigin, d.startOrientation);
+            Placements.forgetLast();
+            Sfx.play(Sfx.CLOSE, 1.1f);
+            say(mc, "Put back where it was");
+            return true;
+        }
+        if (Placements.mode() == Mode.SELECT) {
+            Selecting.escape(mc);
+            return true;
+        }
+        if (Placements.mode() == Mode.IDLE) return false;
+        if (Placements.mode() == Mode.EDIT) Sfx.play(Sfx.CLOSE);
+        onMainKey(mc);
+        return true;
+    }
+
     /** The help key: the lesson of the tool in use, and the list of all lessons when no tool is. */
     private static void helpKey(Minecraft mc) {
         String id = switch (Placements.mode()) {
@@ -483,18 +603,52 @@ public final class Interaction {
 
     /** Edit mode for the placement under the crosshair, or the active one. */
     public static boolean enterEdit(Minecraft mc) {
-        Placement aimed = aimedPlacement(mc);
-        if (aimed == null) aimed = Placements.active();
-        if (aimed == null || !aimed.ready() || !aimed.locked) {
+        // a ghost still in the hand is not one to edit
+        if (Placements.mode() == Mode.PLACING) cancelPlacing();
+        Placement p = editTarget(mc);
+        return p != null && enterEdit(mc, p);
+    }
+
+    /** The placement under the crosshair, or the active one; null, with the reason said, when there is none to edit. */
+    private static @Nullable Placement editTarget(Minecraft mc) {
+        Placement p = aimedPlacement(mc);
+        if (p == null) p = Placements.active();
+        if (p != null && p.ready() && p.locked) return p;
+        Sfx.play(Sfx.ERROR);
+        say(mc, Placements.all().isEmpty() ? "Nothing to edit yet. Open the Library (hold V, pick Library) and click a blueprint to put it down."
+            : p == null ? "Aim at the build you want to edit." : p.name + " cannot be edited: " + (p.status == Placement.Status.LOADING ? "it is still loading." : "its file cannot be read."));
+        return null;
+    }
+
+    /** Edit mode for this placement: shown if it was hidden, and with word of where it is when the player is not near it. */
+    public static boolean enterEdit(Minecraft mc, Placement p) {
+        if (!p.ready() || !p.locked) return false;
+        if (!here(mc, p)) {
             Sfx.play(Sfx.ERROR);
-            say(mc, "Nothing to edit yet. Open the Library (hold V, pick Library) and click a blueprint to put it down.");
+            say(mc, p.name + " is in " + dimensionName(p.dimension) + ". Go there to edit it.");
             return false;
         }
         reveal();
-        Placements.select(aimed);
+        leaveTools();
+        if (!p.visible) {
+            p.visible = true;
+            PlacementStore.markDirty();
+        }
+        Placements.select(p);
         Placements.setMode(Mode.EDIT);
         Sfx.play(Sfx.OPEN);
+        say(mc, "Editing " + p.name + whereabouts(mc, p));
         return true;
+    }
+
+    /** ", 240 blocks north" for a build that is a walk away, else nothing. */
+    private static String whereabouts(Minecraft mc, Placement p) {
+        AABB b = p.bounds();
+        double x = Math.max(b.minX, Math.min(b.maxX, mc.player.getX())) - mc.player.getX(), z = Math.max(b.minZ, Math.min(b.maxZ, mc.player.getZ())) - mc.player.getZ();
+        double away = Math.hypot(x, z);
+        if (away < 48) return "";
+        String ns = Math.abs(z) < 0.4 * away ? "" : z < 0 ? "north" : "south", ew = Math.abs(x) < 0.4 * away ? "" : x < 0 ? "west" : "east";
+        return ", " + Math.round(away) + " blocks " + ns + ew + " of you";
     }
 
     /** The Layers tool: scroll moves a window of layers up and down the build. */
@@ -612,8 +766,19 @@ public final class Interaction {
             Selecting.undo(mc);
             return;
         }
+        if (busyHands()) return;
+        // the last thing the player did is taking this ghost in hand
+        if (Placements.mode() == Mode.PLACING) {
+            onMainKey(mc);
+            return;
+        }
         Placements.Change c = Placements.undo();
         report(mc, c, "undo", "Undid");
+    }
+
+    /** Something is held with the mouse button: history waits until it is let go. */
+    private static boolean busyHands() {
+        return drag != null || grab != null || Selecting.dragging();
     }
 
     /** Does again what the last undo reverted. */
@@ -622,6 +787,7 @@ public final class Interaction {
             Selecting.redo(mc);
             return;
         }
+        if (busyHands() || Placements.mode() == Mode.PLACING) return;
         Placements.Change c = Placements.redo();
         report(mc, c, "redo", "Redid");
     }
@@ -649,8 +815,13 @@ public final class Interaction {
 
     /** The Delete key: removes the placement it is about at once; Ctrl+Z brings it back. */
     private static void askRemove(Minecraft mc) {
+        if (Placements.mode() == Mode.PLACING) {
+            onMainKey(mc);
+            return;
+        }
         Placement p = targetOfKey(mc);
         if (p == null) return;
+        endDragSafely();
         String name = p.name;
         Placements.removeUndoable(p);
         Sfx.play(Sfx.CLOSE, 0.8f);
@@ -675,6 +846,8 @@ public final class Interaction {
             return;
         }
         String why = io.github.profetgit.buildbuddy.paste.Paste.unavailable(mc);
+        if (why.isEmpty() && !here(mc, p)) why = p.name + " is in " + dimensionName(p.dimension) + ". Go there to paste it.";
+        if (why.isEmpty() && !p.visible) why = p.name + " is hidden. Show it first (hold V, Library, Placed).";
         if (!why.isEmpty()) {
             say(mc, why);
             Sfx.play(Sfx.ERROR);
@@ -686,6 +859,7 @@ public final class Interaction {
             Sfx.play(Sfx.ERROR);
             return;
         }
+        endDragSafely();
         Placements.select(p);
         Placement target = p;
         io.github.profetgit.buildbuddy.ponder.Lessons.firstUse(mc, "paste", () -> io.github.profetgit.buildbuddy.paste.Paste.pasteWhenReady(mc, target));
@@ -707,6 +881,10 @@ public final class Interaction {
     public static void reset() {
         Handles.forget();
         editSinceNs = 0;
+        held = null;
+        before = null;
+        lastLevel = null;
+        lastDimension = "";
         io.github.profetgit.buildbuddy.paste.Paste.reset();
         drag = null;
         grab = null;
@@ -802,7 +980,7 @@ public final class Interaction {
             target = BlockPos.containing(x, aimY, z);
         }
         int[] xz = Moves.centerOn(target.getX(), target.getZ(), p.sizeX(), p.sizeZ());
-        p.set(new BlockPos(xz[0], target.getY() + lift, xz[1]), p.orientation);
+        p.set(inWorld(mc, p, new BlockPos(xz[0], target.getY() + lift, xz[1])), p.orientation);
     }
 
     /** The first block with a body on the way. */
@@ -957,6 +1135,14 @@ public final class Interaction {
     /** Moves the placement {@code n} blocks along the scroll direction (negative n goes the other way). */
     private static void nudge(Minecraft mc, Placement p, int n) {
         Direction d = nudgeDir;
+        if (d.getAxis() == Direction.Axis.Y) {
+            int y = p.origin.getY(), to = y + d.getStepY() * n, allowed = Moves.clampY(to, p.sizeY(), mc.level.getMinY(), mc.level.getMaxY());
+            if (allowed == y || Integer.signum(allowed - y) != Integer.signum(to - y)) {
+                fits(mc, p, to);
+                return;
+            }
+            n = (allowed - y) * d.getStepY();
+        }
         if (gesture(p, 1, d.getAxis())) {
             gestureStart = boundsOf(p);
             gestureTotal = 0;
@@ -1053,7 +1239,7 @@ public final class Interaction {
             int steps = HandleMath.snap(t - d.t0);
             if (steps != d.steps) {
                 d.steps = steps;
-                p.set(d.startOrigin.offset((int) (d.axis.x * steps), (int) (d.axis.y * steps), (int) (d.axis.z * steps)), p.orientation);
+                p.set(inWorld(mc, p, d.startOrigin.offset((int) (d.axis.x * steps), (int) (d.axis.y * steps), (int) (d.axis.z * steps))), p.orientation);
                 Sfx.play(Sfx.SNAP, 1.0f + 0.04f * Math.min(12, Math.abs(steps)));
             }
         } else {
@@ -1115,7 +1301,11 @@ public final class Interaction {
 
     static void cancelPlacing() {
         Placement p = Placements.active();
-        if (Placements.mode() == Mode.PLACING && p != null && !p.locked) Placements.remove(p);
+        if (Placements.mode() == Mode.PLACING && p != null && !p.locked) {
+            Placements.remove(p);
+            if (before != null && Placements.all().contains(before)) Placements.select(before);
+        }
+        before = null;
         Placements.setMode(Mode.IDLE);
     }
 
@@ -1164,7 +1354,7 @@ public final class Interaction {
                 say(mc, "Placing cancelled");
             }
             case EDIT -> {
-                endDrag();
+                endDragSafely();
                 Placements.setMode(Mode.IDLE);
                 say(mc, "Done editing");
             }
@@ -1172,20 +1362,8 @@ public final class Interaction {
             case SELECT -> Selecting.cancel(mc);
             case PICK -> Picking.cancel(mc);
             case IDLE -> {
-                Placement aimed = aimedPlacement(mc);
-                if (aimed == null) aimed = Placements.active();
-                if (aimed == null || !aimed.ready() || !aimed.locked) {
-                    Sfx.play(Sfx.ERROR);
-                    say(mc, "Nothing to edit yet. Open the Library (hold V, pick Library) and click a blueprint to put it down.");
-                    return;
-                }
-                Placement target = aimed;
-                io.github.profetgit.buildbuddy.ponder.Lessons.firstUse(mc, "edit", () -> {
-                    reveal();
-                    Placements.select(target);
-                    Placements.setMode(Mode.EDIT);
-                    say(mc, "Editing " + target.name);
-                });
+                Placement target = editTarget(mc);
+                if (target != null) io.github.profetgit.buildbuddy.ponder.Lessons.firstUse(mc, "edit", () -> enterEdit(mc, target));
             }
         }
     }
@@ -1197,7 +1375,7 @@ public final class Interaction {
         Placement best = null;
         double bestT = Double.POSITIVE_INFINITY;
         for (Placement p : Placements.all()) {
-            if (!p.ready() || !p.visible || !GhostRenderer.drawn(p)) continue;
+            if (!p.ready() || !p.locked || !p.visible || !GhostRenderer.drawn(p)) continue;
             AABB b = p.bounds();
             double t = HandleMath.rayBox(eye.x, eye.y, eye.z, look.x, look.y, look.z, b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ);
             if (!Double.isNaN(t) && t < bestT) {

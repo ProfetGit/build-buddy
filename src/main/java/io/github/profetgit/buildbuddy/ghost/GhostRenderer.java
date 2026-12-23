@@ -1,11 +1,8 @@
 package io.github.profetgit.buildbuddy.ghost;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
-import com.mojang.renderpearl.api.commands.RenderPass;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.vertex.VertexFormat;
 import io.github.profetgit.buildbuddy.BuildBuddy;
 import io.github.profetgit.buildbuddy.blueprint.Blueprint;
@@ -18,15 +15,12 @@ import java.util.Comparator;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalDouble;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.LongAdder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.rendertype.PreparedRenderType;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
@@ -35,8 +29,16 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.AABB;
 import org.joml.Matrix4f;
+//? if >=26.1 {
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import net.minecraft.client.renderer.rendertype.PreparedRenderType;
+import java.util.Optional;
+import java.util.OptionalDouble;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+//?}
 
 /**
  * Draws the ghosts of every placement. Everything here runs on the render thread except the bake jobs. Each frame:
@@ -236,6 +238,7 @@ public final class GhostRenderer {
         }
     }
 
+    //? if >=26.1 {
     /**
      * Draws the blocks that stand in water into the pass that is about to draw the translucent features, so the water
      * (drawn after them) blends over them like it does over real blocks and tints them.
@@ -254,6 +257,7 @@ public final class GhostRenderer {
             Stats.cpuNanos += System.nanoTime() - t0;
         }
     }
+    //?}
 
     /** The same with improved transparency, where no pass is open before the water goes in: a pass of its own on the main target. */
     public static void drawEarly(RenderTarget target) {
@@ -333,11 +337,15 @@ public final class GhostRenderer {
         double dt = lastFrameNs == 0 ? 0.016 : Math.min(0.1, (now - lastFrameNs) / 1e9);
         lastFrameNs = now;
 
+        //? if >=26.1 {
         Object models = mc.getModelManager().getBlockStateModelSet();
+        //?} else {
+        /*Object models = mc.getModelManager().getBlockModelShaper().getBlockModel(net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        *///?}
         boolean reloaded = lastModels != null && models != lastModels;
         lastModels = models;
         if (reloaded) clear();
-        VertexFormat live = SectionMesher.renderType().format();
+        VertexFormat live = SectionMesher.layout();
         if (liveFormat != null && !sameFormat(liveFormat, live)) BuildBuddy.LOG.info("The vertex layout changed (a shader pack was switched): ghost meshes are made again");
         liveFormat = live;
         // placements that are gone, or whose ghost belongs to another level
@@ -436,7 +444,11 @@ public final class GhostRenderer {
             return;
         }
         List<DrawItem> early = new ArrayList<>(), late = new ArrayList<>();
+        //? if >=26.1 {
         Matrix4f modelView = RenderSystem.getModelViewMatrixCopy();
+        //?} else {
+        /*Matrix4f modelView = cam.view;
+        *///?}
         int sectionsDrawn = 0, capsDrawn = 0, eq = 0, lq = 0;
         double fadeStart = range * FADE_FROM;
         for (int i : order) {
@@ -497,12 +509,17 @@ public final class GhostRenderer {
         double base = s.ghost.placement.opacity;
         // the water drawn over it takes most of what a ghost shows: stronger, so it reads like a block under water
         float opacity = (float) (Math.min(1.0, wet ? base * WET_BOOST : base) * fade);
+        //? if >=26.1 {
         // written now, before any pass is open, like the game does for its own draws
         GpuBufferSlice slice = RenderSystem.getDynamicUniforms().writeTransform(
             modelView,
             new Vector4f(tintR, tintG, tintB, opacity),
             new Vector3f((float) (s.wx + s.x + m[0] - cam.pos.x), (float) (s.wy + s.y + m[1] - cam.pos.y), (float) (s.wz + s.z + m[2] - cam.pos.z)),
             new Matrix4f());
+        //?} else {
+        /*GpuBufferSlice slice = new GpuBufferSlice((float) (s.wx + s.x + m[0] - cam.pos.x), (float) (s.wy + s.y + m[1] - cam.pos.y), (float) (s.wz + s.z + m[2] - cam.pos.z),
+            tintR, tintG, tintB, opacity);
+        *///?}
         return new DrawItem(buffer, indexCount, q0, q1, slice);
     }
 
@@ -568,7 +585,7 @@ public final class GhostRenderer {
 
     private static void startCapBake(Ghost.Section s, Ghost.Cap c) {
         c.state = Ghost.Section.BAKING;
-        VertexFormat format = SectionMesher.renderType().format();
+        VertexFormat format = SectionMesher.layout();
         Verifier v = s.ghost.verifier;
         byte[] mask = v == null ? null : v.snapshot(s.part, s.x, s.y, s.z, s.w, s.h, s.d);
         c.bakingVersion = v == null ? 0 : v.version(s.part, s.vsec);
@@ -596,7 +613,7 @@ public final class GhostRenderer {
         SectionMesher.BakedCap b = c.baked;
         c.baked = null;
         c.bakedVersion = c.bakingVersion;
-        if (b != null && liveFormat != null && !sameFormat(b.mesh().drawState().format(), liveFormat)) {
+        if (b != null && liveFormat != null && !sameFormat(b.format(), liveFormat)) {
             b.close();
             c.state = Ghost.Section.IDLE;
             return;
@@ -611,17 +628,12 @@ public final class GhostRenderer {
             return;
         }
         try {
-            GpuBuffer fresh = RenderSystem.getDevice().createBuffer(() -> "Build Buddy ghost cap", GpuBuffer.USAGE_VERTEX, b.mesh().vertexBuffer());
+            GpuBuffer fresh = b.upload("Build Buddy ghost cap");
             if (c.buffer != null) c.buffer.close();
             c.buffer = fresh;
-            c.indexCount = b.mesh().drawState().indexCount();
-            c.meshFormat = b.mesh().drawState().format();
+            c.indexCount = b.indexCount();
+            c.meshFormat = b.format();
             c.quads = b.quads();
-            //? if >=26.3 {
-            RenderSystem.getSequentialBuffer(SectionMesher.renderType().primitiveTopology()).requestIndexCount(c.indexCount);
-            //?} else {
-            /*RenderSystem.getSequentialBuffer(SectionMesher.renderType().primitiveTopology()).getBuffer(c.indexCount);
-            *///?}
             c.state = Ghost.Section.UPLOADED;
         } catch (RuntimeException e) {
             BuildBuddy.LOG.error("Ghost cap upload failed", e);
@@ -769,7 +781,7 @@ public final class GhostRenderer {
 
     private static void startBake(Ghost.Section s) {
         s.state = Ghost.Section.BAKING;
-        VertexFormat format = SectionMesher.renderType().format();
+        VertexFormat format = SectionMesher.layout();
         // what the world looked like when this bake started; a later change bumps the version and bakes the section again
         Verifier v = s.ghost.verifier;
         byte[] mask = v == null ? null : v.snapshot(s.part, s.x, s.y, s.z, s.w, s.h, s.d);
@@ -819,26 +831,21 @@ public final class GhostRenderer {
             return 0;
         }
         // made for a layout that is no longer the one drawn (a shader pack was switched while it baked): throw it away and bake again
-        if (liveFormat != null && !sameFormat(b.mesh().drawState().format(), liveFormat)) {
+        if (liveFormat != null && !sameFormat(b.format(), liveFormat)) {
             b.close();
             s.state = Ghost.Section.IDLE;
             return 0;
         }
-        int bytes = b.mesh().vertexBuffer().remaining();
+        int bytes = b.size();
         try {
-            GpuBuffer fresh = RenderSystem.getDevice().createBuffer(() -> "Build Buddy ghost section", GpuBuffer.USAGE_VERTEX, b.mesh().vertexBuffer());
+            GpuBuffer fresh = b.upload("Build Buddy ghost section");
             if (s.buffer != null) s.buffer.close();
             s.buffer = fresh;
-            s.indexCount = b.mesh().drawState().indexCount();
-            s.meshFormat = b.mesh().drawState().format();
+            s.indexCount = b.indexCount();
+            s.meshFormat = b.format();
             s.quads = b.quads();
             s.layerQuads = b.layerQuads();
             s.wetQuads = b.wetQuads();
-            //? if >=26.3 {
-            RenderSystem.getSequentialBuffer(SectionMesher.renderType().primitiveTopology()).requestIndexCount(s.indexCount);
-            //?} else {
-            /*RenderSystem.getSequentialBuffer(SectionMesher.renderType().primitiveTopology()).getBuffer(s.indexCount);
-            *///?}
             s.state = Ghost.Section.UPLOADED;
             Stats.uploaded++;
             Stats.bytesUploaded.add(bytes);
@@ -854,19 +861,31 @@ public final class GhostRenderer {
         return bytes;
     }
 
+    //? if >=26.1 {
     /** Draws the items in a render pass of their own on the main target; false when the pipeline is not (yet) the layout the meshes are in. */
     private static boolean drawOwnPass(RenderTarget target, List<DrawItem> items) {
         if (!pipelineFits()) return false;
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-            () -> "Build Buddy ghost", target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
+            () -> "Build Buddy ghost",
+            //? if >=26.4
+            //net.minecraft.client.renderer.RenderPassLayouts.COLOR_DEPTH,
+            target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
             RenderSystem.bindDefaultUniforms(pass);
             return drawItems(pass, items);
         }
     }
 
+    private static RenderPipeline pipelineOf(PreparedRenderType prepared) {
+        //? if >=26.4 {
+        /*return prepared.pipelineProvider().apply(null);
+        *///?} else {
+        return prepared.pipeline();
+        //?}
+    }
+
     /** The pipeline must expect the layout the meshes were written in; if it moved on this very frame, wait for the next. */
     private static boolean pipelineFits() {
-        RenderPipeline pipeline = SectionMesher.renderType().prepare().pipeline();
+        RenderPipeline pipeline = pipelineOf(SectionMesher.renderType().prepare());
         VertexFormat expected = pipeline.getVertexFormatBinding(0);
         return expected == null || liveFormat == null || sameFormat(expected, liveFormat);
     }
@@ -874,11 +893,15 @@ public final class GhostRenderer {
     /** Draws the items in an open pass (the default uniforms are bound); false when the layout does not fit. */
     private static boolean drawItems(RenderPass pass, List<DrawItem> items) {
         PreparedRenderType prepared = SectionMesher.renderType().prepare();
-        RenderPipeline pipeline = prepared.pipeline();
+        RenderPipeline pipeline = pipelineOf(prepared);
         VertexFormat expected = pipeline.getVertexFormatBinding(0);
         if (expected != null && liveFormat != null && !sameFormat(expected, liveFormat)) return false;
         var index = RenderSystem.getSequentialBuffer(SectionMesher.renderType().primitiveTopology());
+        //? if >=26.4 {
+        /*pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, pass.activeSubpass()));
+        *///?} else {
         pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+        //?}
         for (PreparedRenderType.Texture t : prepared.textures()) pass.setUniform(t.name(), t.textureView(), t.sampler());
         for (DrawItem it : items) {
             pass.setUniform("DynamicTransforms", it.transforms());
@@ -888,4 +911,25 @@ public final class GhostRenderer {
         }
         return true;
     }
+    //?} else {
+    /*private static boolean drawOwnPass(RenderTarget target, List<DrawItem> items) {
+        boolean kept = GpuBuffer.hasDepth() && !earlyItems.isEmpty() && items.size() > lateItems.size();
+        GpuBuffer.forgetDepth();
+        if (!kept) return GpuBuffer.draw(looks(items), frameCam.view, false);
+        // a shader pack is on: the water is in the picture already, so its blocks are tested against what was there before it
+        boolean ok = GpuBuffer.draw(looks(earlyItems), frameCam.view, true);
+        return (lateItems.isEmpty() || GpuBuffer.draw(looks(lateItems), frameCam.view, false)) && ok;
+    }
+
+    private static List<GpuBuffer.Item> looks(List<DrawItem> items) {
+        List<GpuBuffer.Item> out = new ArrayList<>(items.size());
+        for (DrawItem it : items) out.add(new GpuBuffer.Item(it.buffer, it.q0, it.q1, it.transforms));
+        return out;
+    }
+
+    /^* With a shader pack nothing drawn before the water stays: remember how far everything is, for the blocks that stand in it. ^/
+    public static void keepDepthBeforeWater() {
+        if (!earlyItems.isEmpty() && !earlyDrawn) GpuBuffer.keepDepth();
+    }
+    *///?}
 }

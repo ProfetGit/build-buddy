@@ -1,5 +1,7 @@
 package io.github.profetgit.buildbuddy.paste;
 
+import io.github.profetgit.buildbuddy.blueprint.Nbt;
+import io.github.profetgit.buildbuddy.blueprint.BlockData;
 import io.github.profetgit.buildbuddy.ghost.OrientedRegion;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.shorts.ShortArrayList;
@@ -10,13 +12,10 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.world.level.storage.TagValueOutput;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -40,7 +39,7 @@ public final class PasteJob implements PasteRun {
         public static Part of(OrientedRegion region, int wx, int wy, int wz) {
             Map<Integer, CompoundTag> be = new HashMap<>();
             for (CompoundTag te : region.source.blockEntities) {
-                int idx = region.indexOfSource(te.getIntOr("x", -1), te.getIntOr("y", -1), te.getIntOr("z", -1));
+                int idx = region.indexOfSource(Nbt.getIntOr(te, "x", -1), Nbt.getIntOr(te, "y", -1), Nbt.getIntOr(te, "z", -1));
                 if (idx < 0) continue;
                 CompoundTag data = te.copy();
                 data.remove("x");
@@ -210,7 +209,7 @@ public final class PasteJob implements PasteRun {
         level.setBlock(at, want, FLAGS);
         if (data != null) {
             BlockEntity made = level.getBlockEntity(at);
-            if (made != null) made.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), data));
+            if (made != null) BlockData.load(made, level.registryAccess(), data);
         }
         placed++;
     }
@@ -223,9 +222,7 @@ public final class PasteJob implements PasteRun {
         undoPos.add(at.asLong());
         undoState.add((short) slot);
         if (entity != null) {
-            TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
-            entity.saveWithId(out);
-            undoEntities.put(at.asLong(), out.buildResult());
+            undoEntities.put(at.asLong(), BlockData.save(entity, level.registryAccess()));
         }
     }
 
@@ -280,7 +277,7 @@ public final class PasteJob implements PasteRun {
                 CompoundTag data = undoEntities.get(at.asLong());
                 if (data != null) {
                     BlockEntity made = level.getBlockEntity(at);
-                    if (made != null) made.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), data));
+                    if (made != null) BlockData.load(made, level.registryAccess(), data);
                 }
             }
             if ((i & 63) == 0 && (System.nanoTime() >= end || i <= stopAt)) return false;

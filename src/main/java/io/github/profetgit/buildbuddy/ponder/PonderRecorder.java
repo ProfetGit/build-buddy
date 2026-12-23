@@ -1,5 +1,6 @@
 package io.github.profetgit.buildbuddy.ponder;
 
+import io.github.profetgit.buildbuddy.blueprint.Nbt;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
@@ -24,7 +25,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -84,7 +84,7 @@ public final class PonderRecorder {
 
     /** Where recordings go: the demo's output folder when a demo runs, else the game folder (the command that starts a take needs -Dbuildbuddy.dev=true). */
     public static Path dir() {
-        return Director.ACTIVE ? Path.of(System.getProperty("buildbuddy.demo")).resolve("rec") : FabricLoader.getInstance().getGameDir().resolve("ponder-rec");
+        return Director.ACTIVE ? Path.of(System.getProperty("buildbuddy.demo")).resolve("rec") : io.github.profetgit.buildbuddy.platform.Dirs.game().resolve("ponder-rec");
     }
 
     /** Starts a take. The stage box is where the lesson happens: blocks inside it are recorded; give it with its size, or null for a box of 16 round the player. */
@@ -233,14 +233,14 @@ public final class PonderRecorder {
     /** "minecraft:oak_stairs[facing=east,half=bottom]": every property written out, in the order the game lists them. */
     static String spec(BlockState s) {
         CompoundTag tag = NbtUtils.writeBlockState(s);
-        StringBuilder sb = new StringBuilder(tag.getStringOr("id", tag.getStringOr("Name", "minecraft:air")));
-        CompoundTag props = tag.getCompoundOrEmpty("properties");
+        StringBuilder sb = new StringBuilder(Nbt.getStringOr(tag, "id", Nbt.getStringOr(tag, "Name", "minecraft:air")));
+        CompoundTag props = Nbt.getCompoundOrEmpty(tag, "properties");
         if (!props.isEmpty()) {
             sb.append('[');
             boolean first = true;
-            for (String k : props.keySet()) {
+            for (String k : Nbt.keys(props)) {
                 if (!first) sb.append(',');
-                sb.append(k).append('=').append(props.getStringOr(k, ""));
+                sb.append(k).append('=').append(Nbt.getStringOr(props, k, ""));
                 first = false;
             }
             sb.append(']');

@@ -95,10 +95,10 @@ class SchematicReaderTest {
         assertEquals(3, bp.totalBlocks());
         assertEquals(1, r.blockEntities.size());
         CompoundTag e = r.blockEntities.get(0);
-        assertEquals("minecraft:chest", e.getStringOr("id", ""));
-        assertEquals(1, e.getIntOr("x", -1));
-        assertEquals(1, e.getIntOr("z", -1));
-        assertEquals("Loot", e.getStringOr("CustomName", ""));
+        assertEquals("minecraft:chest", Nbt.getStringOr(e, "id", ""));
+        assertEquals(1, Nbt.getIntOr(e, "x", -1));
+        assertEquals(1, Nbt.getIntOr(e, "z", -1));
+        assertEquals("Loot", Nbt.getStringOr(e, "CustomName", ""));
     }
 
     @Test
@@ -131,14 +131,14 @@ class SchematicReaderTest {
     @Test
     void aDamagedSpongeFileSaysSo() {
         CompoundTag root = v3();
-        CompoundTag blocks = root.getCompoundOrEmpty("Schematic").getCompoundOrEmpty("Blocks");
+        CompoundTag blocks = Nbt.getCompoundOrEmpty(Nbt.getCompoundOrEmpty(root, "Schematic"), "Blocks");
         blocks.putByteArray("Data", varints(1, 2, 0));
         assertTrue(assertThrows(LitematicException.class, () -> SchematicReader.fromTag(root, "x", false)).getMessage().contains("3 blocks but its size says 4"));
         blocks.putByteArray("Data", varints(1, 2, 0, 9));
         assertTrue(assertThrows(LitematicException.class, () -> SchematicReader.fromTag(root, "x", false)).getMessage().contains("past the end of its palette"));
         blocks.putByteArray("Data", new byte[]{1, 2, 0, (byte) 0x80});
         assertTrue(assertThrows(LitematicException.class, () -> SchematicReader.fromTag(root, "x", false)).getMessage().contains("damaged"));
-        root.getCompoundOrEmpty("Schematic").putShort("Width", (short) 0);
+        Nbt.getCompoundOrEmpty(root, "Schematic").putShort("Width", (short) 0);
         assertTrue(assertThrows(LitematicException.class, () -> SchematicReader.fromTag(root, "x", false)).getMessage().contains("empty"));
     }
 
@@ -183,7 +183,7 @@ class SchematicReaderTest {
     void idsAbove255UseTheAddBlocksNibbles() {
         // id 256 + 0 does not exist in vanilla, but the nibble must be read without failing; the block is unknown and kept as a placeholder
         CompoundTag root = legacy(new byte[]{1, 1}, new byte[]{0, 0}, 2, 1, 1);
-        root.getCompoundOrEmpty("Schematic").putByteArray("AddBlocks", new byte[]{0x01});
+        Nbt.getCompoundOrEmpty(root, "Schematic").putByteArray("AddBlocks", new byte[]{0x01});
         Blueprint bp = SchematicReader.fromTag(root, "x", false);
         Region r = bp.regions.get(0);
         // the first block is id 1 + (1 << 8) = 257 (unknown to the map: air), the second is plain stone
@@ -201,10 +201,10 @@ class SchematicReaderTest {
         chest.putInt("y", 0);
         chest.putInt("z", 0);
         te.add(chest);
-        root.getCompoundOrEmpty("Schematic").put("TileEntities", te);
+        Nbt.getCompoundOrEmpty(root, "Schematic").put("TileEntities", te);
         Blueprint bp = SchematicReader.fromTag(root, "x", false);
         assertEquals(Blocks.CHEST, bp.regions.get(0).at(0, 0, 0).state().getBlock());
-        assertEquals("minecraft:chest", bp.regions.get(0).blockEntities.get(0).getStringOr("id", ""));
+        assertEquals("minecraft:chest", Nbt.getStringOr(bp.regions.get(0).blockEntities.get(0), "id", ""));
     }
 
     @Test

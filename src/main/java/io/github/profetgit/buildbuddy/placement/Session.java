@@ -28,7 +28,7 @@ public final class Session {
                 Placements.clear();
                 Interaction.reset();
                 key = newKey;
-                if (key != null) PlacementStore.load(key);
+                if (key != null) PlacementStore.load(key, PlacementStore.oldWorldKey(mc));
             }
         }
     }

@@ -14,11 +14,8 @@ import java.util.Locale;
 import java.util.Map;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -27,12 +24,11 @@ import net.minecraft.resources.Identifier;
  * size and the number of blocks. Type to search, pick a sort, click a card to start placing it, drop a schematic file on
  * the window to add it (PRD 7.1). With no files it says how to get some.
  */
-public final class LibraryScreen extends Screen {
+public final class LibraryScreen extends BaseScreen {
     private static final int CARD_MIN_W = 74, CARD_H = 102, GAP = 6, HEAD = 46;
 
     private final LibraryModel model = new LibraryModel();
-    private final Map<LibraryModel.Entry, Identifier> textures = new HashMap<>();
-    private final Map<LibraryModel.Entry, DynamicTexture> owned = new HashMap<>();
+    private final Map<LibraryModel.Entry, GuiTex> textures = new HashMap<>();
     private EditBox search;
     private LibraryModel.Sort sort = LibraryModel.Sort.RECENT;
     private List<LibraryModel.Entry> view = List.of();
@@ -71,7 +67,9 @@ public final class LibraryScreen extends Screen {
         search.setBordered(false);
         search.setMaxLength(40);
         search.setTextColor(Ui.WHITE);
+        //? if >=1.21.9 {
         search.setTextShadow(false);
+        //?}
         addRenderableWidget(search);
         setInitialFocus(search);
         Sfx.play(Sfx.OPEN);
@@ -83,15 +81,13 @@ public final class LibraryScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float a) {
+    protected void drawBackground(GuiGraphicsExtractor g) {
         g.fillGradient(0, 0, width, height, 0x30000000, 0x70000000);
     }
 
     @Override
     public void removed() {
-        for (DynamicTexture t : owned.values()) t.close();
-        for (Identifier id : textures.values()) minecraft.getTextureManager().release(id);
-        owned.clear();
+        for (GuiTex t : textures.values()) t.close();
         textures.clear();
     }
 
@@ -166,8 +162,8 @@ public final class LibraryScreen extends Screen {
     private Identifier textureOf(LibraryModel.Entry e) {
         int[][] frames = e.thumbs;
         if (frames == null) return null;
-        Identifier have = textures.get(e);
-        if (have != null && builtFrom.get(e) == frames) return have;
+        GuiTex have = textures.get(e);
+        if (have != null && builtFrom.get(e) == frames) return have.id;
         int w = e.thumbW, h = e.thumbH;
         NativeImage img = new NativeImage(w * LibraryModel.THUMB_FRAMES, h, true);
         for (int f = 0; f < frames.length; f++) {
@@ -175,18 +171,15 @@ public final class LibraryScreen extends Screen {
                 for (int x = 0; x < w; x++) img.setPixel(f * w + x, y, frames[f][y * w + x]);
             }
         }
-        Skin.Smooth tex = new Skin.Smooth("Build Buddy library preview", img, false);
         Identifier id = Identifier.fromNamespaceAndPath(BuildBuddy.MOD_ID, "library/" + Integer.toHexString(System.identityHashCode(e)) + "_" + System.nanoTime());
-        minecraft.getTextureManager().register(id, tex);
-        DynamicTexture old = owned.put(e, tex);
+        GuiTex old = textures.put(e, new GuiTex(id, "Build Buddy library preview", img, true, false));
         if (old != null) old.close();
-        textures.put(e, id);
         builtFrom.put(e, frames);
         return id;
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
+    protected void draw(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
         Motion.frame();
         int mx = Ui.mx(rawX), my = Ui.my(rawY);
         lastMx = mx;
@@ -206,7 +199,7 @@ public final class LibraryScreen extends Screen {
         search.setX(sbx + 17);
         search.setY(py + 10);
         if (search.getValue().isEmpty()) Ui.emptyField(g, "Name or tag", sbx + 18, py + 10, search.isFocused(), inner);
-        else search.extractRenderState(g, mx, my, partial);
+        else widget(g, search, mx, my, partial);
 
         // sort tabs
         int tx = px + 10;
@@ -281,7 +274,7 @@ public final class LibraryScreen extends Screen {
         if (tex != null) {
             int frame = over && !Motion.reduced() ? (int) (t * 4) % LibraryModel.THUMB_FRAMES : 0;
             int tw = e.thumbW, th = e.thumbH;
-            g.blit(RenderPipelines.GUI_TEXTURED, tex, tx, ty, (float) (frame * tw), 0f, LibraryModel.THUMB_SHOW_W, LibraryModel.THUMB_SHOW_H,
+            GuiTex.blit(g, tex, tx, ty, (float) (frame * tw), 0f, LibraryModel.THUMB_SHOW_W, LibraryModel.THUMB_SHOW_H,
                 tw, th, tw * LibraryModel.THUMB_FRAMES, th, Ui.withAlpha(Ui.WHITE, inner));
             model.refreshScale(e);
         } else if (e.error != null) {

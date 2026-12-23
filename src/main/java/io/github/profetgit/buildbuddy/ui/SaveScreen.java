@@ -17,7 +17,6 @@ import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -29,7 +28,7 @@ import net.minecraft.util.Util;
  * a bar fills, then written on a worker thread; when it is done the tool ends and the blueprint is in the Library. Back
  * (or Esc) returns to the box.
  */
-public final class SaveScreen extends Screen {
+public final class SaveScreen extends BaseScreen {
     private enum State {
         EDITING, READING, WRITING
     }
@@ -131,7 +130,9 @@ public final class SaveScreen extends Screen {
         f.setBordered(false);
         f.setMaxLength(max);
         f.setTextColor(Ui.WHITE);
+        //? if >=1.21.9 {
         f.setTextShadow(false);
+        //?}
         f.setValue(value);
         addRenderableWidget(f);
         return f;
@@ -143,7 +144,7 @@ public final class SaveScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float a) {
+    protected void drawBackground(GuiGraphicsExtractor g) {
         g.fillGradient(0, 0, width, height, 0x30000000, 0x70000000);
     }
 
@@ -440,7 +441,7 @@ public final class SaveScreen extends Screen {
     // ---- drawing
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
+    protected void draw(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
         Motion.frame();
         int mx = Ui.mx(rawX), my = Ui.my(rawY);
         double open = Motion.reduced() ? 1 : Math.min(1, (System.nanoTime() - openedNs) / 1e9 / 0.22);
@@ -610,7 +611,7 @@ public final class SaveScreen extends Screen {
         f.setY(y + 14);
         f.setWidth(w - 10);
         if (f.getValue().isEmpty()) Ui.emptyField(g, hint == null ? "" : hint, x + 5, y + 14, f.isFocused(), inner);
-        else f.extractRenderState(g, mx, my, partial);
+        else widget(g, f, mx, my, partial);
     }
 
     private void check(GuiGraphicsExtractor g, String key, int x, int y, String label, boolean on, int mx, int my, float inner, boolean busy) {

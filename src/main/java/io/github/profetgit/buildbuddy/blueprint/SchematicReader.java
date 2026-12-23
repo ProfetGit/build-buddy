@@ -66,11 +66,11 @@ public final class SchematicReader {
 
     /** Reads an already parsed schematic of the Sponge or MCEdit kind (the root may hold everything, or one "Schematic" tag that does). */
     public static Blueprint fromTag(CompoundTag root, String fallbackName, boolean fixShapes) {
-        CompoundTag s = root.getCompound("Schematic").orElse(root);
+        CompoundTag s = Nbt.getCompound(root, "Schematic").orElse(root);
         Blueprint bp;
-        if (s.getCompound("Blocks").isPresent()) bp = sponge3(s, fallbackName);
-        else if (s.getByteArray("BlockData").isPresent() && s.getCompound("Palette").isPresent()) bp = sponge12(s, fallbackName);
-        else if (s.getByteArray("Blocks").isPresent()) bp = mcedit(s, fallbackName);
+        if (Nbt.getCompound(s, "Blocks").isPresent()) bp = sponge3(s, fallbackName);
+        else if (Nbt.getByteArray(s, "BlockData").isPresent() && Nbt.getCompound(s, "Palette").isPresent()) bp = sponge12(s, fallbackName);
+        else if (Nbt.getByteArray(s, "Blocks").isPresent()) bp = mcedit(s, fallbackName);
         else throw new LitematicException("This file is not a schematic this mod knows (it is not Sponge .schem, MCEdit .schematic or .litematic).");
         return fixShapes ? ShapeFixer.fix(bp) : bp;
     }
@@ -78,28 +78,28 @@ public final class SchematicReader {
     // ---- Sponge .schem
 
     private static Blueprint sponge3(CompoundTag s, String fallbackName) {
-        CompoundTag blocks = s.getCompoundOrEmpty("Blocks");
+        CompoundTag blocks = Nbt.getCompoundOrEmpty(s, "Blocks");
         List<CompoundTag> entities = new ArrayList<>();
-        ListTag be = blocks.getListOrEmpty("BlockEntities");
-        for (int i = 0; i < be.size(); i++) entities.add(spongeEntity(be.getCompoundOrEmpty(i), true));
-        return sponge(s, fallbackName, blocks.getCompoundOrEmpty("Palette"), blocks.getByteArray("Data").orElseThrow(() -> new LitematicException("This .schem has no block data.")), entities);
+        ListTag be = Nbt.getListOrEmpty(blocks, "BlockEntities");
+        for (int i = 0; i < be.size(); i++) entities.add(spongeEntity(Nbt.getCompoundOrEmpty(be, i), true));
+        return sponge(s, fallbackName, Nbt.getCompoundOrEmpty(blocks, "Palette"), Nbt.getByteArray(blocks, "Data").orElseThrow(() -> new LitematicException("This .schem has no block data.")), entities);
     }
 
     private static Blueprint sponge12(CompoundTag s, String fallbackName) {
         List<CompoundTag> entities = new ArrayList<>();
-        ListTag be = s.contains("BlockEntities") ? s.getListOrEmpty("BlockEntities") : s.getListOrEmpty("TileEntities");
-        for (int i = 0; i < be.size(); i++) entities.add(spongeEntity(be.getCompoundOrEmpty(i), false));
-        return sponge(s, fallbackName, s.getCompoundOrEmpty("Palette"), s.getByteArray("BlockData").orElseThrow(), entities);
+        ListTag be = s.contains("BlockEntities") ? Nbt.getListOrEmpty(s, "BlockEntities") : Nbt.getListOrEmpty(s, "TileEntities");
+        for (int i = 0; i < be.size(); i++) entities.add(spongeEntity(Nbt.getCompoundOrEmpty(be, i), false));
+        return sponge(s, fallbackName, Nbt.getCompoundOrEmpty(s, "Palette"), Nbt.getByteArray(s, "BlockData").orElseThrow(), entities);
     }
 
     /** One block entity as the litematic spelling the rest of the mod uses: the data, plus id and local x, y, z. */
     private static CompoundTag spongeEntity(CompoundTag e, boolean nested) {
-        CompoundTag out = nested && e.getCompound("Data").isPresent() ? e.getCompoundOrEmpty("Data").copy() : e.copy();
+        CompoundTag out = nested && Nbt.getCompound(e, "Data").isPresent() ? Nbt.getCompoundOrEmpty(e, "Data").copy() : e.copy();
         out.remove("Pos");
         out.remove("Id");
         out.remove("Data");
-        int[] pos = e.getIntArray("Pos").orElse(new int[]{-1, -1, -1});
-        out.putString("id", e.getStringOr("Id", ""));
+        int[] pos = Nbt.getIntArray(e, "Pos").orElse(new int[]{-1, -1, -1});
+        out.putString("id", Nbt.getStringOr(e, "Id", ""));
         out.putInt("x", pos.length > 0 ? pos[0] : -1);
         out.putInt("y", pos.length > 1 ? pos[1] : -1);
         out.putInt("z", pos.length > 2 ? pos[2] : -1);
@@ -107,20 +107,20 @@ public final class SchematicReader {
     }
 
     private static Blueprint sponge(CompoundTag s, String fallbackName, CompoundTag paletteTag, byte[] data, List<CompoundTag> entities) {
-        int version = s.getIntOr("Version", 0);
+        int version = Nbt.getIntOr(s, "Version", 0);
         if (version > 3) BuildBuddy.LOG.warn("Sponge schematic version {} is newer than the newest this mod knows (3); reading it anyway", version);
-        int sx = s.getIntOr("Width", 0) & 0xFFFF, sy = s.getIntOr("Height", 0) & 0xFFFF, sz = s.getIntOr("Length", 0) & 0xFFFF;
+        int sx = Nbt.getIntOr(s, "Width", 0) & 0xFFFF, sy = Nbt.getIntOr(s, "Height", 0) & 0xFFFF, sz = Nbt.getIntOr(s, "Length", 0) & 0xFFFF;
         long volume = (long) sx * sy * sz;
         if (volume <= 0) throw new LitematicException("This .schem is empty (its size is " + sx + " x " + sy + " x " + sz + ").");
         if (volume > Integer.MAX_VALUE - 8) throw new LitematicException("This .schem is too big to load (" + sx + " x " + sy + " x " + sz + ").");
         // the palette maps a block state string to its number; the numbers need not be in order
         int max = -1;
-        for (String key : paletteTag.keySet()) max = Math.max(max, paletteTag.getIntOr(key, -1));
+        for (String key : Nbt.keys(paletteTag)) max = Math.max(max, Nbt.getIntOr(paletteTag, key, -1));
         if (max < 0) throw new LitematicException("This .schem has no block palette.");
         if (max >= 65536) throw new LitematicException("This .schem has " + (max + 1) + " different blocks; the most this mod reads is 65536.");
         CompoundTag[] slots = new CompoundTag[max + 1];
-        for (String key : paletteTag.keySet()) {
-            int i = paletteTag.getIntOr(key, -1);
+        for (String key : Nbt.keys(paletteTag)) {
+            int i = Nbt.getIntOr(paletteTag, key, -1);
             if (i >= 0) slots[i] = stateTag(key);
         }
         ListTag palette = new ListTag();
@@ -142,12 +142,12 @@ public final class SchematicReader {
             blocks[at++] = (short) value;
         }
         if (at != blocks.length) throw new LitematicException("This .schem is damaged: it has " + at + " blocks but its size says " + blocks.length + ".");
-        int fileData = s.getIntOr("DataVersion", SPONGE_DEFAULT_VERSION);
+        int fileData = Nbt.getIntOr(s, "DataVersion", SPONGE_DEFAULT_VERSION);
         int current = SharedConstants.getCurrentVersion().dataVersion().version();
         if (fileData > current) BuildBuddy.LOG.warn("Schematic was saved by a newer game (data version {} > {}); blocks added since may show as unknown", fileData, current);
-        CompoundTag meta = s.getCompoundOrEmpty("Metadata");
-        long date = meta.getLongOr("Date", 0L);
-        Blueprint.Metadata metadata = new Blueprint.Metadata(meta.getStringOr("Name", fallbackName), meta.getStringOr("Author", ""), "", date, date, fileData);
+        CompoundTag meta = Nbt.getCompoundOrEmpty(s, "Metadata");
+        long date = Nbt.getLongOr(meta, "Date", 0L);
+        Blueprint.Metadata metadata = new Blueprint.Metadata(Nbt.getStringOr(meta, "Name", fallbackName), Nbt.getStringOr(meta, "Author", ""), "", date, date, fileData);
         Region region = LitematicReader.finishRegion("Main", 0, 0, 0, sx, sy, sz, palette, blocks, entities, fileData, current);
         return new Blueprint(metadata, List.of(region));
     }
@@ -174,12 +174,12 @@ public final class SchematicReader {
     // ---- MCEdit .schematic
 
     private static Blueprint mcedit(CompoundTag s, String fallbackName) {
-        int sx = s.getIntOr("Width", 0) & 0xFFFF, sy = s.getIntOr("Height", 0) & 0xFFFF, sz = s.getIntOr("Length", 0) & 0xFFFF;
+        int sx = Nbt.getIntOr(s, "Width", 0) & 0xFFFF, sy = Nbt.getIntOr(s, "Height", 0) & 0xFFFF, sz = Nbt.getIntOr(s, "Length", 0) & 0xFFFF;
         long volume = (long) sx * sy * sz;
         if (volume <= 0) throw new LitematicException("This .schematic is empty (its size is " + sx + " x " + sy + " x " + sz + ").");
         if (volume > Integer.MAX_VALUE - 8) throw new LitematicException("This .schematic is too big to load (" + sx + " x " + sy + " x " + sz + ").");
-        byte[] ids = s.getByteArray("Blocks").orElseThrow(), meta = s.getByteArray("Data").orElse(new byte[ids.length]);
-        byte[] add = s.getByteArray("AddBlocks").orElse(null);
+        byte[] ids = Nbt.getByteArray(s, "Blocks").orElseThrow(), meta = Nbt.getByteArray(s, "Data").orElse(new byte[ids.length]);
+        byte[] add = Nbt.getByteArray(s, "AddBlocks").orElse(null);
         if (ids.length < volume || meta.length < volume) throw new LitematicException("This .schematic is damaged: it has " + Math.min(ids.length, meta.length) + " blocks but its size says " + volume + ".");
         short[] blocks = new short[(int) volume];
         it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap slotOf = new it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap();
@@ -199,11 +199,11 @@ public final class SchematicReader {
             blocks[i] = (short) slot;
         }
         List<CompoundTag> entities = new ArrayList<>();
-        ListTag te = s.getListOrEmpty("TileEntities");
+        ListTag te = Nbt.getListOrEmpty(s, "TileEntities");
         for (int i = 0; i < te.size(); i++) {
-            CompoundTag e = te.getCompoundOrEmpty(i).copy();
-            String old = e.getStringOr("id", "");
-            e.putString("id", BlockEntityIdFix.ID_MAP.getOrDefault(old, old));
+            CompoundTag e = Nbt.getCompoundOrEmpty(te, i).copy();
+            String old = Nbt.getStringOr(e, "id", "");
+            e.putString("id", oldIds().getOrDefault(old, old));
             entities.add(e);
         }
         int current = SharedConstants.getCurrentVersion().dataVersion().version();
@@ -217,5 +217,38 @@ public final class SchematicReader {
     private static CompoundTag legacyState(int idAndData) {
         Tag tag = BlockStateData.getTag(idAndData).convert(NbtOps.INSTANCE).getValue();
         return tag instanceof CompoundTag c ? c.copy() : stateTag("minecraft:air");
+    }
+
+    /** The names block entities had before 1.11, as the game's own fixer knows them. */
+    private static java.util.Map<String, String> oldIds() {
+        //? if >=1.21.9 {
+        return BlockEntityIdFix.ID_MAP;
+        //?} else {
+        /*// the game keeps its table to itself here
+        return java.util.Map.ofEntries(
+            java.util.Map.entry("Airportal", "minecraft:end_portal"),
+            java.util.Map.entry("Banner", "minecraft:banner"),
+            java.util.Map.entry("Beacon", "minecraft:beacon"),
+            java.util.Map.entry("Cauldron", "minecraft:brewing_stand"),
+            java.util.Map.entry("Chest", "minecraft:chest"),
+            java.util.Map.entry("Comparator", "minecraft:comparator"),
+            java.util.Map.entry("Control", "minecraft:command_block"),
+            java.util.Map.entry("DLDetector", "minecraft:daylight_detector"),
+            java.util.Map.entry("Dropper", "minecraft:dropper"),
+            java.util.Map.entry("EnchantTable", "minecraft:enchanting_table"),
+            java.util.Map.entry("EndGateway", "minecraft:end_gateway"),
+            java.util.Map.entry("EnderChest", "minecraft:ender_chest"),
+            java.util.Map.entry("FlowerPot", "minecraft:flower_pot"),
+            java.util.Map.entry("Furnace", "minecraft:furnace"),
+            java.util.Map.entry("Hopper", "minecraft:hopper"),
+            java.util.Map.entry("MobSpawner", "minecraft:mob_spawner"),
+            java.util.Map.entry("Music", "minecraft:noteblock"),
+            java.util.Map.entry("Piston", "minecraft:piston"),
+            java.util.Map.entry("RecordPlayer", "minecraft:jukebox"),
+            java.util.Map.entry("Sign", "minecraft:sign"),
+            java.util.Map.entry("Skull", "minecraft:skull"),
+            java.util.Map.entry("Structure", "minecraft:structure_block"),
+            java.util.Map.entry("Trap", "minecraft:dispenser"));
+        *///?}
     }
 }

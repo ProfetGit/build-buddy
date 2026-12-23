@@ -5,7 +5,7 @@
 <a href="https://ko-fi.com/profetgit"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/buttons/kofi.webp" alt="Ko-fi" width="23.96%"></a>
 </p>
 
-**Blueprints, made easy.** Load a build, see it as a see-through ghost in your world, and put it up block by block while the screen tells you what to do next. For Minecraft 26.3 and 26.2 on Fabric. It runs on your client alone, so it works on any server, and you never need a tutorial to use it.
+**Blueprints, made easy.** Load a build, see it as a see-through ghost in your world, and put it up block by block while the screen tells you what to do next. For Minecraft 26.4.1, 26.3, 1.21.1 and 1.20.1 on Fabric, NeoForge and Forge. It runs on your client alone, so it works on any server, and you never need a tutorial to use it.
 
 ![Features](https://raw.githubusercontent.com/ProfetGit/build-buddy/main/docs/desc/title-features.webp)
 
@@ -39,13 +39,15 @@ To save a build, hold **V**, choose Save, and click the build you want. Right cl
 
 ![Compatibility](https://raw.githubusercontent.com/ProfetGit/build-buddy/main/docs/desc/title-compatibility.webp)
 
-- Minecraft Java 26.3 or 26.2 on Fabric. [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) is required: it serves the mod's art and sounds.
+- Minecraft Java 26.4.1, 26.3, 1.21.1 and 1.20.1 on Fabric, NeoForge and Forge. NeoForge on 1.20.1 uses the Forge file.
+- Quilt on 26.3, 1.21.1 and 1.20.1, with the Fabric file.
+- On Fabric and Quilt, [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) is required: it serves the mod's art and sounds. NeoForge and Forge need nothing else.
 - Works with Sodium, and with Iris shaders (checked with Complementary).
 - Client side only. Nothing has to be installed on a server.
 
 ![Installation](https://raw.githubusercontent.com/ProfetGit/build-buddy/main/docs/desc/title-installation.webp)
 
-Put the Build Buddy jar and Fabric API in your `mods` folder. Builds go in `config/buildbuddy/blueprints`, or in the game's `schematics` folder where Litematica keeps them.
+Put the Build Buddy jar for your game version and loader in your `mods` folder, with Fabric API on Fabric and Quilt. Builds go in `config/buildbuddy/blueprints`, or in the game's `schematics` folder where Litematica keeps them.
 
 ![Good to know](https://raw.githubusercontent.com/ProfetGit/build-buddy/main/docs/desc/title-good-to-know.webp)
 

@@ -3,7 +3,6 @@ package io.github.profetgit.buildbuddy.ui;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.profetgit.buildbuddy.auto.AutoBuilder;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -13,7 +12,7 @@ import net.minecraft.network.chat.Component;
  * and Esc say no; "Enable on this server" is dead for three seconds, so it cannot be clicked away unread. "Don't ask again
  * for this server" makes the answer stick, either way.
  */
-public final class AutoDisclaimerScreen extends Screen {
+public final class AutoDisclaimerScreen extends BaseScreen {
     /** The warning, word for word as the design has it. */
     public static final String WARNING = "Auto-placing may break this server's rules and can get you banned. Build Buddy can't know what this server allows. "
         + "Check the rules or ask the staff first. You're responsible for how you use it.";
@@ -47,7 +46,7 @@ public final class AutoDisclaimerScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float a) {
+    protected void drawBackground(GuiGraphicsExtractor g) {
         g.fillGradient(0, 0, width, height, 0x40000000, 0x80000000);
     }
 
@@ -94,7 +93,7 @@ public final class AutoDisclaimerScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
+    protected void draw(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
         Motion.frame();
         int mx = Ui.mx(rawX), my = Ui.my(rawY);
         double open = Motion.reduced() ? 1 : Math.min(1, (System.nanoTime() - openedNs) / 1e9 / 0.2);

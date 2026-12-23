@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.NativeImage;
 import io.github.profetgit.buildbuddy.BuildBuddy;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -15,7 +14,7 @@ import net.minecraft.resources.Identifier;
  */
 final class WheelArt {
     private static final Identifier BASE = Identifier.fromNamespaceAndPath(BuildBuddy.MOD_ID, "skin/wheel_base"), WEDGE = Identifier.fromNamespaceAndPath(BuildBuddy.MOD_ID, "skin/wheel_wedge");
-    private static Skin.Smooth baseTex, wedgeTex;
+    private static GuiTex baseTex, wedgeTex;
     private static int builtN = -1, builtSize = -1, texels;
 
     /** Texels per GUI unit: the wheel is the one round thing, so it is drawn finer than the pixel art and smoothed. */
@@ -60,11 +59,8 @@ final class WheelArt {
         prepare(n, size);
         int r = DENSITY;
         texels = size * r;
-        Minecraft mc = Minecraft.getInstance();
-        baseTex = new Skin.Smooth("Build Buddy wheel", paintedBase.join(), false);
-        wedgeTex = new Skin.Smooth("Build Buddy wheel wedge", paintedWedge.join(), false);
-        mc.getTextureManager().register(BASE, baseTex);
-        mc.getTextureManager().register(WEDGE, wedgeTex);
+        baseTex = new GuiTex(BASE, "Build Buddy wheel", paintedBase.join(), true, false);
+        wedgeTex = new GuiTex(WEDGE, "Build Buddy wheel wedge", paintedWedge.join(), true, false);
         // the textures own the pictures now
         paintedBase = paintedWedge = null;
         paintingN = paintingSize = -1;
@@ -74,8 +70,8 @@ final class WheelArt {
 
     static void close() {
         if (baseTex != null) {
-            Minecraft.getInstance().getTextureManager().release(BASE);
-            Minecraft.getInstance().getTextureManager().release(WEDGE);
+            baseTex.close();
+            wedgeTex.close();
             baseTex = null;
             wedgeTex = null;
         }
@@ -94,7 +90,7 @@ final class WheelArt {
     private static void draw(GuiGraphicsExtractor g, Identifier id, int x, int y, int size, float alpha) {
         if (alpha <= 0.003f) return;
         int color = ((int) (Math.min(1f, alpha) * 255) << 24) | 0xFFFFFF;
-        g.blit(RenderPipelines.GUI_TEXTURED, id, x, y, 0f, 0f, size, size, texels, texels, texels, texels, color);
+        GuiTex.blit(g, id, x, y, 0f, 0f, size, size, texels, texels, texels, texels, color);
     }
 
     // ---- painting

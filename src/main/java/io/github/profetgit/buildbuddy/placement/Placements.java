@@ -96,6 +96,7 @@ public final class Placements {
     /** Adds a placement read from a save file, keeping its own name and colour. */
     public static void restore(Placement p) {
         ALL.add(p);
+        nextAccent++;
     }
 
     /** Takes a placement away for good: its history goes with it. */
@@ -119,12 +120,14 @@ public final class Placements {
         detach(p);
     }
 
-    /** Puts a ghost back where it was (undoing a paste): locked, selected, and in Edit mode as it was when it was pasted. */
+    /** Puts a ghost back where it was (undoing a paste): locked, selected, and in Edit mode as it was when it was pasted. A tool the player has taken up meanwhile keeps going. */
     public static void putBack(Placement p) {
         if (ALL.contains(p)) return;
         ALL.add(p);
-        active = p;
-        mode = Mode.EDIT;
+        if (mode == Mode.IDLE || mode == Mode.EDIT) {
+            active = p;
+            mode = Mode.EDIT;
+        }
         PlacementStore.markDirty();
     }
 
@@ -134,13 +137,20 @@ public final class Placements {
         io.github.profetgit.buildbuddy.interaction.CellHighlight.clear();
         if (active == p) {
             active = null;
-            if (mode != Mode.IDLE) mode = Mode.IDLE;
+            if (needsActive()) mode = Mode.IDLE;
         }
         PlacementStore.markDirty();
     }
 
+    /** Whether the mode is about the active placement (the Save area and Smart Pick tools are not). */
+    private static boolean needsActive() {
+        return mode == Mode.PLACING || mode == Mode.EDIT || mode == Mode.LAYERS;
+    }
+
     public static void select(@Nullable Placement p) {
+        if (active == p) return;
         active = p;
+        PlacementStore.markDirty();
     }
 
     public static void clear() {
@@ -209,12 +219,8 @@ public final class Placements {
     }
 
     private static boolean valid(Entry e) {
-        return switch (e) {
-            case Move m -> ALL.contains(m.placement);
-            case Restore r -> !ALL.contains(r.placement);
-            case Delete d -> ALL.contains(d.placement);
-            case Pasted x -> true;
-        };
+        if (e instanceof Move || e instanceof Delete) return ALL.contains(e.placement());
+        return !(e instanceof Restore) || !ALL.contains(e.placement());
     }
 
     private static @Nullable Change step(Deque<Entry> from, Deque<Entry> to) {
@@ -222,32 +228,30 @@ public final class Placements {
             Entry e = from.pop();
             if (!valid(e)) continue;
             Placement p = e.placement();
-            switch (e) {
-                case Move m -> {
-                    push(to, new Move(p, p.origin, p.orientation));
-                    p.set(m.origin, m.orientation);
-                    active = p;
-                    PlacementStore.markDirty();
-                    return new Change(Kind.MOVE, p);
-                }
-                case Restore r -> {
-                    ALL.add(Math.min(r.index, ALL.size()), p);
-                    push(to, new Delete(p));
-                    active = p;
-                    mode = Mode.IDLE;
-                    PlacementStore.markDirty();
-                    return new Change(Kind.RESTORE, p);
-                }
-                case Delete d -> {
-                    int index = ALL.indexOf(p);
-                    detach(p);
-                    push(to, new Restore(p, index));
-                    return new Change(Kind.DELETE, p);
-                }
-                case Pasted x -> {
-                    x.undo.run();
-                    return new Change(Kind.PASTE, p);
-                }
+            if (e instanceof Move m) {
+                push(to, new Move(p, p.origin, p.orientation));
+                p.set(m.origin, m.orientation);
+                active = p;
+                PlacementStore.markDirty();
+                return new Change(Kind.MOVE, p);
+            }
+            if (e instanceof Restore r) {
+                ALL.add(Math.min(r.index, ALL.size()), p);
+                push(to, new Delete(p));
+                active = p;
+                if (needsActive()) mode = Mode.IDLE;
+                PlacementStore.markDirty();
+                return new Change(Kind.RESTORE, p);
+            }
+            if (e instanceof Delete d) {
+                int index = ALL.indexOf(p);
+                detach(p);
+                push(to, new Restore(p, index));
+                return new Change(Kind.DELETE, p);
+            }
+            if (e instanceof Pasted x) {
+                x.undo.run();
+                return new Change(Kind.PASTE, p);
             }
         }
         return null;

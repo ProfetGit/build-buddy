@@ -1,5 +1,6 @@
 package io.github.profetgit.buildbuddy.demo;
 
+import io.github.profetgit.buildbuddy.blueprint.Nbt;
 import static io.github.profetgit.buildbuddy.demo.Director.G;
 import static io.github.profetgit.buildbuddy.demo.Director.act;
 import static io.github.profetgit.buildbuddy.demo.Director.camera;
@@ -237,7 +238,7 @@ final class PickScenes {
         });
         waitTicks(12);
         shot("pick_5_save");
-        act(() -> screen().keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0)));
+        act(() -> Press.key(screen(), new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0)));
         until("pick/saved", 300, () -> SaveScreen.lastSaved != null);
         waitTicks(6);
         act(() -> check("pick/the tool ends after saving", screen() == null && Placements.mode() == Placements.Mode.IDLE, "mode " + Placements.mode()));
@@ -257,7 +258,7 @@ final class PickScenes {
                 check("pick/the sapling and the grass came along", r.at(2, 1, 2).state().getBlock() == net.minecraft.world.level.block.Blocks.OAK_SAPLING && r.at(4, 1, 2).state().getBlock() == net.minecraft.world.level.block.Blocks.SHORT_GRASS, r.at(2, 1, 2).state() + " / " + r.at(4, 1, 2).state());
                 boolean sign = false, chest = false;
                 for (var te : r.blockEntities) {
-                    String id = te.getStringOr("id", "");
+                    String id = Nbt.getStringOr(te, "id", "");
                     if (id.contains("sign")) sign = true;
                     if (id.contains("chest")) chest = true;
                 }
@@ -301,7 +302,7 @@ final class PickScenes {
         });
         waitTicks(4);
         shot("pick_6_save_no_plants");
-        act(() -> screen().keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0)));
+        act(() -> Press.key(screen(), new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0)));
         until("pick/saved again", 300, () -> SaveScreen.lastSaved != null);
         act(() -> {
             try {

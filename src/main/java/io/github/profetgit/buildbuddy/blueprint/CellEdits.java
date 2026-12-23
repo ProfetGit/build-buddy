@@ -45,7 +45,7 @@ public final class CellEdits {
             blocks[(y * r.sz + z) * r.sx + x] = (short) air;
             any = true;
             final int fx = x, fy = y, fz = z;
-            entities.removeIf(te -> te.getIntOr("x", -1) == fx && te.getIntOr("y", -1) == fy && te.getIntOr("z", -1) == fz);
+            entities.removeIf(te -> Nbt.getIntOr(te, "x", -1) == fx && Nbt.getIntOr(te, "y", -1) == fy && Nbt.getIntOr(te, "z", -1) == fz);
         }
         if (!any) return bp;
         Region copy = new Region(r.name, r.x, r.y, r.z, r.sx, r.sy, r.sz, palette, blocks, entities);

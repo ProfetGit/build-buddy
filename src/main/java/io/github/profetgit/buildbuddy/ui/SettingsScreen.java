@@ -9,7 +9,6 @@ import java.util.function.DoubleFunction;
 import java.util.function.DoubleSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
@@ -18,7 +17,7 @@ import net.minecraft.network.chat.Component;
  * one-line description. Changes apply as they are made and are saved a moment later; every setting has a default that
  * works, and Advanced can put them all back.
  */
-public final class SettingsScreen extends Screen {
+public final class SettingsScreen extends BaseScreen {
     private enum Group {
         APPEARANCE("Appearance"), GHOST("Ghost"), MATERIALS("Materials"), AUTO("Auto-place"), SERVERS("Servers"), LESSONS("Lessons"), ADVANCED("Advanced");
 
@@ -77,7 +76,7 @@ public final class SettingsScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float a) {
+    protected void drawBackground(GuiGraphicsExtractor g) {
         g.fillGradient(0, 0, width, height, 0x30000000, 0x70000000);
     }
 
@@ -175,12 +174,10 @@ public final class SettingsScreen extends Screen {
     }
 
     private int heightOf(Row row, int w) {
-        return switch (row) {
-            case Toggle t -> 14 + Ui.wrap(t.desc, w - 16, Integer.MAX_VALUE).size() * 9 + 6;
-            case Slider s -> 13 + Ui.wrap(s.desc, w, Integer.MAX_VALUE).size() * 9 + 4 + TRACK_H + 9;
-            case Action a -> Math.max(22, 6 + Ui.wrap(a.desc, w - 112, Integer.MAX_VALUE).size() * 9);
-            case Note n -> 14 + Ui.wrap(n.body, w, Integer.MAX_VALUE).size() * 9;
-        };
+        if (row instanceof Toggle t) return 14 + Ui.wrap(t.desc, w - 16, Integer.MAX_VALUE).size() * 9 + 6;
+        if (row instanceof Slider s) return 13 + Ui.wrap(s.desc, w, Integer.MAX_VALUE).size() * 9 + 4 + TRACK_H + 9;
+        if (row instanceof Action a) return Math.max(22, 6 + Ui.wrap(a.desc, w - 112, Integer.MAX_VALUE).size() * 9);
+        return 14 + Ui.wrap(((Note) row).body, w, Integer.MAX_VALUE).size() * 9;
     }
 
     /** The part of the panel the rows of a group are drawn in (and can be clicked in). */
@@ -237,7 +234,7 @@ public final class SettingsScreen extends Screen {
     // ---- drawing
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
+    protected void draw(GuiGraphicsExtractor g, int rawX, int rawY, float partial) {
         Motion.frame();
         int mx = Ui.mx(rawX), my = Ui.my(rawY);
         double open = Motion.reduced() ? 1 : Math.min(1, (System.nanoTime() - openedNs) / 1e9 / 0.25);
@@ -261,12 +258,10 @@ public final class SettingsScreen extends Screen {
         scroll = Motion.follow("set#scroll", Math.max(0, Math.min(maxScroll(), scrollTarget)), 0.06);
         g.enableScissor(px + SIDE, areaTop(), px + pw - 8, areaBottom());
         for (Laid l : laid()) {
-            switch (l.row) {
-                case Toggle tg -> toggle(g, tg, l, mx, my, inner);
-                case Slider sl -> slider(g, sl, l, mx, my, inner, t);
-                case Action ac -> action(g, ac, l, mx, my, inner);
-                case Note n -> note(g, n, l, inner);
-            }
+            if (l.row instanceof Toggle tg) toggle(g, tg, l, mx, my, inner);
+            else if (l.row instanceof Slider sl) slider(g, sl, l, mx, my, inner, t);
+            else if (l.row instanceof Action ac) action(g, ac, l, mx, my, inner);
+            else if (l.row instanceof Note n) note(g, n, l, inner);
         }
         g.disableScissor();
         float max = maxScroll();
@@ -350,32 +345,28 @@ public final class SettingsScreen extends Screen {
         }
         for (Laid l : laid()) {
             if (!inArea(mx, my)) break;
-            switch (l.row) {
-                case Toggle tg -> {
-                    if (Ui.inside(mx, my, l.x, l.y, l.w, l.h - 2)) {
-                        boolean now = !tg.get.getAsBoolean();
-                        tg.set.accept(now);
-                        Settings.changed();
-                        Sfx.play(Sfx.PRESS, now ? 1.2f : 0.9f);
-                        return true;
-                    }
+            if (l.row instanceof Toggle tg) {
+                if (Ui.inside(mx, my, l.x, l.y, l.w, l.h - 2)) {
+                    boolean now = !tg.get.getAsBoolean();
+                    tg.set.accept(now);
+                    Settings.changed();
+                    Sfx.play(Sfx.PRESS, now ? 1.2f : 0.9f);
+                    return true;
                 }
-                case Slider sl -> {
-                    int[] track = trackOf(l);
-                    if (Ui.inside(mx, my, l.x, track[1] - 3, l.w, TRACK_H + 6)) {
-                        dragging = sl.id;
-                        slide(sl, valueAt(sl, mx, track));
-                        return true;
-                    }
+            }
+            if (l.row instanceof Slider sl) {
+                int[] track = trackOf(l);
+                if (Ui.inside(mx, my, l.x, track[1] - 3, l.w, TRACK_H + 6)) {
+                    dragging = sl.id;
+                    slide(sl, valueAt(sl, mx, track));
+                    return true;
                 }
-                case Action ac -> {
-                    if (Ui.inside(mx, my, l.x, l.y + 1, 104, 16)) {
-                        down = ac.id;
-                        Sfx.play(Sfx.PRESS);
-                        return true;
-                    }
-                }
-                case Note n -> {
+            }
+            if (l.row instanceof Action ac) {
+                if (Ui.inside(mx, my, l.x, l.y + 1, 104, 16)) {
+                    down = ac.id;
+                    Sfx.play(Sfx.PRESS);
+                    return true;
                 }
             }
         }
@@ -458,11 +449,7 @@ public final class SettingsScreen extends Screen {
         if (id.equals("done")) return new int[]{px() + panelW() - 10 - 26, py() + panelH() - Ui.FOOT + Ui.FOOT_H / 2};
         for (Laid l : laid()) {
             if (!l.row.id().equals(id)) continue;
-            return switch (l.row) {
-                case Toggle tg -> new int[]{l.x + 5, l.y + 6};
-                case Action ac -> new int[]{l.x + 52, l.y + 9};
-                default -> null;
-            };
+            return l.row instanceof Toggle ? new int[]{l.x + 5, l.y + 6} : l.row instanceof Action ? new int[]{l.x + 52, l.y + 9} : null;
         }
         return null;
     }

@@ -12,7 +12,6 @@ import net.minecraft.world.level.block.GrowingPlantBlock;
 import net.minecraft.world.level.block.HugeMushroomBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.LiquidBlock;
-import net.minecraft.world.level.block.MossyCarpetBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
@@ -54,7 +53,7 @@ public final class BlockKinds {
         // a lone planted crop is part of a farm, which is a build; wild plants are not
         if (b instanceof CropBlock || b instanceof StemBlock || b instanceof AttachedStemBlock || b instanceof SweetBerryBushBlock) return Kind.BUILT;
         if (b instanceof LeavesBlock) return s.hasProperty(BlockStateProperties.PERSISTENT) && s.getValue(BlockStateProperties.PERSISTENT) ? Kind.BUILT : Kind.VEGETATION;
-        if (b instanceof VegetationBlock || b instanceof VineBlock || b instanceof GrowingPlantBlock || b instanceof SnowLayerBlock || b instanceof MossyCarpetBlock
+        if (b instanceof VegetationBlock || b instanceof VineBlock || b instanceof GrowingPlantBlock || b instanceof SnowLayerBlock
             || b instanceof HugeMushroomBlock || b instanceof FireBlock) return Kind.VEGETATION;
         if (id.equals("sugar_cane") || id.equals("cactus") || id.equals("lily_pad") || id.equals("bamboo") || id.equals("bamboo_sapling") || id.startsWith("hanging_roots") || id.equals("spore_blossom")
             || id.equals("moss_carpet") || id.equals("pale_moss_carpet") || id.equals("pale_hanging_moss") || id.equals("mangrove_roots") || id.equals("muddy_mangrove_roots") || id.equals("big_dripleaf")

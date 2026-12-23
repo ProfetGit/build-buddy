@@ -297,7 +297,9 @@ final class PasteScenes {
     private static void cheats(boolean on) {
         var server = mc().getSingleplayerServer();
         server.execute(() -> {
+            //? if >=1.21.9 {
             server.getWorldData().setAllowCommands(on);
+            //?}
             for (var sp : server.getPlayerList().getPlayers()) {
                 server.getPlayerList().sendPlayerPermissionLevel(sp);
                 server.getCommands().sendCommands(sp);

@@ -40,6 +40,10 @@ public final class Sfx {
         if (mc.getSoundManager() == null) return;
         // not registered in the game's sound registry: the sound manager finds it by its id in sounds.json
         SoundEvent e = EVENTS.computeIfAbsent(name, n -> SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(BuildBuddy.MOD_ID, n)));
+        //? if >=26.4 {
+        /*mc.getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(e), pitch, v));
+        *///?} else {
         mc.getSoundManager().play(SimpleSoundInstance.forUI(e, pitch, v));
+        //?}
     }
 }

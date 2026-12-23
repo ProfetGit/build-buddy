@@ -1,5 +1,7 @@
 package io.github.profetgit.buildbuddy.auto;
 
+import io.github.profetgit.buildbuddy.blueprint.BlockData;
+import io.github.profetgit.buildbuddy.blueprint.Nbt;
 import io.github.profetgit.buildbuddy.ghost.GhostRenderer;
 import io.github.profetgit.buildbuddy.paste.PasteJob;
 import io.github.profetgit.buildbuddy.interaction.Interaction;
@@ -671,7 +673,7 @@ public final class AutoBuilder {
                     if (lx < 0 || ly < 0 || lz < 0 || lx >= r.sx || ly >= r.sy || lz >= r.sz) continue;
                     CompoundTag data = SIGN_DATA.computeIfAbsent(part, k -> PasteJob.Part.of(k.region, k.wx, k.wy, k.wz).blockEntities()).get((ly * r.sz + lz) * r.sx + lx);
                     if (data == null) return lines;
-                    var parsed = SignText.CODEC.parse(RegistryOps.create(NbtOps.INSTANCE, mc.level.registryAccess()), data.getCompoundOrEmpty("front_text")).result();
+                    var parsed = SignText.CODEC.parse(RegistryOps.create(NbtOps.INSTANCE, mc.level.registryAccess()), Nbt.getCompoundOrEmpty(BlockData.readable(data), "front_text")).result();
                     if (parsed.isEmpty()) return lines;
                     List<Component> messages = parsed.get().getMessages(false);
                     for (int i = 0; i < 4 && i < messages.size(); i++) {
@@ -713,8 +715,8 @@ public final class AutoBuilder {
         ItemStack held = p.getItemInHand(InteractionHand.MAIN_HAND);
         int before = held.getCount();
         InteractionResult r = useFacing(mc, p, hit, plan);
-        if (r instanceof InteractionResult.Success success) {
-            if (success.swingSource() == InteractionResult.SwingSource.PREDICTED) {
+        if (r.consumesAction()) {
+            if (swings(r)) {
                 //? if >=26.3 {
                 p.swing(InteractionHand.MAIN_HAND, held.getInteractAnimation(), false);
                 if (!held.isEmpty() && (held.getCount() != before || p.hasInfiniteMaterials())) p.itemUsed(InteractionHand.MAIN_HAND);
@@ -760,6 +762,14 @@ public final class AutoBuilder {
             p.xRotO = pitchO;
             mc.getConnection().send(new ServerboundMovePlayerPacket.Rot(yaw, pitch, p.onGround(), p.horizontalCollision));
         }
+    }
+
+    private static boolean swings(InteractionResult r) {
+        //? if >=1.21.9 {
+        return r instanceof InteractionResult.Success s && s.swingSource() == InteractionResult.SwingSource.PREDICTED;
+        //?} else {
+        /*return r.shouldSwing();
+        *///?}
     }
 
     private static float wrap(float degrees) {

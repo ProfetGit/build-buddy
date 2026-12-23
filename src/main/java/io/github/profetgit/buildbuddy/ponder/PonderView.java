@@ -3,15 +3,12 @@ package io.github.profetgit.buildbuddy.ponder;
 import com.mojang.blaze3d.platform.NativeImage;
 import io.github.profetgit.buildbuddy.BuildBuddy;
 import io.github.profetgit.buildbuddy.ui.PreviewRaster;
-import io.github.profetgit.buildbuddy.ui.Skin;
-import java.nio.ByteOrder;
+import io.github.profetgit.buildbuddy.ui.GuiTex;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
@@ -37,8 +34,7 @@ public final class PonderView {
     private volatile int seq;
     private int uploadedSeq = -1;
     private volatile Request wanted, last;
-    private DynamicTexture texture;
-    private Identifier textureId;
+    private GuiTex texture;
     private int texW, texH;
     private long rendered;
     private double renderNs;
@@ -66,7 +62,7 @@ public final class PonderView {
         drawnFrames++;
         if (sh == null) return;
         if (seq != uploadedSeq) upload(sh);
-        if (textureId != null) g.blit(RenderPipelines.GUI_TEXTURED, textureId, x, y, 0f, 0f, w, h, texW, texH, texW, texH);
+        if (texture != null) texture.draw(g, x, y, w, h, texW, texH);
     }
 
     /** The snapshot the picture on screen was made from (null before the first one is ready). */
@@ -158,25 +154,20 @@ public final class PonderView {
         if (texture == null || texW != sh.tw || texH != sh.th) {
             close();
             NativeImage img = new NativeImage(sh.tw, sh.th, true);
-            texture = new Skin.Smooth("Build Buddy lesson", img, false);
-            textureId = Identifier.fromNamespaceAndPath(BuildBuddy.MOD_ID, "ponder/" + System.nanoTime());
-            mc.getTextureManager().register(textureId, texture);
+            texture = new GuiTex(Identifier.fromNamespaceAndPath(BuildBuddy.MOD_ID, "ponder/" + System.nanoTime()), "Build Buddy lesson", img, true, false);
             texW = sh.tw;
             texH = sh.th;
         }
-        NativeImage img = texture.getPixels();
+        NativeImage img = texture.pixels();
         if (img == null) return;
-        img.getPixelBytes().order(ByteOrder.nativeOrder()).asIntBuffer().put(sh.abgr, 0, sh.tw * sh.th);
+        GuiTex.fill(img, sh.abgr, sh.tw, sh.th);
         texture.upload();
         uploadedSeq = seq;
     }
 
     /** Releases the texture; the view can be used again after (it makes a new one). */
     public void close() {
-        // releasing closes the texture the manager holds
-        if (textureId != null) mc.getTextureManager().release(textureId);
-        else if (texture != null) texture.close();
+        if (texture != null) texture.close();
         texture = null;
-        textureId = null;
     }
 }

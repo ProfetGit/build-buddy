@@ -12,7 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
@@ -64,8 +63,12 @@ public final class ShapeFixer {
         if (!any) return r;
 
         Function<BlockPos, BlockState> stateAt = p -> r.contains(p.getX(), p.getY(), p.getZ()) ? r.palette[r.blocks[r.index(p.getX(), p.getY(), p.getZ())] & 0xFFFF].state() : AIR;
+        //? if >=1.21.9 {
         LevelReader level = reader(stateAt);
-        ScheduledTickAccess ticks = noTicks();
+        net.minecraft.world.level.ScheduledTickAccess ticks = noTicks();
+        //?} else {
+        /*net.minecraft.world.level.LevelAccessor level = new io.github.profetgit.buildbuddy.old.RegionLevel(stateAt);
+        *///?}
         RandomSource random = RandomSource.create(0L);
 
         short[] blocks = r.blocks.clone();
@@ -84,7 +87,11 @@ public final class ShapeFixer {
                     try {
                         for (Direction d : Direction.values()) {
                             BlockPos neighbour = pos.relative(d);
+                            //? if >=1.21.9 {
                             state = state.updateShape(level, ticks, pos, d, neighbour, stateAt.apply(neighbour), random);
+                            //?} else {
+                            /*state = state.updateShape(d, stateAt.apply(neighbour), level, pos, neighbour);
+                            *///?}
                         }
                     } catch (RuntimeException e) {
                         if (!warned) {
@@ -111,6 +118,7 @@ public final class ShapeFixer {
 
     private static final BlockState AIR = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
 
+    //? if >=1.21.9 {
     /** A level that is only the blocks of a region: what {@code updateShape} asks for, answered from it. */
     private static LevelReader reader(Function<BlockPos, BlockState> states) {
         InvocationHandler handler = (proxy, m, args) -> {
@@ -140,7 +148,7 @@ public final class ShapeFixer {
     }
 
     /** Ticks nobody schedules: a waterlogged pane asks for one when its shape is updated. */
-    private static ScheduledTickAccess noTicks() {
+    private static net.minecraft.world.level.ScheduledTickAccess noTicks() {
         InvocationHandler handler = (proxy, m, args) -> {
             switch (m.getName()) {
                 case "scheduleTick":
@@ -155,6 +163,7 @@ public final class ShapeFixer {
                     throw new UnsupportedOperationException(m.getName());
             }
         };
-        return (ScheduledTickAccess) Proxy.newProxyInstance(ScheduledTickAccess.class.getClassLoader(), new Class<?>[]{ScheduledTickAccess.class}, handler);
+        return (net.minecraft.world.level.ScheduledTickAccess) Proxy.newProxyInstance(net.minecraft.world.level.ScheduledTickAccess.class.getClassLoader(), new Class<?>[]{net.minecraft.world.level.ScheduledTickAccess.class}, handler);
     }
+    //?}
 }

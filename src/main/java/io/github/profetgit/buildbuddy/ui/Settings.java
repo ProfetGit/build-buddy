@@ -9,7 +9,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import net.fabricmc.loader.api.FabricLoader;
 
 /**
  * The player's settings, in {@code config/buildbuddy.json}. Every one has a default that works; the Settings screen is the
@@ -59,7 +58,7 @@ public final class Settings {
     }
 
     public static Path file() {
-        return FabricLoader.getInstance().getConfigDir().resolve("buildbuddy.json");
+        return io.github.profetgit.buildbuddy.platform.Dirs.config().resolve("buildbuddy.json");
     }
 
     public static void load() {

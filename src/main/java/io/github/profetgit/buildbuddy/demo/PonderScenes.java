@@ -41,12 +41,12 @@ final class PonderScenes {
     private static void click(int[] at, int button) {
         Screen s = screen();
         var info = new net.minecraft.client.input.MouseButtonInfo(button, 0);
-        s.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(at[0], at[1], info), false);
-        s.mouseReleased(new net.minecraft.client.input.MouseButtonEvent(at[0], at[1], info));
+        Press.click(s, new net.minecraft.client.input.MouseButtonEvent(at[0], at[1], info));
+        Press.release(s, new net.minecraft.client.input.MouseButtonEvent(at[0], at[1], info));
     }
 
     private static void key(int code) {
-        screen().keyPressed(new net.minecraft.client.input.KeyEvent(code, 0, 0));
+        Press.key(screen(), new net.minecraft.client.input.KeyEvent(code, 0, 0));
     }
 
     private static void cleanup() {
