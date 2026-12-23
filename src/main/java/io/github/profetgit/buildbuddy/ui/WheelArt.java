@@ -9,7 +9,7 @@ import net.minecraft.resources.Identifier;
 
 /**
  * The picture of the tool wheel, made at run time for however many tools there are: a ring cut into equal segments by fine
- * lines (halfway between two icons), a hub, and the lit wedge for one segment. Drawn at the art's density with a smooth
+ * lines (halfway between two icons), a hub, and the lit wedge for one segment. Drawn finer than the GUI with a smooth
  * sampler, so the circle is round and the lines are fine at any GUI scale; the wedge is turned to the hovered segment by
  * the screen. Remade only when the number of tools or the size changes.
  */
@@ -18,7 +18,9 @@ final class WheelArt {
     private static Skin.Smooth baseTex, wedgeTex;
     private static int builtN = -1, builtSize = -1, texels;
 
-    private static final int PANEL = 0x0E2A47, DEEP = 0x0A1B30, LINE = 0xE8F6FF, CYAN = 0x7FE3FF, DIM = 0x8BB6D8, BLUE = 0x2C66C9;
+    /** Texels per GUI unit: the wheel is the one round thing, so it is drawn finer than the pixel art and smoothed. */
+    private static final int DENSITY = 4;
+    private static final int INK = 0x081220, PANEL = 0x0E2A47, DEEP = 0x0A1B30, LINE = 0xE8F6FF, CYAN = 0x7FE3FF, DIM = 0x8BB6D8, BLUE = 0x2C66C9;
 
     private WheelArt() {
     }
@@ -32,16 +34,40 @@ final class WheelArt {
         return size / 2.0 - 1;
     }
 
+    private static java.util.concurrent.CompletableFuture<NativeImage> paintedBase, paintedWedge;
+    private static int paintingN = -1, paintingSize = -1;
+
+    /** Paints the wheel in the background before it is asked for, so that opening it the first time does not hold up a frame. */
+    static void prepare(int n, int size) {
+        if (n == builtN && size == builtSize || n == paintingN && size == paintingSize) return;
+        dropPainted();
+        paintingN = n;
+        paintingSize = size;
+        paintedBase = java.util.concurrent.CompletableFuture.supplyAsync(() -> paint(n, size, DENSITY, false));
+        paintedWedge = java.util.concurrent.CompletableFuture.supplyAsync(() -> paint(n, size, DENSITY, true));
+    }
+
+    private static void dropPainted() {
+        if (paintedBase != null) paintedBase.thenAccept(NativeImage::close);
+        if (paintedWedge != null) paintedWedge.thenAccept(NativeImage::close);
+        paintedBase = paintedWedge = null;
+        paintingN = paintingSize = -1;
+    }
+
     static void ensure(int n, int size) {
         if (n == builtN && size == builtSize && baseTex != null) return;
         close();
-        int r = Skin.density();
+        prepare(n, size);
+        int r = DENSITY;
         texels = size * r;
         Minecraft mc = Minecraft.getInstance();
-        baseTex = new Skin.Smooth("Build Buddy wheel", paint(n, size, r, false), false);
-        wedgeTex = new Skin.Smooth("Build Buddy wheel wedge", paint(n, size, r, true), false);
+        baseTex = new Skin.Smooth("Build Buddy wheel", paintedBase.join(), false);
+        wedgeTex = new Skin.Smooth("Build Buddy wheel wedge", paintedWedge.join(), false);
         mc.getTextureManager().register(BASE, baseTex);
         mc.getTextureManager().register(WEDGE, wedgeTex);
+        // the textures own the pictures now
+        paintedBase = paintedWedge = null;
+        paintingN = paintingSize = -1;
         builtN = n;
         builtSize = size;
     }
@@ -118,14 +144,18 @@ final class WheelArt {
 
     private static void paintBase(double[] px, double r, double theta, double rIn, double rOut, double step, int d) {
         double ring = cov(Math.max(r - rOut, rIn - r) * d);
-        over(px, PANEL, 0.94 * ring);
+        // the dark outline every panel has
+        over(px, INK, cov(Math.max(r - (rOut + 1), rIn - r) * d));
+        over(px, PANEL, 0.96 * ring);
+        // lit from above, like the top edge of the panels
+        over(px, 0x4A9ACC, 0.14 * ring * Math.max(0, Math.cos(theta)));
         // the hub
         over(px, DEEP, 0.97 * cov((r - rIn) * d));
         // fine rings: an outer double line and the hub's edge
-        over(px, CYAN, 0.95 * line(r - (rOut - 0.35), 0.7, d));
-        over(px, DIM, 0.45 * line(r - (rOut - 2.6), 0.35, d));
-        over(px, CYAN, 0.95 * line(r - rIn, 0.7, d));
-        over(px, DIM, 0.4 * line(r - (rIn - 2.4), 0.35, d));
+        over(px, CYAN, 0.95 * line(r - (rOut - 0.5), 1.0, d));
+        over(px, DIM, 0.4 * line(r - (rOut - 3), 0.4, d));
+        over(px, CYAN, 0.95 * line(r - rIn, 1.0, d));
+        over(px, DIM, 0.35 * line(r - (rIn - 3), 0.4, d));
         // the lines between segments: halfway between two icons
         double m = ((theta - step / 2) % step + step) % step;
         double angular = Math.min(m, step - m);
@@ -145,6 +175,8 @@ final class WheelArt {
         if (Math.abs(theta) > step / 2 + Math.PI / 2) dist = Math.max(dist, 10);
         double fill = cov(dist * d);
         over(px, BLUE, fill);
-        over(px, LINE, 0.95 * line(dist + 0.4, 0.7, d));
+        // brighter toward the rim, so the wedge glows outward
+        over(px, 0x80B4FA, 0.45 * fill * Math.max(0, (r - rIn) / (rOut - rIn)));
+        over(px, LINE, 0.95 * line(dist + 0.5, 1.0, d));
     }
 }

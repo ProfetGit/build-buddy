@@ -50,12 +50,21 @@ public final class Welcome {
         float a = Motion.follow("hud#welcome", shown < SHOWN_S ? 1f : 0f, 0.12);
         if (a < 0.02f) return;
         String hold = Ui.keyName(Keys.MAIN), help = Ui.keyName(Keys.HELP);
-        int w = 214, h = 56, x = (g.guiWidth() - w) / 2, y = 22;
-        float inner = Ui.panelOpening(g, x, y, w, h, Motion.reduced() ? 1 : Math.min(1.0, a));
+        int w = 214, h = 66, x = (g.guiWidth() - w) / 2, y = 22;
+        float inner = Ui.card(g, x, y, w, h, a, shown >= SHOWN_S);
         if (inner < 0.05f) return;
-        Ui.centered(g, "Build Buddy is ready", g.guiWidth() / 2, y + 7, Ui.withAlpha(Ui.CYAN, inner));
-        Ui.centered(g, "Hold " + hold + " for the tool wheel", g.guiWidth() / 2, y + 22, Ui.withAlpha(Ui.LINE, inner));
-        Ui.centered(g, "Press " + help + " for lessons on every tool", g.guiWidth() / 2, y + 34, Ui.withAlpha(Ui.DIM, inner));
+        Ui.centered(g, "Build Buddy is ready", g.guiWidth() / 2, y + 9, Ui.withAlpha(Ui.CYAN, inner));
+        line(g, "Hold", hold, "for the tool wheel", y + 23, Ui.LINE, inner);
+        line(g, "Press", help, "for lessons on every tool", y + 42, Ui.DIM, inner);
+    }
+
+    /** A sentence with a key in it, the key drawn as its cap, in the middle of the screen. */
+    private static void line(GuiGraphicsExtractor g, String before, String key, String after, int y, int color, float a) {
+        int bw = Ui.font().width(before) + 4, kw = ChipIcons.capWidth(key) + 5;
+        int x = (g.guiWidth() - bw - kw - Ui.font().width(after)) / 2;
+        Ui.text(g, before, x, y + 4, Ui.withAlpha(color, a));
+        ChipIcons.cap(g, key, x + bw, y, a);
+        Ui.text(g, after, x + bw + kw, y + 4, Ui.withAlpha(color, a));
     }
 
     private static void finish() {

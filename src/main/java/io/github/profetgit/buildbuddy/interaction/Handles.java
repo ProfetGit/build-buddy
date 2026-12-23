@@ -249,7 +249,8 @@ final class Handles {
 
     /** Set each frame by Interaction: the camera's turn, so labels can face it. */
     static org.joml.Quaternionf camera = new org.joml.Quaternionf();
-    static final int CHIP = 0xDD0E2A47;
+    static Vec3 cameraPos = Vec3.ZERO;
+    static final int CHIP = 0xF00E2A47;
 
     /**
      * Text on a small navy panel with a thin outline, facing the camera (the blueprint look), readable over sky, grass
@@ -257,17 +258,110 @@ final class Handles {
      */
     static void label(Vec3 pos, String text, float scale, int textColor, int outline) {
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-        double w = mc.font.width(text) * scale / 16.0, h = 8 * scale / 16.0, pad = 0.14 * scale;
+        // in font pixels: a letter is 7 high and every word ends in one empty column, so the same 3 are left free on all four sides
+        double px = scale / 16.0, half = mc.font.width(text) / 2.0;
+        double left = (half + 3) * px, rightW = (half + 2) * px, top = 3 * px, bottom = 10 * px;
         org.joml.Vector3f r = new org.joml.Vector3f(1, 0, 0).rotate(camera), u = new org.joml.Vector3f(0, 1, 0).rotate(camera), f = new org.joml.Vector3f(0, 0, -1).rotate(camera);
         // a hair behind the text so the two never fight
         Vec3 o = pos.add(f.x * 0.02 * scale, f.y * 0.02 * scale, f.z * 0.02 * scale);
         Vec3 right = new Vec3(r.x, r.y, r.z), up = new Vec3(u.x, u.y, u.z);
-        Vec3 tl = o.add(right.scale(-(w / 2 + pad))).add(up.scale(pad * 0.6));
-        Vec3 tr = o.add(right.scale(w / 2 + pad)).add(up.scale(pad * 0.6));
-        Vec3 br = o.add(right.scale(w / 2 + pad)).add(up.scale(-(h + pad * 0.6)));
-        Vec3 bl = o.add(right.scale(-(w / 2 + pad))).add(up.scale(-(h + pad * 0.6)));
-        Gizmos.rect(tl, bl, br, tr, GizmoStyle.strokeAndFill(outline, 1.6f, CHIP)).setAlwaysOnTop();
+        Vec3 tl = o.add(right.scale(-left)).add(up.scale(top)), tr = o.add(right.scale(rightW)).add(up.scale(top));
+        Vec3 br = o.add(right.scale(rightW)).add(up.scale(-bottom)), bl = o.add(right.scale(-left)).add(up.scale(-bottom));
+        Gizmos.rect(tl, bl, br, tr, GizmoStyle.strokeAndFill(outline, 2f, CHIP)).setAlwaysOnTop();
         Gizmos.billboardText(text, pos, net.minecraft.gizmos.TextGizmo.Style.forColorAndCentered(textColor).withScale(scale)).setAlwaysOnTop();
+    }
+
+    /**
+     * Where the name of a box goes: over the top edge that is highest on the screen, so no line of the box crosses the words. That
+     * is the near edge seen from below and the far edge seen from above. With {@code aside} it stands at that edge's left end,
+     * since the arrows own the middle. The words are scaled by how far off the spot is ({@code k}): on the screen they keep their size.
+     */
+    static LabelSpot labelSpot(AABB b, Vec3 camera, float scale, double lift, boolean aside) {
+        Vec3 c = b.getCenter();
+        double dx = camera.x - c.x, dz = camera.z - c.z, flat = Math.hypot(dx, dz), hx = (b.maxX - b.minX) / 2, hz = (b.maxZ - b.minZ) / 2;
+        double x = c.x, z = c.z, k = 1;
+        if (flat > 0.01) {
+            double nx = dx / flat, nz = dz / flat;
+            // never past the camera: standing in the box the label stays over its middle
+            double near = Math.max(0, Math.min(Math.abs(nx) * hx + Math.abs(nz) * hz, flat - 6));
+            double above = Math.max(0, Math.min(1, (camera.y - b.maxY) / 2));
+            double along = near + (-(Math.abs(nx) * hx + Math.abs(nz) * hz) - near) * above;
+            x += nx * along;
+            z += nz * along;
+            k = camera.distanceTo(new Vec3(x, b.maxY, z)) / Math.max(0.01, camera.distanceTo(c));
+        }
+        if (aside) {
+            org.joml.Vector3f right = new org.joml.Vector3f(1, 0, 0).rotate(Handles.camera);
+            double half = (Math.abs(right.x) * hx + Math.abs(right.z) * hz + 1.2 * scale) * k;
+            x -= right.x * half;
+            z -= right.z * half;
+        }
+        return new LabelSpot(new Vec3(x, b.maxY + (lift + 0.5 * scale) * k, z), (float) k);
+    }
+
+    /**
+     * Where a build stood before it was moved, and the label that says how far it has come. Lines are drawn over plates and words,
+     * so each edge is left out where the label is in front of it.
+     */
+    static void startedAt(AABB box, Vec3 at, String text, float scale, int outline) {
+        org.joml.Vector3f r = new org.joml.Vector3f(1, 0, 0).rotate(camera), u = new org.joml.Vector3f(0, 1, 0).rotate(camera), f = new org.joml.Vector3f(0, 0, -1).rotate(camera);
+        Vec3 right = new Vec3(r.x, r.y, r.z), up = new Vec3(u.x, u.y, u.z), ahead = new Vec3(f.x, f.y, f.z), d = at.subtract(cameraPos);
+        double px = scale / 16.0, half = (net.minecraft.client.Minecraft.getInstance().font.width(text) / 2.0 + 4) * px, x = d.dot(right), y = d.dot(up), depth = d.dot(ahead);
+        double[][] c = {{box.minX, box.maxX}, {box.minY, box.maxY}, {box.minZ, box.maxZ}};
+        for (int axis = 0; axis < 3; axis++) {
+            for (int k = 0; k < 4; k++) {
+                double[] p = new double[3], q = new double[3];
+                p[axis] = c[axis][0];
+                q[axis] = c[axis][1];
+                int a = (axis + 1) % 3, b = (axis + 2) % 3;
+                p[a] = q[a] = c[a][k & 1];
+                p[b] = q[b] = c[b][k >> 1];
+                Vec3 from = new Vec3(p[0], p[1], p[2]), to = new Vec3(q[0], q[1], q[2]);
+                int first = -1, last = -1, steps = 96;
+                for (int i = 0; i <= steps; i++) {
+                    Vec3 v = from.lerp(to, i / (double) steps).subtract(cameraPos);
+                    double z = v.dot(ahead);
+                    if (z < 0.05) continue;
+                    double vx = v.dot(right) * depth / z - x, vy = v.dot(up) * depth / z - y;
+                    if (Math.abs(vx) > half || vy > 4 * px || vy < -11 * px) continue;
+                    if (first < 0) first = i;
+                    last = i;
+                }
+                if (first < 0) {
+                    edge(from, to);
+                } else {
+                    if (first > 0) edge(from, from.lerp(to, (first - 1) / (double) steps));
+                    if (last < steps) edge(from.lerp(to, (last + 1) / (double) steps), to);
+                }
+            }
+        }
+        label(at, text, scale, WHITE, outline);
+    }
+
+    private static void edge(Vec3 a, Vec3 b) {
+        Gizmos.line(a, b, alpha(WHITE, 0.45), 1.6f).setAlwaysOnTop();
+    }
+
+    /**
+     * Slides a label back into the picture when its spot is just past the top or a side, by no more than the box it belongs to is
+     * big: the name of a build that is in view is always readable, and one that is out of view keeps its name to itself.
+     */
+    static Vec3 inView(Vec3 pos, Vec3 cam, AABB b, String text, float scale) {
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        org.joml.Vector3f r = new org.joml.Vector3f(1, 0, 0).rotate(camera), u = new org.joml.Vector3f(0, 1, 0).rotate(camera), f = new org.joml.Vector3f(0, 0, -1).rotate(camera);
+        Vec3 right = new Vec3(r.x, r.y, r.z), up = new Vec3(u.x, u.y, u.z), d = pos.subtract(cam);
+        double depth = d.dot(new Vec3(f.x, f.y, f.z));
+        if (depth < 0.5) return pos;
+        int gw = mc.getWindow().getGuiScaledWidth(), gh = mc.getWindow().getGuiScaledHeight();
+        double tan = Math.tan(Math.toRadians(mc.options.fov().get()) / 2) * depth, px = scale / 16.0, half = (mc.font.width(text) / 2.0 + 3) * px;
+        double top = tan * (1 - 12.0 / gh), side = tan * gw / gh * (1 - 12.0 / gw), x = d.dot(right), y = d.dot(up) + 3 * px;
+        double down = Math.max(0, Math.min(y - top, pos.y - b.minY)), reach = b.maxX - b.minX + b.maxZ - b.minZ + half;
+        double across = x - half < -side ? Math.min(reach, -side - (x - half)) : x + half > side ? -Math.min(reach, x + half - side) : 0;
+        return pos.add(up.scale(-down)).add(right.scale(across));
+    }
+
+    /** Where a label stands and how much smaller than at the box's middle it is drawn there. */
+    record LabelSpot(Vec3 pos, float k) {
     }
 
     /** World-space text size that stays readable at a distance (the text is scale / 2 blocks tall). */
@@ -393,9 +487,8 @@ final class Handles {
             Vec3 p = center.add(a.scale(k));
             Gizmos.line(p.subtract(side.scale(half)), p.add(side.scale(half)), here ? WHITE : alpha(color, five ? 0.9 : 0.6), here ? 4.0f : 2.0f).setAlwaysOnTop();
         }
-        Gizmos.cuboid(start, GizmoStyle.stroke(alpha(WHITE, 0.4), 1.6f)).setAlwaysOnTop();
         String text = steps == 0 ? "0" : (steps > 0 ? "+" : "") + steps;
-        label(tip.add(0, 0.12 * distance + 0.9, 0), text, labelScale(distance, 1.1, 0.1), WHITE, alpha(color, 1.0));
+        startedAt(start, tip.add(0, 0.12 * distance + 0.9, 0), text, labelScale(distance, 1.1, 0.1), alpha(color, 1.0));
     }
 
     /** While the ring is dragged: the sweep from where it started to the snapped angle, with its size in degrees. */

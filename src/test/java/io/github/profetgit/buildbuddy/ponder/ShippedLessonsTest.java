@@ -144,13 +144,13 @@ class ShippedLessonsTest {
 
     @Test
     void theGroundSlabIsNeverCutByTheFrameAtEitherLayout() {
-        // the picture is about 1.8 : 1 on a big window and about 1.45 : 1 in the compact layout; the slab all lessons stand on must be whole in both
+        // the picture is 1.8 : 1 to 2.3 : 1 on a big window and up to about 4 : 1 on a low one; the slab all lessons stand on must be whole in all
         List<String> cut = new ArrayList<>();
         for (Scene s : LESSONS) {
             Scene.Group ground = s.groups.stream().filter(g -> g.id.equals("ground")).findFirst().orElse(null);
             if (ground == null) continue;
             double worst = 0;
-            for (double aspect : new double[]{1.45, 1.8}) {
+            for (double aspect : new double[]{1.45, 1.8, 2.3, 4.2}) {
                 int h = 360, w = (int) Math.round(h * aspect);
                 for (double t = 0; t <= s.duration; t += 0.5) {
                     Snapshot snap = Evaluator.at(s, t);

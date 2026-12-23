@@ -91,11 +91,11 @@ public final class MaterialsScreen extends Screen {
     }
 
     private int listY() {
-        return py() + 56;
+        return py() + 62;
     }
 
     private int listH() {
-        return panelH() - 56 - 40;
+        return panelH() - 62 - Ui.FOOT - 6;
     }
 
     private Placement placement() {
@@ -217,7 +217,7 @@ public final class MaterialsScreen extends Screen {
     }
 
     private int checkX() {
-        return px() + panelW() - 10 - 12 - Ui.font().width("Group variants");
+        return px() + panelW() - 10 - 16 - Ui.font().width("Group variants");
     }
 
     // ---- drawing
@@ -235,10 +235,10 @@ public final class MaterialsScreen extends Screen {
         Placement p = placement();
         Verifier v = verifier();
 
-        Ui.text(g, "Materials", px + 10, py + 8, Ui.withAlpha(Ui.LINE, inner));
-        if (p != null) Ui.right(g, Ui.fit(p.name, pw - 120), px + pw - 10, py + 8, Ui.withAlpha(Ui.DIM, inner));
+        Ui.title(g, "list", "Materials", px + 10, py + 6, inner);
+        if (p != null) Ui.right(g, Ui.fit(p.name, pw - 120), px + pw - 10, py + 10, Ui.withAlpha(Ui.DIM, inner));
 
-        int fy = py + ph - 24;
+        int fy = py + ph - Ui.FOOT;
         if (p == null) {
             emptyState(g, mx, my, "No blueprint placed yet", "Pick one in the Library, then put it in the world.", "Open Library", inner);
         } else if (v == null) {
@@ -251,20 +251,19 @@ public final class MaterialsScreen extends Screen {
 
         // footer
         boolean can = v != null && !result.rows().isEmpty();
-        Ui.button(g, "mat#copy", px + 10, fy, 66, 16, "Copy list", null, mx, my, down.equals("copy"), can);
-        Ui.button(g, "mat#save", px + 80, fy, 66, 16, "Save file", null, mx, my, down.equals("save"), can);
-        Ui.button(g, "mat#close", px + pw - 10 - 52, fy, 52, 16, "Close", null, mx, my, down.equals("close"), true);
+        Ui.button(g, "mat#copy", px + 10, fy, 66, Ui.FOOT_H, "Copy list", null, mx, my, down.equals("copy"), can);
+        Ui.button(g, "mat#save", px + 80, fy, 66, Ui.FOOT_H, "Save file", null, mx, my, down.equals("save"), can);
+        Ui.button(g, "mat#close", px + pw - 10 - 52, fy, 52, Ui.FOOT_H, "Close", null, mx, my, down.equals("close"), true);
         String line = v == null ? "" : summary(v);
-        Ui.text(g, Ui.fit(line, pw - 20 - 66 - 66 - 52 - 24), px + 154, fy + 4, Ui.withAlpha(Ui.DIM, inner));
         long age = System.nanoTime() - toastNs;
-        if (!toast.isEmpty() && age < 4_000_000_000L) {
-            // a chip over the foot of the list, fading out at the end
-            float a = inner * (age > 3_400_000_000L ? (float) (1 - (age - 3_400_000_000L) / 600e6) : 1f);
-            int tw = Ui.font().width(toast) + 12, tx = px + (pw - tw) / 2, ty = fy - 18;
-            g.fill(tx, ty, tx + tw, ty + 13, Ui.withAlpha(Ui.DEEP, 0.92f * a));
-            g.outline(tx, ty, tw, 13, Ui.withAlpha(Ui.WARN, a));
-            Ui.text(g, toast, tx + 6, ty + 3, Ui.withAlpha(Ui.WARN, a));
-        }
+        int room = pw - 20 - 66 - 66 - 52 - 24;
+        // news stands in for the count at the foot for a moment, and only what is too long for that goes on a chip over the list
+        boolean news = !toast.isEmpty() && age < 4_000_000_000L, fits = Ui.font().width(toast) <= room;
+        float a = !news ? 0f : age > 3_400_000_000L ? (float) (1 - (age - 3_400_000_000L) / 600e6) : 1f;
+        if (news && fits) Ui.text(g, toast, px + 154, fy + 6, Ui.withAlpha(Ui.WARN, inner * a));
+        else Ui.text(g, Ui.fit(line, room), px + 154, fy + 6, Ui.withAlpha(Ui.DIM, inner));
+        if (news && !fits) Ui.notice(g, toast, px + pw / 2, fy - 24, Ui.WARN, inner * a);
+        Ui.tooltips(g);
     }
 
     private String summary(Verifier v) {
@@ -279,26 +278,26 @@ public final class MaterialsScreen extends Screen {
 
     private void header(GuiGraphicsExtractor g, int mx, int my, float inner) {
         int py = py();
-        Ui.tab(g, "mat#tabAll", px() + 10, py + 25, tabAllW(), "All layers", !filtered(), mx, my);
-        Ui.tab(g, "mat#tabOne", tabX2(), py + 25, tabLayerW(), layerTabLabel(), filtered(), mx, my);
-        Ui.button(g, "mat#down", stepX(), py + 24, 16, 15, "-", null, mx, my, down.equals("down"), filtered());
-        Ui.button(g, "mat#up", stepX() + 18, py + 24, 16, 15, "+", null, mx, my, down.equals("up"), filtered());
+        Ui.tab(g, "mat#tabAll", px() + 10, py + 27, tabAllW(), "All layers", !filtered(), mx, my);
+        Ui.tab(g, "mat#tabOne", tabX2(), py + 27, tabLayerW(), layerTabLabel(), filtered(), mx, my);
+        Ui.button(g, "mat#down", stepX(), py + 26, 16, 15, "-", null, mx, my, down.equals("down"), filtered());
+        Ui.button(g, "mat#up", stepX() + 18, py + 26, 16, 15, "+", null, mx, my, down.equals("up"), filtered());
         boolean on = Settings.get().groupVariants;
         int cx = checkX();
-        boolean over = Ui.inside(mx, my, cx - 2, py + 24, px() + panelW() - 8 - cx, 15);
-        Ui.checkbox(g, "mat#group", cx, py + 27, on, over);
-        Ui.text(g, "Group variants", cx + 14, py + 28, Ui.withAlpha(over ? Ui.WHITE : Ui.LINE, inner));
-        if (over) Ui.tooltip(g, mx, my, "Count every wood and every dye as one kind,\nso any planks you have cover the planks you need.");
+        boolean over = Ui.inside(mx, my, cx - 2, py + 26, px() + panelW() - 8 - cx, 15);
+        Ui.checkbox(g, "mat#group", cx, py + 29, on, over);
+        Ui.text(g, "Group variants", cx + 16, py + 30, Ui.withAlpha(over ? Ui.WHITE : Ui.LINE, inner));
+        if (over) Ui.sentence(g, mx, my, "Count every wood and every dye as one kind,\nso any planks you have cover the planks you need.");
     }
 
     private void columns(GuiGraphicsExtractor g, int px, int py, int pw, float inner) {
-        int cl = px + 10, y = py + 44;
+        int cl = px + 10, y = py + 49;
         int dim = Ui.withAlpha(Ui.DIM, inner);
         Ui.text(g, "Material", cl + 24, y, dim);
         Ui.right(g, "Need", cl + needR(), y, dim);
         Ui.right(g, "Have", cl + haveR(), y, dim);
         Ui.text(g, "To get", cl + toGetL(), y, dim);
-        g.fill(cl, y + 10, px + pw - 10, y + 11, Ui.withAlpha(Ui.DIM, 0.35f * inner));
+        Ui.rule(g, cl, y + 11, pw - 20, inner);
     }
 
     private int needR() {
@@ -336,14 +335,8 @@ public final class MaterialsScreen extends Screen {
             row(g, r, cl, y, cw, over, down.equals("row") && downRow.equals(r.key()), t, inner, i);
         }
         g.disableScissor();
-        int ch = contentH();
-        if (ch > lh) {
-            int barH = Math.max(12, lh * lh / ch);
-            int barY = ly + (int) ((lh - barH) * (scroll / (float) (ch - lh)));
-            int bx = px() + panelW() - 7;
-            g.fill(bx, ly, bx + 2, ly + lh, Ui.withAlpha(Ui.DEEP, 0.7f));
-            g.fill(bx, barY, bx + 2, barY + barH, Ui.withAlpha(Ui.CYAN, 0.9f));
-        }
+        Ui.fadeEnds(g, cl, ly, cw, lh, scroll, contentH() - lh);
+        Ui.scrollbar(g, px() + panelW() - 8, ly, lh, scroll, contentH() - lh, contentH());
         if (hover != null) {
             String tip = "Needs " + hover.needed() + ", you have " + hover.have() + (hover.group() ? "\n" + hover.variants() + " kinds counted together" : "")
                 + "\n" + (CellHighlight.showing(hover.key()) ? "Click to stop showing it" : "Click to show where it goes");
@@ -355,7 +348,7 @@ public final class MaterialsScreen extends Screen {
         String key = "mat#row" + r.key();
         float hv = Motion.hover(key, over), pr = Motion.press(key, pressed);
         boolean selected = CellHighlight.showing(r.key());
-        if (index % 2 == 0) g.fill(x, y, x + w, y + ROW_H, Ui.withAlpha(0xFFFFFF, 0.04f));
+        if (index % 2 == 0) g.fill(x, y, x + w, y + ROW_H, Ui.withAlpha(0xFFFFFF, 0.04f * inner));
         if (hv > 0.01f) g.fill(x, y, x + w, y + ROW_H, Ui.withAlpha(Ui.CYAN, 0.10f * hv + 0.08f * pr));
         int iy = y + (ROW_H - ICON) / 2 + Math.round(pr);
         g.item(stack(r.icon()), x + 4, iy);
@@ -377,17 +370,17 @@ public final class MaterialsScreen extends Screen {
             Ui.centered(g, "Counting the build" + ".".repeat(1 + (int) (System.nanoTime() / 400_000_000L) % 3), cx, cy, Ui.withAlpha(Ui.DIM, a));
             return;
         }
-        Ui.icon(g, "check", cx - 14, cy - 28, false, 28, a);
+        Ui.icon(g, "check", cx - 16, cy - 32, false, 32, a);
         Ui.centered(g, filtered() ? "Nothing left to build on " + scope() : "Nothing left to build", cx, cy + 6, Ui.withAlpha(Ui.GOOD, a));
         if (filtered()) Ui.centered(g, "Pick All layers to see the whole build.", cx, cy + 20, Ui.withAlpha(Ui.DIM, a));
     }
 
     private void emptyState(GuiGraphicsExtractor g, int mx, int my, String title, String more, String button, float a) {
         int cx = px() + panelW() / 2, cy = py() + panelH() / 2 - 30;
-        Ui.icon(g, "list", cx - 14, cy - 36, false, 28, a);
+        Ui.icon(g, "list", cx - 16, cy - 40, false, 32, a);
         Ui.centered(g, title, cx, cy, Ui.withAlpha(Ui.LINE, a));
         Ui.centered(g, more, cx, cy + 14, Ui.withAlpha(Ui.DIM, a));
-        if (button != null) Ui.button(g, "mat#openlib", cx - 45, cy + 34, 90, 16, button, "folder", mx, my, down.equals("openlib"), true);
+        if (button != null) Ui.mainButton(g, "mat#openlib", cx - 52, cy + 32, 104, Ui.FOOT_H, button, "folder", mx, my, down.equals("openlib"), true);
     }
 
     // ---- input
@@ -396,38 +389,38 @@ public final class MaterialsScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (super.mouseClicked(event, doubleClick)) return true;
         int mx = (int) event.x(), my = (int) event.y();
-        int pw = panelW(), px = px(), py = py(), fy = py + panelH() - 24;
+        int pw = panelW(), px = px(), py = py(), fy = py + panelH() - Ui.FOOT;
         Placement p = placement();
         Verifier v = verifier();
-        if (Ui.inside(mx, my, px + pw - 10 - 52, fy, 52, 16)) return press("close");
+        if (Ui.inside(mx, my, px + pw - 10 - 52, fy, 52, Ui.FOOT_H)) return press("close");
         if (v != null && !result.rows().isEmpty()) {
-            if (Ui.inside(mx, my, px + 10, fy, 66, 16)) return press("copy");
-            if (Ui.inside(mx, my, px + 80, fy, 66, 16)) return press("save");
+            if (Ui.inside(mx, my, px + 10, fy, 66, Ui.FOOT_H)) return press("copy");
+            if (Ui.inside(mx, my, px + 80, fy, 66, Ui.FOOT_H)) return press("save");
         }
         if (p == null) {
             int cx = px + pw / 2, cy = py + panelH() / 2 - 30;
-            if (Ui.inside(mx, my, cx - 45, cy + 34, 90, 16)) return press("openlib");
+            if (Ui.inside(mx, my, cx - 52, cy + 32, 104, Ui.FOOT_H)) return press("openlib");
             return false;
         }
         if (v == null) return false;
-        if (Ui.inside(mx, my, px + 10, py + 25, tabAllW(), 13)) {
+        if (Ui.inside(mx, my, px + 10, py + 27, tabAllW(), 13)) {
             if (filtered()) {
                 Sfx.play(Sfx.PRESS, 1.1f);
                 setLayers(-1, -1);
             }
             return true;
         }
-        if (Ui.inside(mx, my, tabX2(), py + 25, tabLayerW(), 13)) {
+        if (Ui.inside(mx, my, tabX2(), py + 27, tabLayerW(), 13)) {
             if (!filtered()) {
                 Sfx.play(Sfx.PRESS, 1.1f);
                 layerOn();
             }
             return true;
         }
-        if (filtered() && Ui.inside(mx, my, stepX(), py + 24, 16, 15)) return press("down");
-        if (filtered() && Ui.inside(mx, my, stepX() + 18, py + 24, 16, 15)) return press("up");
+        if (filtered() && Ui.inside(mx, my, stepX(), py + 26, 16, 15)) return press("down");
+        if (filtered() && Ui.inside(mx, my, stepX() + 18, py + 26, 16, 15)) return press("up");
         int cx = checkX();
-        if (Ui.inside(mx, my, cx - 2, py + 24, px + pw - 8 - cx, 15)) {
+        if (Ui.inside(mx, my, cx - 2, py + 26, px + pw - 8 - cx, 15)) {
             Settings.get().groupVariants = !Settings.get().groupVariants;
             Settings.changed();
             Sfx.play(Sfx.PRESS, 1.2f);
@@ -453,38 +446,38 @@ public final class MaterialsScreen extends Screen {
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
         int mx = (int) event.x(), my = (int) event.y();
-        int pw = panelW(), px = px(), py = py(), fy = py + panelH() - 24;
+        int pw = panelW(), px = px(), py = py(), fy = py + panelH() - Ui.FOOT;
         String was = down, rowKey = downRow;
         down = "";
         downRow = "";
         switch (was) {
             case "close" -> {
-                if (Ui.inside(mx, my, px + pw - 10 - 52, fy, 52, 16)) {
+                if (Ui.inside(mx, my, px + pw - 10 - 52, fy, 52, Ui.FOOT_H)) {
                     Sfx.play(Sfx.CLOSE);
                     onClose();
                     return true;
                 }
             }
             case "copy" -> {
-                if (Ui.inside(mx, my, px + 10, fy, 66, 16)) {
+                if (Ui.inside(mx, my, px + 10, fy, 66, Ui.FOOT_H)) {
                     copyList();
                     return true;
                 }
             }
             case "save" -> {
-                if (Ui.inside(mx, my, px + 80, fy, 66, 16)) {
+                if (Ui.inside(mx, my, px + 80, fy, 66, Ui.FOOT_H)) {
                     saveList();
                     return true;
                 }
             }
             case "down" -> {
-                if (Ui.inside(mx, my, stepX(), py + 24, 16, 15)) {
+                if (Ui.inside(mx, my, stepX(), py + 26, 16, 15)) {
                     layerStep(-1);
                     return true;
                 }
             }
             case "up" -> {
-                if (Ui.inside(mx, my, stepX() + 18, py + 24, 16, 15)) {
+                if (Ui.inside(mx, my, stepX() + 18, py + 26, 16, 15)) {
                     layerStep(1);
                     return true;
                 }
@@ -528,7 +521,7 @@ public final class MaterialsScreen extends Screen {
         Interaction.reveal();
         CellHighlight.show(v, r.slots(), r.key(), r.name(), layerLo, layerHi);
         Sfx.play(Sfx.RELEASE, 1.15f);
-        say("Gold boxes in the world: where " + Ui.fit(r.name(), 120) + " goes");
+        say("Lit up gold in the world");
     }
 
     /** The list as text: what is still to get, for the layers on show. */

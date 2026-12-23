@@ -142,7 +142,7 @@ public enum Tool {
             Interaction.guide = v;
             Interaction.say(mc, v ? "Showing the next block to build." : "Next-block marker off.");
         });
-        return new ChoiceScreen("Build", need + "It stops when you are hurt or open a menu (chat only pauses it).  " + Ui.keyName(io.github.profetgit.buildbuddy.interaction.Keys.AUTO) + " switches it on or off.", choices, ready ? next : null);
+        return new ChoiceScreen("hammer", "Build", need + "Auto-placing stops when you are hurt or open a menu; chat only pauses it. " + Ui.keyName(io.github.profetgit.buildbuddy.interaction.Keys.AUTO) + " switches it on or off.", choices, ready ? next : null);
     }
 
     /** The Build panel's creative row: paste the whole build into the world; dim, with the reason, when it cannot be done. */
@@ -173,7 +173,7 @@ public enum Tool {
         java.util.List<ChoiceScreen.Choice> choices = java.util.List.of(
             new ChoiceScreen.Choice("cross", "Not now", "Nothing changes.", true, false, () -> { }),
             new ChoiceScreen.Choice("paste", "Paste " + p.name, sizes, n[0] + n[1] > 0, false, () -> Paste.start(mc, p)));
-        mc.gui.setScreen(new ChoiceScreen("Paste it into the world?", "It goes where the ghost is, in this world only.", choices, null));
+        mc.gui.setScreen(new ChoiceScreen("paste", "Paste it into the world?", "It goes where the ghost is, in this world only.", choices, null));
     }
 
     /** What Save offers: pick a whole build with one click, or select a box. */
@@ -182,6 +182,6 @@ public enum Tool {
         java.util.List<ChoiceScreen.Choice> choices = java.util.List.of(
             new ChoiceScreen.Choice("wand", "Pick a build  (" + io.github.profetgit.buildbuddy.ui.Ui.keyName(io.github.profetgit.buildbuddy.interaction.Keys.PICK) + ")", "Click a build and a box fits itself round it. Drag the sides to change it.", true, false, () -> Lessons.firstUse(mc, "pick", () -> Picking.start(mc)), "pick"),
             new ChoiceScreen.Choice("select", "Select a box", "Click two corners, then drag the sides until it holds your build.", true, false, () -> Lessons.firstUse(mc, "box", () -> Selecting.start(mc)), "box"));
-        return new ChoiceScreen("Save a build", "Either way you name it next and it goes into your Library.", choices, null);
+        return new ChoiceScreen("save", "Save a build", "Either way you name it next and it goes into your Library.", choices, null);
     }
 }

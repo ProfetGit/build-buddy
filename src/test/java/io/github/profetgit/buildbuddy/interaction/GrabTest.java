@@ -78,16 +78,56 @@ class GrabTest {
     }
 
     @Test
-    void lookingLevelAtAWallStartsOnTheFirstFrameTheViewMeetsTheFloor() {
+    void lookingLevelAtAWallKeepsItsDistanceUntilTheViewIsOnTheGroundInFrontOfIt() {
         Vec3 eye = new Vec3(0, 61.6, 0);
         Vec3 p0 = new Vec3(150, 61.6, 0);
         Grab g = Grab.start(eye, new Vec3(1, 0, 0), p0, 0);
         g.update(eye, new Vec3(1, 0, 0), false);
         assertFalse(g.moved(), "level view: nothing yet");
+        g.update(eye, toward(eye, new Vec3(150, 20, 0)), false);
+        assertFalse(g.moved(), "lower on the wall itself: nothing yet");
+        g.update(eye, toward(eye, new Vec3(150, 0, 0)), false);
+        assertFalse(g.moved(), "its foot: still nothing");
         g.update(eye, toward(eye, new Vec3(100, 0, 0)), false);
-        assertFalse(g.moved(), "the first floor hit is the start, no jump");
+        assertEquals(-50, g.dx, "ground fifty blocks nearer: it stands there");
         g.update(eye, toward(eye, new Vec3(100, 0, 12)), false);
         assertEquals(12, g.dz);
+    }
+
+    @Test
+    void aWallTakenAtEyeHeightNeverComesPastTheGroundLookedAt() {
+        // the report: a house carried by its wall came to the player, or behind them, when the view went down to the ground
+        Vec3 eye = new Vec3(0, 1.62, 0);
+        for (double grabbedAt : new double[]{0.6, 1.2, 1.5, 1.62, 1.9, 4, 9}) {
+            Vec3 p0 = new Vec3(18, grabbedAt, 0);
+            Grab g = Grab.start(eye, toward(eye, p0), p0, 0);
+            g.update(eye, toward(eye, p0), false);
+            assertFalse(g.moved(), "picked up at " + grabbedAt + ": no jump");
+            int last = 0;
+            for (double pitch = Math.asin(toward(eye, p0).y); pitch > -0.5; pitch -= 0.002) {
+                g.update(eye, new Vec3(Math.cos(pitch), Math.sin(pitch), 0), false);
+                double ground = pitch < 0 ? 1.62 / Math.tan(-pitch) : 1e9;
+                double at = 18 + g.dx;
+                assertEquals(Math.min(18, ground), at, 0.7, "taken at " + grabbedAt + ", ground looked at " + ground);
+                assertTrue(g.dx <= last + 1, "only ever nearer, evenly");
+                last = g.dx;
+            }
+            // and up again to the horizon and the sky: away, never back to the player
+            for (double pitch = -0.5; pitch < 1.2; pitch += 0.01) {
+                g.update(eye, new Vec3(Math.cos(pitch), Math.sin(pitch), 0), false);
+                assertTrue(g.dx >= last - 1, "never nearer while the view goes up");
+                last = g.dx;
+            }
+        }
+    }
+
+    @Test
+    void lookingUpFromTheRoofDoesNotBringItOverhead() {
+        Vec3 eye = new Vec3(0, 1.6, 0);
+        Vec3 roof = new Vec3(10, 9, 0);
+        Grab g = Grab.start(eye, toward(eye, roof), roof, 0);
+        g.update(eye, new Vec3(0.3, 0.95, 0).normalize(), false);
+        assertEquals(0, g.dx);
     }
 
     @Test
@@ -134,25 +174,22 @@ class GrabTest {
     }
 
     @Test
-    void aRoofGrabbedFromTheGroundStillFollowsWhenTheViewLowersToTheGround() {
+    void aRoofGrabbedFromTheGroundStandsWhereTheViewMeetsTheGround() {
         // standing at the foot of a tall build, picking it up by its roof, then looking down to where it should go
         Vec3 eye = new Vec3(0, 1.6, 0);
         Vec3 roof = new Vec3(10, 9, 0);
         Grab g = Grab.start(eye, toward(eye, roof), roof, 0);
-        assertEquals(9, g.planeY, 1e-9);
-        g.update(eye, toward(eye, roof.add(0, 0, 3)), false);
-        assertEquals(3, g.dz, "looking up at the roof level: the grabbed point follows");
-        // the view goes down to the ground: the roof's plane can no longer be met, the floor takes over without a jump
-        g.update(eye, toward(eye, new Vec3(10, 0, 4)), false);
-        assertEquals(3, g.dz, "no jump when the floor takes over");
-        g.update(eye, toward(eye, new Vec3(10, 0, 9)), false);
-        assertEquals(8, g.dz, "five blocks of floor is five blocks of build");
-        assertEquals(0, g.dx);
-        // and back up to the roof's height: the roof's plane takes over again, again without a jump
-        g.update(eye, toward(eye, roof.add(0, 0, 5)), false);
-        assertEquals(8, g.dz, "no jump going back");
-        g.update(eye, toward(eye, roof.add(0, 0, 7)), false);
-        assertEquals(10, g.dz);
+        // down over its wall to its foot: it waits there
+        g.update(eye, toward(eye, new Vec3(10, 4, 0)), false);
+        assertFalse(g.moved());
+        g.update(eye, toward(eye, new Vec3(10, 0, 0)), false);
+        assertFalse(g.moved());
+        g.update(eye, toward(eye, new Vec3(8, 0, 4)), false);
+        assertEquals(-2, g.dx);
+        assertEquals(4, g.dz);
+        g.update(eye, toward(eye, new Vec3(8, 0, -5)), false);
+        assertEquals(-2, g.dx);
+        assertEquals(-5, g.dz, "nine blocks of floor is nine blocks of build");
     }
 
     @Test

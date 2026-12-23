@@ -38,7 +38,7 @@ import org.jspecify.annotations.Nullable;
  * exactly, and everything snaps to whole blocks and quarter turns.
  */
 public final class Interaction {
-    private static final double PLACE_RANGE = 64, AIR_DISTANCE = 10;
+    private static final double PLACE_RANGE = 160;
 
     /** A grab in progress. */
     private static final class Drag {
@@ -142,6 +142,7 @@ public final class Interaction {
         p.opacity = Settings.get().opacity;
         lift = 0;
         scrollAcc = 0;
+        aimReach = Double.NaN;
         Placements.add(p);
         Placements.setMode(Mode.PLACING);
     }
@@ -313,9 +314,8 @@ public final class Interaction {
             Sfx.play(Sfx.SNAP, 1.0f + 0.03f * Math.min(12, Math.abs(g.dx) + Math.abs(g.dz) + Math.abs(g.dy)));
         }
         // where it was, and how far it has come
-        Gizmos.cuboid(grabBox, GizmoStyle.stroke(0x66FFFFFF, 1.6f)).setAlwaysOnTop();
         double dist = camera.distanceTo(g.start);
-        Handles.label(g.start.add(g.dx, g.dy, g.dz).add(0, 0.12 * dist + 0.9, 0), g.words(), Handles.labelScale(dist, 1.1, 0.1), 0xFFFFFFFF, 0xFFFFFFFF);
+        Handles.startedAt(grabBox, g.start.add(g.dx, g.dy, g.dz).add(0, 0.12 * dist + 0.9, 0), g.words(), Handles.labelScale(dist, 1.1, 0.1), 0xFFFFFFFF);
     }
 
     /**
@@ -727,6 +727,7 @@ public final class Interaction {
         if (mc.level == null || mc.player == null) return;
         Vec3 pos = cam.pos;
         Handles.camera.set(cam.orientation);
+        Handles.cameraPos = cam.pos;
         Vector3f f = new Vector3f(0, 0, -1).rotate(cam.orientation);
         Vec3 look = new Vec3(f.x, f.y, f.z);
         eyePos = pos;
@@ -771,15 +772,60 @@ public final class Interaction {
         outlines(mc, pos);
     }
 
+    /** How far ahead (sideways) the ghost was last on ground the player looked at, and at which height; NaN = not yet. */
+    private static double aimReach = Double.NaN;
+    private static int aimY;
+
+    /**
+     * The ghost stands where the player looks. Grass, flowers and other things without a body do not catch the view, or the
+     * build would jump to the player's feet. With nothing under the crosshair (the sky, land past the range) it keeps its
+     * distance and stands on the ground over there: it never comes to the player by itself.
+     */
     private static void follow(Minecraft mc, Placement p, Vec3 camera, Vec3 look) {
-        BlockHitResult hit = mc.level.clip(new ClipContext(camera, camera.add(look.scale(PLACE_RANGE)), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, mc.player));
-        BlockPos target = hit.getType() == HitResult.Type.BLOCK ? hit.getBlockPos().relative(hit.getDirection()) : BlockPos.containing(camera.add(look.scale(AIR_DISTANCE)));
+        BlockHitResult hit = solid(mc, camera, camera.add(look.scale(PLACE_RANGE)));
+        BlockPos target;
+        if (hit.getType() == HitResult.Type.BLOCK) {
+            target = hit.getBlockPos().relative(hit.getDirection());
+            aimReach = Math.hypot(target.getX() + 0.5 - camera.x, target.getZ() + 0.5 - camera.z);
+            aimY = target.getY();
+        } else {
+            // never closer than where all of the build can be seen
+            double reach = Math.max(Double.isNaN(aimReach) ? 0 : aimReach, 12 + Math.max(p.sizeX(), p.sizeZ()));
+            double flat = Math.hypot(look.x, look.z);
+            Vec3 ahead = flat > 1e-3 ? new Vec3(look.x / flat, 0, look.z / flat) : Vec3.directionFromRotation(0, mc.player.getYRot());
+            double x = camera.x + ahead.x * reach, z = camera.z + ahead.z * reach;
+            // the view passes over this spot through open air, so the ground is what is straight below it
+            double y = flat > 1e-3 ? Math.min(mc.level.getMaxY() + 1, camera.y + look.y / flat * reach) : mc.level.getMaxY() + 1;
+            BlockPos ground = groundBelow(mc, new Vec3(x, y, z));
+            if (ground != null) aimY = ground.getY();
+            else if (Double.isNaN(aimReach)) aimY = mc.player.blockPosition().getY();
+            target = BlockPos.containing(x, aimY, z);
+        }
         int[] xz = Moves.centerOn(target.getX(), target.getZ(), p.sizeX(), p.sizeZ());
         p.set(new BlockPos(xz[0], target.getY() + lift, xz[1]), p.orientation);
     }
 
+    /** The first block with a body on the way. */
+    private static BlockHitResult solid(Minecraft mc, Vec3 from, Vec3 to) {
+        return mc.level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mc.player));
+    }
+
+    /** The cell on top of the ground under a point, through the crowns and trunks of trees; null where there is none. */
+    private static BlockPos groundBelow(Minecraft mc, Vec3 from) {
+        Vec3 at = from;
+        for (int i = 0; i < 64 && at.y > mc.level.getMinY(); i++) {
+            BlockHitResult hit = solid(mc, at, new Vec3(at.x, mc.level.getMinY(), at.z));
+            if (hit.getType() != HitResult.Type.BLOCK) return null;
+            BlockPos b = hit.getBlockPos();
+            var state = mc.level.getBlockState(b);
+            if (!state.is(net.minecraft.tags.BlockTags.LEAVES) && !state.is(net.minecraft.tags.BlockTags.LOGS)) return b.above();
+            at = new Vec3(at.x, b.getY() - 0.001, at.z);
+        }
+        return null;
+    }
+
     static Chips.Chip layerKeysChip() {
-        return new Chips.Chip(Ui.keyName(Keys.LAYER_UP) + " / " + Ui.keyName(Keys.LAYER_DOWN), "Next / previous layer", true);
+        return new Chips.Chip(Ui.keyName(Keys.LAYER_UP) + " / " + Ui.keyName(Keys.LAYER_DOWN), "Change layer", true);
     }
 
     /** The last row of every tool's hints: where the lesson for the tool is. */
@@ -950,12 +996,11 @@ public final class Interaction {
         if (gesturePlacement != p || gestureKind != 1 || gestureStart == null || gestureTotal == 0) return;
         long since = System.nanoTime() - gestureNs;
         if (since > SHOW_NS) return;
-        Gizmos.cuboid(gestureStart, GizmoStyle.stroke(0x66FFFFFF, 1.6f)).setAlwaysOnTop();
         Direction shown = gestureTotal > 0 ? gestureDir : gestureDir.getOpposite();
         for (Handles.Handle a : h.handles) {
             if (a.kind != Handles.Kind.MOVE || a.dir != shown) continue;
             Vec3 tip = a.to;
-            Handles.label(tip.add(0, 0.12 * h.distance + 0.9, 0), (gestureTotal > 0 ? "+" : "") + gestureTotal + "  " + word(gestureDir), Handles.labelScale(h.distance, 1.1, 0.1), 0xFFFFFFFF, 0xFFFFFFFF);
+            Handles.startedAt(gestureStart, tip.add(0, 0.12 * h.distance + 0.9, 0), (gestureTotal > 0 ? "+" : "") + gestureTotal + "  " + word(gestureDir), Handles.labelScale(h.distance, 1.1, 0.1), 0xFFFFFFFF);
             break;
         }
     }
@@ -1189,21 +1234,20 @@ public final class Interaction {
                 double dist = camera.distanceTo(c);
                 double lift = 0.7 + 0.05 * dist;
                 float nameScale = Handles.labelScale(dist, 0.8, 0.055);
-                double lx = c.x, lz = c.z;
-                if (strong) {
-                    // while editing, the arrows own the middle of the top: the label moves to the top left, as the view sees it
-                    org.joml.Vector3f right = new org.joml.Vector3f(1, 0, 0).rotate(Handles.camera);
-                    double halfW = Math.abs(right.x) * p.sizeX() / 2 + Math.abs(right.z) * p.sizeZ() / 2;
-                    lx -= right.x * (halfW + 1.2 * nameScale);
-                    lz -= right.z * (halfW + 1.2 * nameScale);
-                }
-                if (Settings.get().showNames) Handles.label(new Vec3(lx, box.maxY + lift + 0.5 * nameScale, lz), p.name, nameScale, 0xFFFFFFFF, p.accent);
-                if (strong) {
-                    float dimScale = Handles.labelScale(dist, 0.55, 0.036);
+                Handles.LabelSpot at = Handles.labelSpot(box, camera, nameScale, lift, strong && Placements.mode() == Mode.EDIT);
+                nameScale *= at.k();
+                Vec3 spot = at.pos();
+                // the one being placed keeps its name in the picture; later the panel at the top says it
+                if (strong && GhostRenderer.verifierOf(p) == null) spot = Handles.inView(spot, camera, box, p.name, nameScale);
+                // while a material is lit up in it, that one's label has the place to itself
+                boolean lit = p == active && CellHighlight.shown() > 0;
+                if (Settings.get().showNames && !lit && !(mc.gui.screen() instanceof io.github.profetgit.buildbuddy.ui.WheelScreen)) Handles.label(spot, p.name, nameScale, 0xFFFFFFFF, p.accent);
+                // the size, while nothing else says it: once the build is compared with the world the panel at the top does
+                Verifier v = GhostRenderer.verifierOf(p);
+                if (strong && v == null && !lit) {
+                    float dimScale = Handles.labelScale(dist, 0.55, 0.036) * at.k();
                     String sizeText = p.sizeX() + " x " + p.sizeY() + " x " + p.sizeZ();
-                    Verifier v = GhostRenderer.verifierOf(p);
-                    if (v != null) sizeText += "   " + v.summary();
-                    Handles.label(new Vec3(lx, box.maxY + lift - 0.2 * nameScale, lz), sizeText, dimScale, 0xFFB8D8FF, 0x66FFFFFF);
+                    Handles.label(spot.add(0, -0.85 * nameScale, 0), sizeText, dimScale, 0xFFB8D8FF, 0x66FFFFFF);
                 }
             }
         }

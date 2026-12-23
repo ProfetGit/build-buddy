@@ -91,7 +91,7 @@ public final class SettingsScreen extends Screen {
     }
 
     private int panelH() {
-        return Math.min(height - 24, 268);
+        return Math.min(height - 24, 280);
     }
 
     private int px() {
@@ -177,19 +177,19 @@ public final class SettingsScreen extends Screen {
     private int heightOf(Row row, int w) {
         return switch (row) {
             case Toggle t -> 14 + Ui.wrap(t.desc, w - 16, Integer.MAX_VALUE).size() * 9 + 6;
-            case Slider s -> 12 + Ui.wrap(s.desc, w, Integer.MAX_VALUE).size() * 9 + TRACK_H + 10;
-            case Action a -> Math.max(22, 6 + Ui.wrap(a.desc, w - 98, Integer.MAX_VALUE).size() * 9);
+            case Slider s -> 13 + Ui.wrap(s.desc, w, Integer.MAX_VALUE).size() * 9 + 4 + TRACK_H + 9;
+            case Action a -> Math.max(22, 6 + Ui.wrap(a.desc, w - 112, Integer.MAX_VALUE).size() * 9);
             case Note n -> 14 + Ui.wrap(n.body, w, Integer.MAX_VALUE).size() * 9;
         };
     }
 
     /** The part of the panel the rows of a group are drawn in (and can be clicked in). */
     private int areaTop() {
-        return py() + 44;
+        return py() + 48;
     }
 
     private int areaBottom() {
-        return py() + panelH() - 28;
+        return py() + panelH() - Ui.FOOT - 6;
     }
 
     private boolean inArea(int mx, int my) {
@@ -220,7 +220,7 @@ public final class SettingsScreen extends Screen {
 
     /** x, y, width, height of a slider's track. */
     private static int[] trackOf(Laid l) {
-        return new int[]{l.x, l.y + l.h - TRACK_H - 2, l.w, TRACK_H};
+        return new int[]{l.x, l.y + l.h - TRACK_H - 9, l.w, TRACK_H};
     }
 
     private static double fractionOf(Slider s) {
@@ -228,7 +228,7 @@ public final class SettingsScreen extends Screen {
     }
 
     private static double valueAt(Slider s, double mx, int[] track) {
-        double f = (mx - (track[0] + 2 + 2.5)) / (track[2] - 4 - 5);
+        double f = (mx - (track[0] + 3.5)) / (track[2] - 7);
         f = Math.max(0, Math.min(1, f));
         double v = s.min + f * (s.max - s.min);
         return Math.max(s.min, Math.min(s.max, Math.round(v / s.step) * s.step));
@@ -246,18 +246,18 @@ public final class SettingsScreen extends Screen {
         if (inner < 0.05f) return;
         double t = System.nanoTime() / 1e9;
 
-        Ui.text(g, "Settings", px + 10, py + 8, Ui.withAlpha(Ui.LINE, inner));
-        Ui.right(g, "Changes apply at once", px + pw - 10, py + 8, Ui.withAlpha(Ui.DIM, inner));
-        g.fill(px + 8, py + 21, px + pw - 8, py + 22, Ui.withAlpha(Ui.DIM, inner * 0.35f));
+        Ui.title(g, "gear", "Settings", px + 10, py + 6, inner);
+        Ui.right(g, "Changes apply at once", px + pw - 10, py + 10, Ui.withAlpha(Ui.DIM, inner));
+        Ui.rule(g, px + 10, py + 26, pw - 20, inner);
 
-        int ty = py + 30;
+        int ty = py + 33;
         for (Group gr : Group.values()) {
             Ui.tab(g, "set#tab" + gr, px + 10, ty, TAB_W, gr.label, gr == group, mx, my);
             ty += 15;
         }
-        g.fill(px + SIDE - 4, py + 28, px + SIDE - 3, py + ph - 30, Ui.withAlpha(Ui.DIM, inner * 0.35f));
+        g.fill(px + SIDE - 4, py + 33, px + SIDE - 3, areaBottom(), Ui.withAlpha(0x2A5C8A, inner));
 
-        Ui.text(g, group.label, px + SIDE + 4, py + 30, Ui.withAlpha(Ui.CYAN, inner));
+        Ui.text(g, group.label, px + SIDE + 4, py + 35, Ui.withAlpha(Ui.CYAN, inner));
         scroll = Motion.follow("set#scroll", Math.max(0, Math.min(maxScroll(), scrollTarget)), 0.06);
         g.enableScissor(px + SIDE, areaTop(), px + pw - 8, areaBottom());
         for (Laid l : laid()) {
@@ -270,22 +270,18 @@ public final class SettingsScreen extends Screen {
         }
         g.disableScissor();
         float max = maxScroll();
-        if (max > 0) {
-            int trackH = areaBottom() - areaTop(), barH = Math.max(12, (int) (trackH * trackH / (trackH + max)));
-            int barY = areaTop() + (int) ((trackH - barH) * (scroll / max));
-            g.fill(px + pw - 7, areaTop(), px + pw - 5, areaBottom(), Ui.withAlpha(Ui.DEEP, 0.7f));
-            g.fill(px + pw - 7, barY, px + pw - 5, barY + barH, Ui.withAlpha(Ui.CYAN, 0.9f));
-        }
+        Ui.fadeEnds(g, px + SIDE, areaTop(), pw - SIDE - 10, areaBottom() - areaTop(), scroll, max);
+        Ui.scrollbar(g, px + pw - 8, areaTop(), areaBottom() - areaTop(), scroll, max, contentHeight());
 
-        int fy = py + ph - 24;
-        Ui.text(g, Ui.fit("Saved in config/" + Settings.file().getFileName(), pw - 90), px + 10, fy + 4, Ui.withAlpha(Ui.DIM, inner * 0.8f));
-        Ui.button(g, "set#done", px + pw - 10 - 52, fy, 52, 16, "Done", null, mx, my, down.equals("done"), true);
+        int fy = py + ph - Ui.FOOT;
+        Ui.text(g, Ui.fit("Saved in config/" + Settings.file().getFileName(), pw - 90), px + 10, fy + 6, Ui.withAlpha(Ui.DIM, inner * 0.8f));
+        Ui.button(g, "set#done", px + pw - 10 - 52, fy, 52, Ui.FOOT_H, "Done", null, mx, my, down.equals("done"), true);
     }
 
     private void toggle(GuiGraphicsExtractor g, Toggle tg, Laid l, int mx, int my, float a) {
         boolean over = Ui.inside(mx, my, l.x, l.y, l.w, l.h - 2);
         boolean on = tg.get.getAsBoolean();
-        Ui.checkbox(g, "set#" + tg.id, l.x, l.y + 1, on, over);
+        Ui.checkbox(g, "set#" + tg.id, l.x, l.y, on, over);
         Ui.text(g, tg.label, l.x + 16, l.y + 1, Ui.withAlpha(over ? Ui.WHITE : Ui.LINE, a));
         Ui.right(g, on ? "On" : "Off", l.x + l.w, l.y + 1, Ui.withAlpha(on ? Ui.CYAN : Ui.DIM, a));
         int dy = l.y + 13;
@@ -300,7 +296,7 @@ public final class SettingsScreen extends Screen {
         boolean over = Ui.inside(mx, my, l.x, track[1] - 3, l.w, TRACK_H + 6);
         Ui.text(g, sl.label, l.x, l.y + 1, Ui.withAlpha(over || dragging.equals(sl.id) ? Ui.WHITE : Ui.LINE, a));
         Ui.right(g, sl.format.apply(sl.get.getAsDouble()), l.x + l.w, l.y + 1, Ui.withAlpha(Ui.CYAN, a));
-        int dy = l.y + 12;
+        int dy = l.y + 13;
         for (String line : Ui.wrap(sl.desc, l.w, Integer.MAX_VALUE)) {
             Ui.text(g, line, l.x, dy, Ui.withAlpha(Ui.DIM, a));
             dy += 9;
@@ -311,10 +307,10 @@ public final class SettingsScreen extends Screen {
     private void action(GuiGraphicsExtractor g, Action ac, Laid l, int mx, int my, float a) {
         boolean confirm = System.nanoTime() - confirmNs < 3_000_000_000L;
         String label = confirm ? "Click again" : ac.label;
-        Ui.button(g, "set#" + ac.id, l.x, l.y + 1, 90, 16, label, null, mx, my, down.equals(ac.id), true);
+        Ui.button(g, "set#" + ac.id, l.x, l.y + 1, 104, 16, label, null, mx, my, down.equals(ac.id), true);
         int dy = l.y + 5;
-        for (String line : Ui.wrap(confirm ? "This puts every setting back." : ac.desc, l.w - 98, Integer.MAX_VALUE)) {
-            Ui.text(g, line, l.x + 98, dy, Ui.withAlpha(confirm ? Ui.WARN : Ui.DIM, a));
+        for (String line : Ui.wrap(confirm ? "This puts every setting back." : ac.desc, l.w - 112, Integer.MAX_VALUE)) {
+            Ui.text(g, line, l.x + 112, dy, Ui.withAlpha(confirm ? Ui.WARN : Ui.DIM, a));
             dy += 9;
         }
     }
@@ -334,7 +330,7 @@ public final class SettingsScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         int mx = (int) event.x(), my = (int) event.y();
         int px = px(), py = py(), ph = panelH(), pw = panelW();
-        int ty = py + 30;
+        int ty = py + 33;
         for (Group gr : Group.values()) {
             if (Ui.inside(mx, my, px + 10, ty, TAB_W, 13)) {
                 if (gr != group) {
@@ -347,7 +343,7 @@ public final class SettingsScreen extends Screen {
             }
             ty += 15;
         }
-        if (Ui.inside(mx, my, px + pw - 10 - 52, py + ph - 24, 52, 16)) {
+        if (Ui.inside(mx, my, px + pw - 10 - 52, py + ph - Ui.FOOT, 52, Ui.FOOT_H)) {
             down = "done";
             Sfx.play(Sfx.PRESS);
             return true;
@@ -373,7 +369,7 @@ public final class SettingsScreen extends Screen {
                     }
                 }
                 case Action ac -> {
-                    if (Ui.inside(mx, my, l.x, l.y + 1, 90, 16)) {
+                    if (Ui.inside(mx, my, l.x, l.y + 1, 104, 16)) {
                         down = ac.id;
                         Sfx.play(Sfx.PRESS);
                         return true;
@@ -416,13 +412,13 @@ public final class SettingsScreen extends Screen {
             if (drag.equals("sounds")) Sfx.play(Sfx.PRESS);
             return true;
         }
-        if (was.equals("done") && Ui.inside(mx, my, px() + panelW() - 10 - 52, py() + panelH() - 24, 52, 16)) {
+        if (was.equals("done") && Ui.inside(mx, my, px() + panelW() - 10 - 52, py() + panelH() - Ui.FOOT, 52, Ui.FOOT_H)) {
             Sfx.play(Sfx.CLOSE);
             onClose();
             return true;
         }
         for (Laid l : laid()) {
-            if (l.row instanceof Action ac && ac.run() != null && ac.id().equals(was) && Ui.inside(mx, my, l.x, l.y + 1, 90, 16)) {
+            if (l.row instanceof Action ac && ac.run() != null && ac.id().equals(was) && Ui.inside(mx, my, l.x, l.y + 1, 104, 16)) {
                 ac.run().run();
                 Sfx.play(Sfx.PRESS, 1.1f);
                 return true;
@@ -430,7 +426,7 @@ public final class SettingsScreen extends Screen {
         }
         if (was.equals("reset")) {
             for (Laid l : laid()) {
-                if (l.row instanceof Action ac && ac.id.equals("reset") && Ui.inside(mx, my, l.x, l.y + 1, 90, 16)) {
+                if (l.row instanceof Action ac && ac.id.equals("reset") && Ui.inside(mx, my, l.x, l.y + 1, 104, 16)) {
                     if (System.nanoTime() - confirmNs < 3_000_000_000L) {
                         confirmNs = 0;
                         Settings.reset();
@@ -457,14 +453,14 @@ public final class SettingsScreen extends Screen {
     public int[] anchor(String id) {
         if (id.startsWith("tab:")) {
             int i = java.util.Arrays.asList(Group.values()).indexOf(Group.valueOf(id.substring(4)));
-            return new int[]{px() + 10 + TAB_W / 2, py() + 30 + i * 15 + 6};
+            return new int[]{px() + 10 + TAB_W / 2, py() + 33 + i * 15 + 6};
         }
-        if (id.equals("done")) return new int[]{px() + panelW() - 10 - 26, py() + panelH() - 16};
+        if (id.equals("done")) return new int[]{px() + panelW() - 10 - 26, py() + panelH() - Ui.FOOT + Ui.FOOT_H / 2};
         for (Laid l : laid()) {
             if (!l.row.id().equals(id)) continue;
             return switch (l.row) {
                 case Toggle tg -> new int[]{l.x + 5, l.y + 6};
-                case Action ac -> new int[]{l.x + 45, l.y + 9};
+                case Action ac -> new int[]{l.x + 52, l.y + 9};
                 default -> null;
             };
         }
@@ -476,7 +472,7 @@ public final class SettingsScreen extends Screen {
         for (Laid l : laid()) {
             if (l.row instanceof Slider sl && sl.id.equals(id)) {
                 int[] track = trackOf(l);
-                return new int[]{(int) Math.round(track[0] + 2 + 2.5 + fraction * (track[2] - 4 - 5)), track[1] + TRACK_H / 2};
+                return new int[]{(int) Math.round(track[0] + 3.5 + fraction * (track[2] - 7)), track[1] + TRACK_H / 2};
             }
         }
         return null;

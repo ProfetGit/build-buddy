@@ -35,7 +35,7 @@ class AtlasTest {
     void theIconsAndHintPartsTheScreensDrawArePixelSprites() throws IOException {
         JsonObject s = pixels();
         for (String name : List.of("check", "cross", "list", "folder", "move", "layers", "hammer", "save", "gear", "eye", "eye_off", "trash", "undo", "redo", "wand", "cube", "sweep", "select",
-            "mouse_left", "mouse_right", "mouse_wheel", "mouse_none", "keycap", "mark_drag", "mark_scroll")) {
+            "mouse_left", "mouse_right", "mouse_wheel", "mouse_none", "keycap", "mark_drag", "mark_scroll", "mark_search", "warn")) {
             assertTrue(s.has(name), "missing pixel sprite " + name);
         }
     }
@@ -43,7 +43,7 @@ class AtlasTest {
     @Test
     void theControlsTheScreensDrawAreThere() throws IOException {
         JsonObject s = sprites();
-        for (String name : List.of("panel", "inset", "button_0", "button_1", "button_2", "tab_on", "tab_off", "tooltip", "bar_track", "checkbox_on", "checkbox_off", "checkbox_hover", "knob")) {
+        for (String name : List.of("panel", "inset", "inset_on", "button_0", "button_1", "button_2", "button_main", "button_off", "chip_on", "scroll_track", "scroll_thumb", "tab_on", "tab_off", "tooltip", "bar_track", "checkbox_on", "checkbox_off", "checkbox_hover", "knob")) {
             assertTrue(s.has(name), "missing " + name);
         }
     }

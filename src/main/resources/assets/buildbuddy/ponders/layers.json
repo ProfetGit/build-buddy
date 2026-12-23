@@ -578,10 +578,11 @@
    "t0": 1.65,
    "t1": 1.7,
    "at": [
-    5.5,
-    3.6,
-    5.5
+    8,
+    2.5,
+    3
    ],
+   "anchor": "right",
    "text": "Layer 1 of 6",
    "color": "cyan",
    "fade": 0.1
@@ -591,10 +592,11 @@
    "t0": 1.7,
    "t1": 2.8,
    "at": [
-    5.5,
-    3.6,
-    5.5
+    8,
+    2.5,
+    3
    ],
+   "anchor": "right",
    "text": "Layer 1 of 6",
    "color": "cyan",
    "fade": 0.1
@@ -604,10 +606,11 @@
    "t0": 2.8,
    "t1": 3.7,
    "at": [
-    5.5,
-    4.6,
-    5.5
+    8,
+    3.5,
+    3
    ],
+   "anchor": "right",
    "text": "Layer 2 of 6",
    "color": "cyan",
    "fade": 0.1
@@ -617,10 +620,11 @@
    "t0": 3.7,
    "t1": 4.6,
    "at": [
-    5.5,
-    5.6,
-    5.5
+    8,
+    4.5,
+    3
    ],
+   "anchor": "right",
    "text": "Layer 3 of 6",
    "color": "cyan",
    "fade": 0.1
@@ -630,10 +634,11 @@
    "t0": 4.6,
    "t1": 5.5,
    "at": [
+    8,
     5.5,
-    6.6,
-    5.5
+    3
    ],
+   "anchor": "right",
    "text": "Layer 4 of 6",
    "color": "cyan",
    "fade": 0.1
@@ -643,10 +648,11 @@
    "t0": 5.5,
    "t1": 6.6,
    "at": [
-    5.5,
-    7.6,
-    5.5
+    8,
+    6.5,
+    3
    ],
+   "anchor": "right",
    "text": "Layer 5 of 6",
    "color": "cyan",
    "fade": 0.1
@@ -656,10 +662,11 @@
    "t0": 6.6,
    "t1": 8.1,
    "at": [
+    8,
     5.5,
-    6.6,
-    5.5
+    3
    ],
+   "anchor": "right",
    "text": "Layer 4 of 6",
    "color": "cyan",
    "fade": 0.1
@@ -669,10 +676,11 @@
    "t0": 8.1,
    "t1": 9.0,
    "at": [
-    5.5,
-    7.6,
-    5.5
+    8,
+    6.0,
+    3
    ],
+   "anchor": "right",
    "text": "Layers 4 to 5 of 6",
    "color": "cyan",
    "fade": 0.1
@@ -682,10 +690,11 @@
    "t0": 9.0,
    "t1": 10.1,
    "at": [
-    5.5,
-    8.6,
-    5.5
+    8,
+    6.5,
+    3
    ],
+   "anchor": "right",
    "text": "Layers 4 to 6 of 6",
    "color": "cyan",
    "fade": 0.1
@@ -695,10 +704,11 @@
    "t0": 10.1,
    "t1": 11.2,
    "at": [
-    5.5,
-    7.6,
-    5.5
+    8,
+    6.0,
+    3
    ],
+   "anchor": "right",
    "text": "Layers 4 to 5 of 6",
    "color": "cyan",
    "fade": 0.1
@@ -708,10 +718,11 @@
    "t0": 11.2,
    "t1": 12.95,
    "at": [
-    5.5,
-    6.6,
-    5.5
+    8,
+    5.0,
+    3
    ],
+   "anchor": "right",
    "text": "Layers 3 to 4 of 6",
    "color": "cyan",
    "fade": 0.1
@@ -767,10 +778,11 @@
    "t0": 14.65,
    "t1": 15.4,
    "at": [
-    5.5,
-    6.6,
-    5.5
+    8,
+    5.0,
+    3
    ],
+   "anchor": "right",
    "text": "Layers 3 to 4 of 6",
    "color": "cyan",
    "fade": 0.1
@@ -780,10 +792,11 @@
    "t0": 15.4,
    "t1": 15.65,
    "at": [
-    5.5,
-    8.6,
-    5.5
+    8,
+    5.0,
+    3
    ],
+   "anchor": "right",
    "text": "Layers 1 to 6 of 6",
    "color": "cyan",
    "fade": 0.1

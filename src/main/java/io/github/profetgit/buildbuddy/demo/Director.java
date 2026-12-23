@@ -98,22 +98,43 @@ public final class Director {
         long now = System.nanoTime();
         if (measuring) frameNs.add(now - lastFrameNs);
         lastFrameNs = now;
+        if (filming != null && now - filmNs >= 15_000_000L) {
+            filmNs = now;
+            if (filmFrame == 0) filmStartNs = now;
+            grab(mc, OUT.resolve(filming).resolve(String.format(Locale.ROOT, "%04d_%05d.png", filmFrame++, (now - filmStartNs) / 1_000_000L)));
+        }
         if (pendingShot != null) {
             String name = pendingShot;
             pendingShot = null;
-            Path out = OUT.resolve(name + ".png");
-            pending.incrementAndGet();
-            Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), (NativeImage img) -> WRITER.execute(() -> {
-                try (img) {
-                    Files.createDirectories(OUT);
-                    img.writeToFile(out);
-                } catch (Exception e) {
-                    System.out.println("[cydemo] write failed " + out + ": " + e);
-                } finally {
-                    pending.decrementAndGet();
-                }
-            }));
+            grab(mc, OUT.resolve(name + ".png"));
         }
+    }
+
+    private static void grab(Minecraft mc, Path out) {
+        pending.incrementAndGet();
+        Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), (NativeImage img) -> WRITER.execute(() -> {
+            try (img) {
+                Files.createDirectories(out.getParent());
+                img.writeToFile(out);
+            } catch (Exception e) {
+                System.out.println("[cydemo] write failed " + out + ": " + e);
+            } finally {
+                pending.decrementAndGet();
+            }
+        }));
+    }
+
+    private static String filming;
+    private static int filmFrame;
+    private static long filmNs, filmStartNs;
+
+    /** Every frame from here on goes into a folder of this name, its time in ms in the file name; null stops. */
+    static void film(String name) {
+        act(() -> {
+            filming = name;
+            filmFrame = 0;
+            filmNs = 0;
+        });
     }
 
     static String pendingShot;
@@ -226,6 +247,8 @@ public final class Director {
                 case "verify-perf" -> VerifyScenes.perf();
                 case "hud" -> VerifyScenes.hud();
                 case "wheel" -> UiScenes.wheel();
+                case "motion" -> MotionScenes.motion();
+                case "aim" -> AimScenes.aim();
                 case "wheel-counts" -> UiScenes.wheelCounts();
                 case "remove" -> UiScenes.remove();
                 case "paste" -> PasteScenes.paste();

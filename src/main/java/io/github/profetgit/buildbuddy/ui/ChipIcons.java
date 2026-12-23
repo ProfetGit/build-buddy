@@ -47,7 +47,9 @@ public final class ChipIcons {
                         String[] keys = t.split(" / ");
                         for (int k = 0; k < keys.length; k++) {
                             if (k > 0) out.add(new Part(Kind.SLASH, "/", ""));
-                            out.add(cap(keys[k].trim()));
+                            // two short names with a slash between are keys, "Page Up" too
+                            String one = keys[k].trim();
+                            out.add(one.length() <= 10 ? new Part(Kind.KEYCAP, one, "") : cap(one));
                         }
                     } else {
                         out.add(cap(t));
@@ -84,19 +86,15 @@ public final class ChipIcons {
         return switch (p.kind) {
             case MOUSE_LEFT, MOUSE_RIGHT -> MOUSE_W + markWidth(p);
             case MOUSE_WHEEL -> WHEEL_W + SCROLL_W + 2;
-            case KEYCAP -> capWidth(p);
+            case KEYCAP -> capWidth(p.text);
             case TEXT -> Ui.font().width(p.text);
             case PLUS, SLASH -> Ui.font().width(p.text);
         };
     }
 
-    private static int capWidth(Part p) {
-        return Ui.font().width(p.text) + 2 * CAP_PAD + 2;
-    }
-
     private static int markWidth(Part p) {
         if (p.mark.isEmpty()) return 0;
-        return p.mark.equals("drag") ? DRAG_W + 1 : Ui.font().width(p.mark) + 2;
+        return p.mark.equals("drag") ? DRAG_W + 1 : Ui.font().width(p.mark) + GAP;
     }
 
     /** Draws the key part with its top left corner at (x, y) in a chip row 16 units tall; {@code a} is the opacity. */
@@ -121,10 +119,7 @@ public final class ChipIcons {
                     cx += WHEEL_W + SCROLL_W + 2;
                 }
                 case KEYCAP -> {
-                    int w = capWidth(p);
-                    Skin.pixelSlice(g, "keycap", cx - 1, y, w + 2, 16, 7, a);
-                    Ui.text(g, p.text, cx + 1 + CAP_PAD, y + 3, Ui.withAlpha(CAP_TEXT_COLOR, a));
-                    cx += w;
+                    cx += cap(g, p.text, cx, y, a);
                 }
                 case TEXT -> {
                     Ui.text(g, p.text, cx, y + 4, Ui.withAlpha(Ui.CYAN, a));
@@ -139,6 +134,18 @@ public final class ChipIcons {
         }
     }
 
+    /** A key cap on its own, 16 units tall, for a sentence that names a key. @return its width */
+    public static int cap(GuiGraphicsExtractor g, String name, int x, int y, float a) {
+        int w = capWidth(name);
+        Skin.pixelSlice(g, "keycap", x - 1, y, w + 2, 16, 7, a);
+        Ui.text(g, name, x + 1 + CAP_PAD, y + 3, Ui.withAlpha(CAP_TEXT_COLOR, a));
+        return w;
+    }
+
+    public static int capWidth(String name) {
+        return Ui.font().width(name) + 2 * CAP_PAD + 2;
+    }
+
     /** The small mark after a mouse: drag (a trail and an arrow), twice (x2) or hold. @return its width */
     private static int mark(GuiGraphicsExtractor g, Part p, int x, int y, float a) {
         if (p.mark.isEmpty()) return 0;
@@ -146,7 +153,7 @@ public final class ChipIcons {
             Skin.pixel(g, "mark_drag", x + 1, y + 4, DRAG_W, DRAG_H, a);
             return DRAG_W + 1;
         }
-        Ui.text(g, p.mark, x + 2, y + 4, Ui.withAlpha(Ui.DIM, a));
-        return Ui.font().width(p.mark) + 2;
+        Ui.text(g, p.mark, x + GAP, y + 4, Ui.withAlpha(Ui.DIM, a));
+        return Ui.font().width(p.mark) + GAP;
     }
 }

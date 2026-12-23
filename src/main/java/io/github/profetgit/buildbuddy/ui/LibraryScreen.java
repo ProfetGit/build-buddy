@@ -28,7 +28,7 @@ import net.minecraft.resources.Identifier;
  * the window to add it (PRD 7.1). With no files it says how to get some.
  */
 public final class LibraryScreen extends Screen {
-    private static final int CARD_W = 74, CARD_H = 96, GAP = 6;
+    private static final int CARD_MIN_W = 74, CARD_H = 102, GAP = 6, HEAD = 46;
 
     private final LibraryModel model = new LibraryModel();
     private final Map<LibraryModel.Entry, Identifier> textures = new HashMap<>();
@@ -67,10 +67,11 @@ public final class LibraryScreen extends Screen {
     @Override
     protected void init() {
         model.rescan();
-        search = new EditBox(font, 0, 0, 118, 12, Component.literal("Search"));
+        search = new EditBox(font, 0, 0, 104, 12, Component.literal("Search"));
         search.setBordered(false);
         search.setMaxLength(40);
         search.setTextColor(Ui.WHITE);
+        search.setTextShadow(false);
         addRenderableWidget(search);
         setInitialFocus(search);
         Sfx.play(Sfx.OPEN);
@@ -115,7 +116,7 @@ public final class LibraryScreen extends Screen {
     }
 
     private int gridY() {
-        return py() + 42;
+        return py() + HEAD;
     }
 
     private int gridW() {
@@ -123,11 +124,20 @@ public final class LibraryScreen extends Screen {
     }
 
     private int gridH() {
-        return panelH() - 42 - 30;
+        return panelH() - HEAD - Ui.FOOT - 6;
     }
 
     private int cols() {
-        return Math.max(1, (gridW() + GAP) / (CARD_W + GAP));
+        return Math.max(1, (gridW() + GAP) / (CARD_MIN_W + GAP));
+    }
+
+    /** The cards share the width of the grid, so they line up with the search box and the buttons. */
+    private int cardW() {
+        return (gridW() + GAP) / cols() - GAP;
+    }
+
+    private int footY() {
+        return py() + panelH() - Ui.FOOT;
     }
 
     private int contentH() {
@@ -189,13 +199,14 @@ public final class LibraryScreen extends Screen {
         double t = System.nanoTime() / 1e9;
 
         // header
-        Ui.text(g, "Library", px + 10, py + 8, Ui.withAlpha(Ui.LINE, inner));
+        Ui.title(g, "folder", "Library", px + 10, py + 6, inner);
         int sbx = px + pw - 10 - 124;
-        Ui.inset(g, sbx, py + 5, 124, 14);
-        search.setX(sbx + 4);
-        search.setY(py + 7);
-        search.extractRenderState(g, mx, my, partial);
-        if (search.getValue().isEmpty()) Ui.text(g, "Name or tag", sbx + 12, py + 8, Ui.withAlpha(Ui.DIM, inner * 0.8f));
+        Ui.field(g, "lib#search", sbx, py + 6, 124, 16, search.isFocused());
+        Skin.pixel(g, "mark_search", sbx + 5, py + 10, 8, 8, inner);
+        search.setX(sbx + 17);
+        search.setY(py + 10);
+        if (search.getValue().isEmpty()) Ui.emptyField(g, "Name or tag", sbx + 18, py + 10, search.isFocused(), inner);
+        else search.extractRenderState(g, mx, my, partial);
 
         // sort tabs
         int tx = px + 10;
@@ -205,7 +216,7 @@ public final class LibraryScreen extends Screen {
                 case NAME -> "Name";
                 case SIZE -> "Size";
             };
-            Ui.tab(g, "lib#tab" + s, tx, py + 26, 44, label, sort == s, mx, my);
+            Ui.tab(g, "lib#tab" + s, tx, py + 27, 44, label, sort == s, mx, my);
             tx += 46;
         }
 
@@ -214,100 +225,99 @@ public final class LibraryScreen extends Screen {
         int gx = gridX(), gy = gridY(), gw = gridW(), gh = gridH();
         g.enableScissor(gx - 2, gy - 3, gx + gw + 2, gy + gh);
         int cols = cols();
-        int left = (gw - (cols * (CARD_W + GAP) - GAP)) / 2;
+        int cw = cardW(), left = (gw - (cols * (cw + GAP) - GAP)) / 2;
         LibraryModel.Entry hover = null;
         for (int i = 0; i < view.size(); i++) {
             LibraryModel.Entry e = view.get(i);
-            int cx = gx + left + (i % cols) * (CARD_W + GAP), cy = gy + (i / cols) * (CARD_H + GAP) - Math.round(scroll);
+            int cx = gx + left + (i % cols) * (cw + GAP), cy = gy + (i / cols) * (CARD_H + GAP) - Math.round(scroll);
             if (cy + CARD_H < gy - 2 || cy > gy + gh) continue;
             model.request(e);
-            boolean over = Ui.inside(mx, my, cx, cy, CARD_W, CARD_H) && Ui.inside(mx, my, gx, gy, gw, gh);
+            boolean over = Ui.inside(mx, my, cx, cy, cw, CARD_H) && Ui.inside(mx, my, gx, gy, gw, gh);
             if (over) hover = e;
-            card(g, e, cx, cy, over, down.equals("card") && downCard == e, t, inner);
+            card(g, e, cx, cy, cw, over, down.equals("card") && downCard == e, t, inner);
         }
         g.disableScissor();
         if (view.isEmpty()) emptyState(g, gx, gy, gw, gh, inner);
 
-        // a thin scroll mark when the grid is longer than the panel
-        int ch = contentH();
-        if (ch > gh) {
-            int barH = Math.max(12, gh * gh / ch);
-            int barY = gy + (int) ((gh - barH) * (scroll / (float) (ch - gh)));
-            g.fill(px + pw - 7, gy, px + pw - 5, gy + gh, Ui.withAlpha(Ui.DEEP, 0.7f));
-            g.fill(px + pw - 7, barY, px + pw - 5, barY + barH, Ui.withAlpha(Ui.CYAN, 0.9f));
-        }
+        Ui.fadeEnds(g, gx - 1, gy, gw + 2, gh, scroll, contentH() - gh);
+        Ui.scrollbar(g, px + pw - 8, gy, gh, scroll, contentH() - gh, contentH());
 
         // footer
-        int fy = py + ph - 24;
-        boolean overFolder = Ui.button(g, "lib#folder", px + 10, fy, 86, 16, "Open folder", "folder", mx, my, down.equals("folder"), true);
-        boolean overClose = Ui.button(g, "lib#close", px + pw - 10 - 52, fy, 52, 16, "Close", null, mx, my, down.equals("close"), true);
+        int fy = footY();
+        boolean overFolder = Ui.button(g, "lib#folder", px + 10, fy, 92, Ui.FOOT_H, "Open folder", "folder", mx, my, down.equals("folder"), true);
+        boolean overClose = Ui.button(g, "lib#close", px + pw - 10 - 52, fy, 52, Ui.FOOT_H, "Close", null, mx, my, down.equals("close"), true);
         // what used to be wheel segments: the list of what is placed, and the settings
-        Ui.button(g, "lib#placed", placedX(), fy, 62, 16, "Placed", "eye", mx, my, down.equals("placed"), true);
-        boolean overGear = Ui.button(g, "lib#gear", gearX(), fy, 20, 16, "", "gear", mx, my, down.equals("gear"), true);
+        Ui.button(g, "lib#placed", placedX(), fy, 62, Ui.FOOT_H, "Placed", "eye", mx, my, down.equals("placed"), true);
+        boolean overGear = Ui.button(g, "lib#gear", gearX(), fy, 20, Ui.FOOT_H, "", "gear", mx, my, down.equals("gear"), true);
         if (overGear) Ui.tooltip(g, mx, my, "Settings");
-        boolean overHelp = Ui.button(g, "lib#help", helpX(), fy, 20, 16, "", "help", mx, my, down.equals("help"), true);
+        boolean overHelp = Ui.button(g, "lib#help", helpX(), fy, 20, Ui.FOOT_H, "", "help", mx, my, down.equals("help"), true);
         if (overHelp) Ui.tooltip(g, mx, my, "How it works: lessons for every tool");
-        String count = model.all().size() + (model.all().size() == 1 ? " blueprint" : " blueprints") + (view.size() != model.all().size() ? "  (" + view.size() + " shown)" : "");
-        Ui.text(g, count, px + 104, fy + 4, Ui.withAlpha(Ui.DIM, inner));
+        int total = model.all().size();
+        String count = view.size() != total ? view.size() + " of " + total + " shown" : total + (total == 1 ? " blueprint" : " blueprints");
+        Ui.text(g, Ui.fit(count, helpX() - px - 114), px + 110, fy + 6, Ui.withAlpha(Ui.DIM, inner));
         if (!toast.isEmpty() && System.nanoTime() - toastNs < 3_500_000_000L) {
-            Ui.centered(g, toast, px + pw / 2, py + 8, Ui.withAlpha(Ui.WARN, inner));
+            // on the row of the tabs, against the right edge; a long one takes two lines
+            List<String> said = Ui.wrap(toast, pw - 170, 2);
+            for (int i = 0; i < said.size(); i++) Ui.right(g, said.get(i), px + pw - 10, py + (said.size() == 1 ? 30 : 25 + i * 9), Ui.withAlpha(Ui.WARN, inner));
         }
         if (hover != null && hover.info != null && !hover.info.author().isBlank()) {
             Ui.tooltip(g, mx, my, hover.title() + "\nby " + hover.info.author() + (hover.info.description().isBlank() ? "" : "\n" + hover.info.description()));
         } else if (hover != null && hover.error != null) {
             Ui.tooltip(g, mx, my, "Cannot read this file:\n" + hover.error);
         }
+        Ui.tooltips(g);
     }
 
-    private void card(GuiGraphicsExtractor g, LibraryModel.Entry e, int x, int y, boolean over, boolean pressed, double t, float inner) {
+    private void card(GuiGraphicsExtractor g, LibraryModel.Entry e, int x, int y, int cw, boolean over, boolean pressed, double t, float inner) {
         String key = "lib#card" + System.identityHashCode(e);
         float hv = Motion.hover(key, over), pr = Motion.press(key, pressed);
         int lift = Math.round(hv) - Math.round(pr);
         y -= lift;
-        Ui.inset(g, x, y, CARD_W, CARD_H);
+        Ui.inset(g, x, y, cw, CARD_H);
+        Ui.blit(g, "inset_on", x, y, cw, CARD_H, inner * hv);
         // the preview
-        int tx = x + 5, ty = y + 5;
+        int tx = x + (cw - LibraryModel.THUMB_SHOW_W) / 2, ty = y + 5;
         Identifier tex = textureOf(e);
         if (tex != null) {
             int frame = over && !Motion.reduced() ? (int) (t * 4) % LibraryModel.THUMB_FRAMES : 0;
             int tw = e.thumbW, th = e.thumbH;
             g.blit(RenderPipelines.GUI_TEXTURED, tex, tx, ty, (float) (frame * tw), 0f, LibraryModel.THUMB_SHOW_W, LibraryModel.THUMB_SHOW_H,
-                tw, th, tw * LibraryModel.THUMB_FRAMES, th);
+                tw, th, tw * LibraryModel.THUMB_FRAMES, th, Ui.withAlpha(Ui.WHITE, inner));
             model.refreshScale(e);
         } else if (e.error != null) {
-            Ui.icon(g, "cross", tx + 25, ty + 17, false);
+            Ui.icon(g, "cross", tx + LibraryModel.THUMB_SHOW_W / 2 - 8, ty + 16, false, 16, inner);
         } else {
             int dots = 1 + (int) (t * 3) % 3;
-            Ui.centered(g, ".".repeat(dots), tx + LibraryModel.THUMB_SHOW_W / 2, ty + 18, Ui.DIM);
+            Ui.centered(g, ".".repeat(dots), tx + LibraryModel.THUMB_SHOW_W / 2, ty + 18, Ui.withAlpha(Ui.DIM, inner));
         }
         // the words
-        int ly = y + 57;
-        for (String line : Ui.wrap(e.title(), CARD_W - 8, 2)) {
-            Ui.text(g, line, x + 5, ly, Ui.LINE);
+        int ly = y + 58;
+        for (String line : Ui.wrap(e.title(), cw - 12, 2)) {
+            Ui.text(g, line, x + 6, ly, Ui.withAlpha(Ui.LINE, inner));
             ly += 9;
         }
         LibraryModel.Info i = e.info;
         if (i != null) {
-            Ui.text(g, i.sx() + "x" + i.sy() + "x" + i.sz(), x + 5, y + 76, Ui.CYAN);
+            String size = i.sx() + " x " + i.sy() + " x " + i.sz();
+            Ui.text(g, Ui.font().width(size) <= cw - 12 ? size : size.replace(" ", ""), x + 6, y + 80, Ui.withAlpha(Ui.CYAN, inner));
             String blocks = i.blocks() >= 10000 ? String.format(Locale.ROOT, "%.1fk", i.blocks() / 1000.0) : String.valueOf(i.blocks());
-            Ui.text(g, blocks + " blocks" + (i.unknown() > 0 ? " !" : ""), x + 5, y + 85, i.unknown() > 0 ? Ui.WARN : Ui.DIM);
+            Ui.text(g, blocks + " blocks" + (i.unknown() > 0 ? " !" : ""), x + 6, y + 90, Ui.withAlpha(i.unknown() > 0 ? Ui.WARN : Ui.DIM, inner));
         } else if (e.error != null) {
-            Ui.text(g, "Cannot read", x + 5, y + 76, Ui.BAD);
+            Ui.text(g, "Cannot read", x + 6, y + 80, Ui.withAlpha(Ui.BAD, inner));
         } else {
-            Ui.text(g, "Reading", x + 5, y + 76, Ui.DIM);
+            Ui.text(g, "Reading...", x + 6, y + 80, Ui.withAlpha(Ui.DIM, inner));
         }
-        if (hv > 0.02f) Ui.marching(g, x - 1, y - 1, CARD_W + 2, CARD_H + 2, Ui.withAlpha(Ui.CYAN, hv), t);
     }
 
     private void emptyState(GuiGraphicsExtractor g, int x, int y, int w, int h, float a) {
-        int cx = x + w / 2, cy = y + h / 2 - 20;
-        Ui.icon(g, "folder", cx - 7, cy - 22, false);
+        int cx = x + w / 2, cy = y + h / 2 - 12;
+        Ui.icon(g, model.all().isEmpty() ? "folder" : "cube", cx - 16, cy - 40, false, 32, a);
         if (model.all().isEmpty()) {
             Ui.centered(g, "No blueprints yet", cx, cy, Ui.withAlpha(Ui.LINE, a));
             Ui.centered(g, "Drop a schematic file (.litematic, .schem) onto the window,", cx, cy + 14, Ui.withAlpha(Ui.DIM, a));
             Ui.centered(g, "or put one in the blueprints folder.", cx, cy + 25, Ui.withAlpha(Ui.DIM, a));
-            sampleBtn = new int[]{cx - 62, cy + 42, 124, 16};
-            Ui.button(g, "lib#sample", sampleBtn[0], sampleBtn[1], sampleBtn[2], sampleBtn[3], "Add a sample house", null, lastMx, lastMy, down.equals("sample"), true);
+            sampleBtn = new int[]{cx - 62, cy + 42, 124, Ui.FOOT_H};
+            Ui.mainButton(g, "lib#sample", sampleBtn[0], sampleBtn[1], sampleBtn[2], sampleBtn[3], "Add a sample house", null, lastMx, lastMy, down.equals("sample"), true);
         } else {
             sampleBtn = null;
             Ui.centered(g, "Nothing matches that", cx, cy, Ui.withAlpha(Ui.LINE, a));
@@ -321,30 +331,30 @@ public final class LibraryScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (super.mouseClicked(event, doubleClick)) return true;
         int mx = (int) event.x(), my = (int) event.y();
-        int pw = panelW(), px = px(), py = py(), fy = py + panelH() - 24;
-        if (Ui.inside(mx, my, px + pw - 10 - 52, fy, 52, 16)) {
+        int pw = panelW(), px = px(), py = py(), fy = footY();
+        if (Ui.inside(mx, my, px + pw - 10 - 52, fy, 52, Ui.FOOT_H)) {
             down = "close";
             Sfx.play(Sfx.PRESS);
             return true;
         }
-        if (Ui.inside(mx, my, placedX(), fy, 62, 16)) {
+        if (Ui.inside(mx, my, placedX(), fy, 62, Ui.FOOT_H)) {
             down = "placed";
             Sfx.play(Sfx.PRESS);
             return true;
         }
-        if (Ui.inside(mx, my, gearX(), fy, 20, 16)) {
+        if (Ui.inside(mx, my, gearX(), fy, 20, Ui.FOOT_H)) {
             down = "gear";
             Sfx.play(Sfx.PRESS);
             return true;
         }
-        if (Ui.inside(mx, my, helpX(), fy, 20, 16)) {
+        if (Ui.inside(mx, my, helpX(), fy, 20, Ui.FOOT_H)) {
             down = "help";
             Sfx.play(Sfx.PRESS);
             return true;
         }
         int tx = px + 10;
         for (LibraryModel.Sort s : LibraryModel.Sort.values()) {
-            if (Ui.inside(mx, my, tx, py + 26, 44, 13)) {
+            if (Ui.inside(mx, my, tx, py + 27, 44, 13)) {
                 sort = s;
                 Sfx.play(Sfx.PRESS, 1.1f);
                 return true;
@@ -356,7 +366,7 @@ public final class LibraryScreen extends Screen {
             Sfx.play(Sfx.PRESS);
             return true;
         }
-        if (Ui.inside(mx, my, px + 10, fy, 86, 16)) {
+        if (Ui.inside(mx, my, px + 10, fy, 92, Ui.FOOT_H)) {
             down = "folder";
             Sfx.play(Sfx.PRESS);
             return true;
@@ -374,22 +384,22 @@ public final class LibraryScreen extends Screen {
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
         int mx = (int) event.x(), my = (int) event.y();
-        int pw = panelW(), px = px(), fy = py() + panelH() - 24;
+        int pw = panelW(), px = px(), fy = footY();
         String was = down;
         LibraryModel.Entry card = downCard;
         down = "";
         downCard = null;
-        if (was.equals("placed") && Ui.inside(mx, my, placedX(), fy, 62, 16)) {
+        if (was.equals("placed") && Ui.inside(mx, my, placedX(), fy, 62, Ui.FOOT_H)) {
             Sfx.play(Sfx.RELEASE);
             minecraft.gui.setScreen(new PlacedScreen());
             return true;
         }
-        if (was.equals("gear") && Ui.inside(mx, my, gearX(), fy, 20, 16)) {
+        if (was.equals("gear") && Ui.inside(mx, my, gearX(), fy, 20, Ui.FOOT_H)) {
             Sfx.play(Sfx.RELEASE);
             minecraft.gui.setScreen(new SettingsScreen());
             return true;
         }
-        if (was.equals("help") && Ui.inside(mx, my, helpX(), fy, 20, 16)) {
+        if (was.equals("help") && Ui.inside(mx, my, helpX(), fy, 20, Ui.FOOT_H)) {
             Sfx.play(Sfx.RELEASE);
             minecraft.gui.setScreen(new io.github.profetgit.buildbuddy.ponder.HelpScreen(this));
             return true;
@@ -404,7 +414,7 @@ public final class LibraryScreen extends Screen {
             }
             return true;
         }
-        if (was.equals("folder") && Ui.inside(mx, my, px + 10, fy, 86, 16)) {
+        if (was.equals("folder") && Ui.inside(mx, my, px + 10, fy, 92, Ui.FOOT_H)) {
             Sfx.play(Sfx.RELEASE);
             try {
                 Files.createDirectories(BlueprintLibrary.saveDir());
@@ -414,7 +424,7 @@ public final class LibraryScreen extends Screen {
             com.mojang.blaze3d.Blaze3D.openPath(BlueprintLibrary.saveDir());
             return true;
         }
-        if (was.equals("close") && Ui.inside(mx, my, px + pw - 10 - 52, fy, 52, 16)) {
+        if (was.equals("close") && Ui.inside(mx, my, px + pw - 10 - 52, fy, 52, Ui.FOOT_H)) {
             Sfx.play(Sfx.CLOSE);
             onClose();
             return true;
@@ -442,10 +452,10 @@ public final class LibraryScreen extends Screen {
         int gx = gridX(), gy = gridY(), gw = gridW(), gh = gridH();
         if (!Ui.inside(mx, my, gx, gy, gw, gh)) return null;
         int cols = cols();
-        int left = (gw - (cols * (CARD_W + GAP) - GAP)) / 2;
+        int cw = cardW(), left = (gw - (cols * (cw + GAP) - GAP)) / 2;
         for (int i = 0; i < view.size(); i++) {
-            int cx = gx + left + (i % cols) * (CARD_W + GAP), cy = gy + (i / cols) * (CARD_H + GAP) - Math.round(scroll);
-            if (Ui.inside(mx, my, cx, cy, CARD_W, CARD_H)) return view.get(i);
+            int cx = gx + left + (i % cols) * (cw + GAP), cy = gy + (i / cols) * (CARD_H + GAP) - Math.round(scroll);
+            if (Ui.inside(mx, my, cx, cy, cw, CARD_H)) return view.get(i);
         }
         return null;
     }
@@ -510,7 +520,7 @@ public final class LibraryScreen extends Screen {
 
     /** Dev demo: where the Close button is. */
     public int[] closeCenter() {
-        return new int[]{px() + panelW() - 10 - 26, py() + panelH() - 24 + 8};
+        return new int[]{px() + panelW() - 10 - 26, footY() + Ui.FOOT_H / 2};
     }
 
     /** Dev demo: what the search box holds. */
@@ -537,7 +547,7 @@ public final class LibraryScreen extends Screen {
     public int[] cardCenter(int index) {
         if (index < 0 || index >= view.size()) return null;
         int cols = cols();
-        int left = (gridW() - (cols * (CARD_W + GAP) - GAP)) / 2;
-        return new int[]{gridX() + left + (index % cols) * (CARD_W + GAP) + CARD_W / 2, gridY() + (index / cols) * (CARD_H + GAP) - Math.round(scroll) + CARD_H / 2};
+        int cw = cardW(), left = (gridW() - (cols * (cw + GAP) - GAP)) / 2;
+        return new int[]{gridX() + left + (index % cols) * (cw + GAP) + cw / 2, gridY() + (index / cols) * (CARD_H + GAP) - Math.round(scroll) + CARD_H / 2};
     }
 }

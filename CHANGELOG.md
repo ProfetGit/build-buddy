@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.0.96
+
+- Fixed: a build being placed jumped to the player, in mid-air, when the view went to far ground, the horizon or the sky. It now reaches ground up to 160 blocks away and otherwise keeps its distance and stays on the ground.
+- Fixed: grass and flowers in front of the player caught the build being placed.
+- Fixed: a build carried by a wall or roof could slide onto the player, or behind them, when the view went down. It now stands on the ground you look at, and looking up leaves it at its distance.
+
+## 0.0.95
+
+- The whole interface is redrawn: every icon, panel, button, tab, bar, switch and text field is now crisp pixel art that lines up with the game's own pixels.
+- Every screen is laid out again: roomier buttons, even margins, an icon beside each title, lists that fade out where there is more to scroll, and one blue button for the main action.
+- Tooltips are in the mod's own blueprint style.
+- The card at the top steps aside when a menu opens, and a finished build says how many blocks are in place.
+- Highlighted materials light up as one clean shape instead of a pile of boxes.
+- Page Up and Page Down show as keys in the hints; the hello card draws the real keys.
+- Lessons: a wider picture, an icon by the title, and the callouts stand beside what they name instead of on top of it.
+- The name of a build you are placing stays on the screen, and no line runs through the number while you drag.
+- The Materials lesson shows the real blocks.
+- The hints beside the crosshair keep their place: when more of them come in, the ones on show glide aside instead of blinking out.
+- The tool wheel opens smoothly the first time too, and the sparks of a finished build fly as the stamp lands.
+- The auto-placing card shows its whole message, and the two cards at the top no longer cover each other in a small window.
+- Fixed: the layer count ran over the build's name, the Library's count ran under a button, and a warning on the Save screen ran into the name field.
+
 ## 0.0.94
 
 - A double slab with only its first half placed counts as still to do again, so Sweep and Assist add the second half (since 0.0.89 it counted as built).

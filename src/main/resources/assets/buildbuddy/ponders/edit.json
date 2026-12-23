@@ -3684,6 +3684,7 @@
     9.4,
     6.5
    ],
+   "anchor": "right",
    "text": "+1 east",
    "color": "x",
    "fade": 0,
@@ -3742,6 +3743,7 @@
     9.4,
     6.5
    ],
+   "anchor": "right",
    "text": "+2 east",
    "color": "x",
    "fade": 0,
@@ -3800,6 +3802,7 @@
     9.4,
     6.5
    ],
+   "anchor": "right",
    "text": "+3 east",
    "color": "x",
    "fade": 0,
@@ -3840,6 +3843,7 @@
     9.4,
     6.5
    ],
+   "anchor": "right",
    "text": "90 degrees",
    "color": "ring",
    "fade": 0.2
@@ -3853,6 +3857,7 @@
     9.4,
     6.5
    ],
+   "anchor": "right",
    "text": "5 west, 2 south",
    "color": "gold",
    "fade": 0.2,

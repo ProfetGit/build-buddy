@@ -26,6 +26,7 @@ public final class Motion {
      * the same frame (the HUD and an open screen both call it) change nothing, or the second would see a dt of about zero.
      */
     public static void frame() {
+        Ui.contents(1f);
         if (seenFrame == frameNo) return;
         seenFrame = frameNo;
         long now = System.nanoTime();

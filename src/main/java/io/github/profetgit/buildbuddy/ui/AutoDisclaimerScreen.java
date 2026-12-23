@@ -28,6 +28,7 @@ public final class AutoDisclaimerScreen extends Screen {
     private String down = "";
     /** Dev demo only: a clock for the wait (null = the real one). */
     public static volatile Long testWaitedMs;
+    private static final int ENABLE_W = 148;
 
     public AutoDisclaimerScreen(String server, AutoBuilder.Mode wanted) {
         super(Component.literal("Auto-placing on a server"));
@@ -55,7 +56,7 @@ public final class AutoDisclaimerScreen extends Screen {
     }
 
     private int ph() {
-        return 148;
+        return 28 + Ui.wrap(WARNING, pw() - 20, 6).size() * 10 + 8 + 23 + Ui.FOOT;
     }
 
     private int px() {
@@ -71,15 +72,15 @@ public final class AutoDisclaimerScreen extends Screen {
     }
 
     private int enableX() {
-        return px() + pw() - 10 - 134;
+        return px() + pw() - 10 - ENABLE_W;
     }
 
     private int buttonY() {
-        return py() + ph() - 26;
+        return py() + ph() - Ui.FOOT;
     }
 
     private int checkY() {
-        return py() + ph() - 46;
+        return py() + ph() - Ui.FOOT - 21;
     }
 
     /** Milliseconds since the screen opened. */
@@ -101,26 +102,27 @@ public final class AutoDisclaimerScreen extends Screen {
         float inner = Ui.panelOpening(g, px, py, pw, ph, open);
         if (inner < 0.05f) return;
         double t = System.nanoTime() / 1e9;
-        Ui.text(g, "Auto-placing on " + Ui.fit(server, pw - 130), px + 10, py + 8, Ui.withAlpha(Ui.WARN, inner));
-        int y = py + 24;
+        Ui.icon(g, "warn", px + 10, py + 6, false, 16, inner);
+        Ui.text(g, "Auto-placing on " + Ui.fit(server, pw - 130), px + 31, py + 10, Ui.withAlpha(Ui.WARN, inner));
+        int y = py + 28;
         for (String line : Ui.wrap(WARNING, pw - 20, 6)) {
             Ui.text(g, line, px + 10, y, Ui.withAlpha(Ui.LINE, inner));
             y += 10;
         }
         Ui.checkbox(g, "ad#ask", px + 10, checkY(), dontAsk, Ui.inside(mx, my, px + 10, checkY(), pw - 20, 11));
         Ui.text(g, "Don't ask again for this server", px + 26, checkY() + 1, Ui.withAlpha(Ui.DIM, inner));
-        Ui.button(g, "ad#keep", keepX(), buttonY(), 110, 16, "Keep it off", null, mx, my, down.equals("keep"), true);
+        Ui.mainButton(g, "ad#keep", keepX(), buttonY(), 110, Ui.FOOT_H, "Keep it off", null, mx, my, down.equals("keep"), true);
         boolean ready = enableReady();
         long left = Math.max(0, (WAIT_MS - waited() + 999) / 1000);
-        Ui.button(g, "ad#enable", enableX(), buttonY(), 134, 16, ready ? "Enable on this server" : "Enable on this server (" + left + ")", null, mx, my, down.equals("enable"), ready);
+        Ui.button(g, "ad#enable", enableX(), buttonY(), ENABLE_W, Ui.FOOT_H, ready ? "Enable on this server" : "Enable on this server (" + left + ")", null, mx, my, down.equals("enable"), ready);
         int fx = switch (focus) {
             case 0 -> keepX() - 2;
             case 1 -> enableX() - 2;
             default -> px + 8;
         };
         int fy = focus == 2 ? checkY() - 2 : buttonY() - 2;
-        int fw = focus == 0 ? 114 : focus == 1 ? 138 : pw - 16;
-        Ui.marching(g, fx, fy, fw, focus == 2 ? 15 : 20, Ui.withAlpha(Ui.CYAN, inner), t);
+        int fw = focus == 0 ? 114 : focus == 1 ? ENABLE_W + 4 : pw - 16;
+        Ui.marching(g, fx, fy, fw, focus == 2 ? 14 : 24, Ui.withAlpha(Ui.CYAN, inner), t);
     }
 
     @Override
@@ -132,13 +134,13 @@ public final class AutoDisclaimerScreen extends Screen {
             Sfx.play(Sfx.PRESS, 1.1f);
             return true;
         }
-        if (Ui.inside(mx, my, keepX(), buttonY(), 110, 16)) {
+        if (Ui.inside(mx, my, keepX(), buttonY(), 110, Ui.FOOT_H)) {
             down = "keep";
             focus = 0;
             Sfx.play(Sfx.PRESS);
             return true;
         }
-        if (Ui.inside(mx, my, enableX(), buttonY(), 134, 16)) {
+        if (Ui.inside(mx, my, enableX(), buttonY(), ENABLE_W, Ui.FOOT_H)) {
             if (enableReady()) {
                 down = "enable";
                 focus = 1;
@@ -156,11 +158,11 @@ public final class AutoDisclaimerScreen extends Screen {
         int mx = (int) event.x(), my = (int) event.y();
         String was = down;
         down = "";
-        if (was.equals("keep") && Ui.inside(mx, my, keepX(), buttonY(), 110, 16)) {
+        if (was.equals("keep") && Ui.inside(mx, my, keepX(), buttonY(), 110, Ui.FOOT_H)) {
             answer(false);
             return true;
         }
-        if (was.equals("enable") && Ui.inside(mx, my, enableX(), buttonY(), 134, 16) && enableReady()) {
+        if (was.equals("enable") && Ui.inside(mx, my, enableX(), buttonY(), ENABLE_W, Ui.FOOT_H) && enableReady()) {
             answer(true);
             return true;
         }
@@ -214,8 +216,8 @@ public final class AutoDisclaimerScreen extends Screen {
 
     public int[] anchor(String which) {
         return switch (which) {
-            case "keep" -> new int[]{keepX() + 55, buttonY() + 8};
-            case "enable" -> new int[]{enableX() + 67, buttonY() + 8};
+            case "keep" -> new int[]{keepX() + 55, buttonY() + 10};
+            case "enable" -> new int[]{enableX() + 67, buttonY() + 10};
             default -> new int[]{px() + 14, checkY() + 5};
         };
     }

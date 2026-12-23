@@ -869,7 +869,7 @@ public final class StageRaster {
             tick(pb, nx, ny, color, a);
         }
         String text = it.str("text", "");
-        if (!text.isEmpty()) marks.add(new TextMark((pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2 - 7 * unit, text, color, 0, a, true));
+        if (!text.isEmpty()) marks.add(new TextMark((pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2, text, color, 1, a, true));
     }
 
     private void tick(double[] at, double nx, double ny, int color, double a) {

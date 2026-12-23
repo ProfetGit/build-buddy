@@ -19,9 +19,10 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
 /**
- * The interface art: one atlas drawn at 4 texels per GUI unit (dev/ui/hires.py), sampled linearly so lines stay fine and
- * smooth at any GUI scale, plus one small tile that repeats (the progress hatch). Sprites are drawn by
- * name at any size; the ones with a slice are cut into nine pieces and the edges and middle are stretched.
+ * The interface art: one atlas of pixel art, one texel per GUI unit (dev/ui/skin.lua), and the icons beside it
+ * (dev/ui/icons.lua), both sampled without smoothing so every line is a whole number of screen pixels, plus one small tile
+ * that repeats (the progress hatch). Sprites are drawn by name at any size; the ones with a slice are cut into nine pieces
+ * and the edges and middle are stretched.
  */
 public final class Skin {
     /** A rectangle of the atlas: texels in the file, and the size it has in GUI units. */
@@ -36,11 +37,11 @@ public final class Skin {
         }
     }
 
-    /** A texture sampled with no smoothing: the pixel icons stay square at any GUI scale. */
+    /** A texture sampled with no smoothing: pixel art stays square at any GUI scale. */
     public static final class Crisp extends DynamicTexture {
-        public Crisp(String label, NativeImage image) {
+        public Crisp(String label, NativeImage image, boolean repeat) {
             super(() -> label, image);
-            this.sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
+            this.sampler = repeat ? RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST) : RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
         }
     }
 
@@ -52,7 +53,7 @@ public final class Skin {
     private static final Identifier ATLAS = Identifier.fromNamespaceAndPath(BuildBuddy.MOD_ID, "skin/atlas"),
         HATCH = Identifier.fromNamespaceAndPath(BuildBuddy.MOD_ID, "skin/hatch");
     private static final Map<String, Sprite> SPRITES = new HashMap<>();
-    private static int texW, texH, density = 4, hatchPx;
+    private static int texW, texH, density = 1, hatchPx;
     private static boolean loaded, failed;
 
     private Skin() {
@@ -76,10 +77,10 @@ public final class Skin {
             NativeImage atlas = image("ui/atlas.png");
             texW = atlas.getWidth();
             texH = atlas.getHeight();
-            mc.getTextureManager().register(ATLAS, new Smooth("Build Buddy atlas", atlas, false));
+            mc.getTextureManager().register(ATLAS, new Crisp("Build Buddy atlas", atlas, false));
             NativeImage hatch = image("ui/hatch.png");
             hatchPx = hatch.getWidth();
-            mc.getTextureManager().register(HATCH, new Smooth("Build Buddy hatch", hatch, true));
+            mc.getTextureManager().register(HATCH, new Crisp("Build Buddy hatch", hatch, true));
             loaded = true;
         } catch (IOException | RuntimeException e) {
             failed = true;
@@ -102,7 +103,7 @@ public final class Skin {
             NativeImage sheet = image("ui/pixel.png");
             pixelW = sheet.getWidth();
             pixelH = sheet.getHeight();
-            Minecraft.getInstance().getTextureManager().register(PIXEL, new Crisp("Build Buddy pixels", sheet));
+            Minecraft.getInstance().getTextureManager().register(PIXEL, new Crisp("Build Buddy pixels", sheet, false));
             pixelLoaded = true;
         } catch (IOException | RuntimeException e) {
             pixelFailed = true;
@@ -140,8 +141,8 @@ public final class Skin {
         int[] s = PIXELS.get(name);
         if (s == null || w <= 0 || h <= 0 || alpha <= 0.003f) return;
         int b = Math.min(slice, Math.min(w, h) / 2);
-        int[] sx = {s[0], s[0] + slice, s[0] + s[2] - slice}, sw = {slice, s[2] - 2 * slice, slice};
-        int[] sy = {s[1], s[1] + slice, s[1] + s[3] - slice}, sh = {slice, s[3] - 2 * slice, slice};
+        int[] sx = {s[0], s[0] + slice, s[0] + s[2] - b}, sw = {b, s[2] - 2 * slice, b};
+        int[] sy = {s[1], s[1] + slice, s[1] + s[3] - b}, sh = {b, s[3] - 2 * slice, b};
         int[] dx = {x, x + b, x + w - b}, dw = {b, w - 2 * b, b};
         int[] dy = {y, y + b, y + h - b}, dh = {b, h - 2 * b, b};
         for (int j = 0; j < 3; j++) {
@@ -160,12 +161,6 @@ public final class Skin {
         try (InputStream in = open(path)) {
             return NativeImage.read(in);
         }
-    }
-
-    /** Texels per GUI unit in the art. */
-    public static int density() {
-        load();
-        return density;
     }
 
     public static boolean has(String name) {
@@ -192,10 +187,10 @@ public final class Skin {
             return;
         }
         int b = s.slice(), bt = b * density;
-        // a nine-slice cannot be smaller than its two borders
-        int cb = Math.min(b, Math.min(w, h) / 2);
-        int[] sx = {s.x(), s.x() + bt, s.x() + s.w() - bt}, sw = {bt, s.w() - 2 * bt, bt};
-        int[] sy = {s.y(), s.y() + bt, s.y() + s.h() - bt}, sh = {bt, s.h() - 2 * bt, bt};
+        // smaller than its two borders, a nine-slice shows only the outer part of each: the corners are never squashed
+        int cb = Math.min(b, Math.min(w, h) / 2), ct = cb * density;
+        int[] sx = {s.x(), s.x() + bt, s.x() + s.w() - ct}, sw = {ct, s.w() - 2 * bt, ct};
+        int[] sy = {s.y(), s.y() + bt, s.y() + s.h() - ct}, sh = {ct, s.h() - 2 * bt, ct};
         int[] dx = {x, x + cb, x + w - cb}, dw = {cb, w - 2 * cb, cb};
         int[] dy = {y, y + cb, y + h - cb}, dh = {cb, h - 2 * cb, cb};
         for (int j = 0; j < 3; j++) {
@@ -206,14 +201,12 @@ public final class Skin {
         }
     }
 
-    /** The progress hatch over a rectangle, drifting by {@code shiftUnits} GUI units along it. */
-    public static void hatch(GuiGraphicsExtractor g, int x, int y, int w, int h, double shiftUnits) {
-        tile(g, HATCH, hatchPx, x, y, w, h, (float) (shiftUnits * density), 0, 1f);
-    }
-
-    private static void tile(GuiGraphicsExtractor g, Identifier tex, int tilePx, int x, int y, int w, int h, float u, float v, float alpha) {
+    /** The progress hatch over a rectangle, drifting by {@code shiftUnits} GUI units along it, always by whole screen pixels. */
+    public static void hatch(GuiGraphicsExtractor g, int x, int y, int w, int h, double shiftUnits, float alpha) {
         load();
         if (!loaded || w <= 0 || h <= 0 || alpha <= 0.003f) return;
-        g.blit(RenderPipelines.GUI_TEXTURED, tex, x, y, u, v, w, h, w * density, h * density, tilePx, tilePx, white(alpha));
+        double scale = Minecraft.getInstance().getWindow().getGuiScale();
+        float u = (float) (Math.floorMod(Math.round(shiftUnits * scale), Math.round(hatchPx * scale)) / scale);
+        g.blit(RenderPipelines.GUI_TEXTURED, HATCH, x, y, u, 0f, w, h, w, h, hatchPx, hatchPx, white(alpha));
     }
 }

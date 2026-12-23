@@ -5,6 +5,7 @@ import io.github.profetgit.buildbuddy.ui.LessonActions;
 import io.github.profetgit.buildbuddy.ui.Motion;
 import io.github.profetgit.buildbuddy.ui.Settings;
 import io.github.profetgit.buildbuddy.ui.Sfx;
+import io.github.profetgit.buildbuddy.ui.Skin;
 import io.github.profetgit.buildbuddy.ui.Ui;
 import java.util.HashMap;
 import java.util.List;
@@ -42,10 +43,11 @@ public final class HelpScreen extends Screen {
 
     @Override
     protected void init() {
-        search = new EditBox(font, 0, 0, 118, 12, Component.literal("Search"));
+        search = new EditBox(font, 0, 0, 104, 12, Component.literal("Search"));
         search.setBordered(false);
         search.setMaxLength(40);
         search.setTextColor(Ui.WHITE);
+        search.setTextShadow(false);
         addRenderableWidget(search);
         setInitialFocus(search);
         Sfx.play(Sfx.OPEN);
@@ -71,7 +73,7 @@ public final class HelpScreen extends Screen {
     }
 
     private int ph() {
-        return Math.min(height - 20, 252);
+        return Math.min(height - 20, 264);
     }
 
     private int px() {
@@ -83,11 +85,11 @@ public final class HelpScreen extends Screen {
     }
 
     private int listTop() {
-        return py() + 28;
+        return py() + 32;
     }
 
     private int listBottom() {
-        return py() + ph() - 30;
+        return py() + ph() - Ui.FOOT - 8;
     }
 
     /** Dev demo: what the search box holds. */
@@ -131,13 +133,14 @@ public final class HelpScreen extends Screen {
         float inner = Ui.panelOpening(g, px, py, pw, ph, open);
         if (inner < 0.05f) return;
         double t = System.nanoTime() / 1e9;
-        Ui.text(g, "How it works", px + 10, py + 8, Ui.withAlpha(Ui.LINE, inner));
+        Ui.title(g, "help", "How it works", px + 10, py + 6, inner);
         int sbx = px + pw - 10 - 124;
-        Ui.inset(g, sbx, py + 5, 124, 14);
-        search.setX(sbx + 4);
-        search.setY(py + 7);
-        search.extractRenderState(g, mx, my, partial);
-        if (search.getValue().isEmpty()) Ui.text(g, "Search lessons", sbx + 12, py + 8, Ui.withAlpha(Ui.DIM, inner * 0.8f));
+        Ui.field(g, "help#search", sbx, py + 6, 124, 16, search.isFocused());
+        Skin.pixel(g, "mark_search", sbx + 5, py + 10, 8, 8, inner);
+        search.setX(sbx + 17);
+        search.setY(py + 10);
+        if (search.getValue().isEmpty()) Ui.emptyField(g, "Search lessons", sbx + 18, py + 10, search.isFocused(), inner);
+        else search.extractRenderState(g, mx, my, partial);
 
         int top = listTop(), bottom = listBottom();
         float max = Math.max(0, shown.size() * (ROW_H + 2) - 2 - (bottom - top));
@@ -149,7 +152,7 @@ public final class HelpScreen extends Screen {
             Scene s = shown.get(i);
             int y = top + i * (ROW_H + 2) - Math.round(scroll);
             if (y + ROW_H < top - 2 || y > bottom + 2) continue;
-            int x = px + 8, w = pw - 16;
+            int x = px + 10, w = pw - 20 - (max > 0 ? 4 : 0);
             boolean over = Ui.inside(mx, my, x, y, w, ROW_H) && Ui.inside(mx, my, px, top, pw, bottom - top);
             String key = "help#row" + i;
             float hv = Motion.hover(key, over), pr = Motion.press(key, over && down.equals("row:" + s.id));
@@ -158,36 +161,41 @@ public final class HelpScreen extends Screen {
             Ui.blit(g, "button_2", x, y, w, ROW_H, pr * inner);
             boolean dark = pr > 0.5f;
             int sink = Math.round(pr);
-            Ui.icon(g, LessonActions.icon(s.action), x + 7, y + (ROW_H - 16) / 2 + sink, dark, 16, inner);
+            Ui.icon(g, LessonActions.icon(s.action), x + 8, y + (ROW_H - 16) / 2 - 1 + sink, dark, 16, inner);
             Ui.text(g, Ui.fit(s.title, w - 100), x + 30, y + 5 + sink, Ui.withAlpha(dark ? Ui.DEEP : Ui.WHITE, inner));
-            Ui.text(g, Ui.fit(s.summary, w - 38 - 44), x + 30, y + 17 + sink, Ui.withAlpha(dark ? Ui.NAVY : Ui.DIM, inner));
+            Ui.text(g, Ui.fit(s.summary, w - 38 - 48), x + 30, y + 16 + sink, Ui.withAlpha(dark ? Ui.NAVY : Ui.mixColor(Ui.DIM, 0xFFD6E8FF, hv), inner));
             String len = (int) Math.round(s.duration) + " s";
-            Ui.right(g, len, x + w - 8, y + 5 + sink, Ui.withAlpha(dark ? Ui.NAVY : Ui.DIM, inner));
-            if (Lessons.seen(s.id)) Ui.icon(g, "check", x + w - 24, y + 11 + sink, dark, 14, inner * 0.9f);
+            Ui.right(g, len, x + w - 8, y + (ROW_H - 2 - 7) / 2 + sink, Ui.withAlpha(dark ? Ui.NAVY : Ui.mixColor(Ui.DIM, 0xFFD6E8FF, hv), inner));
+            if (Lessons.seen(s.id)) Ui.icon(g, "check", x + w - 8 - Ui.font().width(len) - 19, y + (ROW_H - 2 - 16) / 2 + sink, dark, 16, inner);
             if (i == focus) Ui.marching(g, x - 2, y - 2, w + 4, ROW_H + 4, Ui.withAlpha(Ui.CYAN, inner), t);
             rects.put("row:" + s.id, new int[]{x, y, w, ROW_H});
             if (over) tip = s;
         }
         g.disableScissor();
+        Ui.fadeEnds(g, px + 8, top - 2, pw - 16, bottom - top + 4, scroll, max);
+        Ui.scrollbar(g, px + pw - 8, top, bottom - top, scroll, max, shown.size() * (ROW_H + 2) - 2);
         // the whole summary, when the row had to cut it short
-        if (tip != null && Ui.font().width(tip.summary) > pw - 16 - 38 - 44) Ui.tooltip(g, mx, my, String.join("\n", Ui.wrap(tip.summary, 200, 5)));
+        if (tip != null && Ui.font().width(tip.summary) > pw - 24 - 38 - 48) Ui.sentence(g, mx, my, String.join("\n", Ui.wrap(tip.summary, 200, 5)));
         if (shown.isEmpty()) {
-            Ui.centered(g, "No lesson matches \"" + Ui.fit(search.getValue(), 150) + "\"", px + pw / 2, top + 30, Ui.withAlpha(Ui.WARN, inner));
-            Ui.centered(g, "Clear the search to see them all.", px + pw / 2, top + 44, Ui.withAlpha(Ui.DIM, inner));
+            int cy = (top + bottom) / 2;
+            Ui.icon(g, "help", px + pw / 2 - 16, cy - 40, false, 32, inner);
+            Ui.centered(g, "No lesson matches \"" + Ui.fit(search.getValue(), 150) + "\"", px + pw / 2, cy, Ui.withAlpha(Ui.LINE, inner));
+            Ui.centered(g, "Clear the search to see them all.", px + pw / 2, cy + 14, Ui.withAlpha(Ui.DIM, inner));
         }
         // the foot: close, the switch, and start over
-        int fy = py + ph - 24;
-        rects.put("close", new int[]{px + pw - 10 - 52, fy, 52, 16});
-        Ui.button(g, "help#close", px + pw - 10 - 52, fy, 52, 16, "Close", null, mx, my, down.equals("close"), true);
-        rects.put("again", new int[]{px + pw - 10 - 52 - 4 - 92, fy, 92, 16});
-        Ui.button(g, "help#again", px + pw - 10 - 52 - 4 - 92, fy, 92, 16, "Show all again", null, mx, my, down.equals("again"), true);
+        int fy = py + ph - Ui.FOOT;
+        rects.put("close", new int[]{px + pw - 10 - 52, fy, 52, Ui.FOOT_H});
+        Ui.button(g, "help#close", px + pw - 10 - 52, fy, 52, Ui.FOOT_H, "Close", null, mx, my, down.equals("close"), true);
+        rects.put("again", new int[]{px + pw - 10 - 52 - 4 - 92, fy, 92, Ui.FOOT_H});
+        Ui.button(g, "help#again", px + pw - 10 - 52 - 4 - 92, fy, 92, Ui.FOOT_H, "Show all again", null, mx, my, down.equals("again"), true);
         boolean on = Settings.get().lessons;
         int cx = px + 10;
-        boolean over = Ui.inside(mx, my, cx, fy, pw - 20 - 52 - 96 - 4, 16);
-        rects.put("never", new int[]{cx, fy, pw - 20 - 52 - 96 - 4, 16});
-        Ui.checkbox(g, "help#never", cx, fy + 3, on, over);
+        boolean over = Ui.inside(mx, my, cx, fy, pw - 20 - 52 - 96 - 4, Ui.FOOT_H);
+        rects.put("never", new int[]{cx, fy, pw - 20 - 52 - 96 - 4, Ui.FOOT_H});
+        Ui.checkbox(g, "help#never", cx, fy + 5, on, over);
         String label = pw > 300 ? "Show a lesson the first time" : "First-use lessons";
-        Ui.text(g, Ui.fit(label, pw - 20 - 52 - 96 - 4 - 14), cx + 14, fy + 4, Ui.withAlpha(over ? Ui.WHITE : Ui.LINE, inner));
+        Ui.text(g, Ui.fit(label, pw - 20 - 52 - 96 - 4 - 15), cx + 15, fy + 6, Ui.withAlpha(over ? Ui.WHITE : Ui.LINE, inner));
+        Ui.tooltips(g);
     }
 
     private @Nullable String hit(int mx, int my) {

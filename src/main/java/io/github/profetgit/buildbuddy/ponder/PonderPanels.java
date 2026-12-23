@@ -1,7 +1,6 @@
 package io.github.profetgit.buildbuddy.ponder;
 
 import io.github.profetgit.buildbuddy.ui.Motion;
-import io.github.profetgit.buildbuddy.ui.Skin;
 import io.github.profetgit.buildbuddy.ui.Ui;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -29,7 +28,7 @@ final class PonderPanels {
                 case "stamp" -> stamp(g, p, x, y, w, h, a);
                 case "badge" -> {
                     // a HUD badge keeps the size of the real one (it must hold its words), at the corner the lesson names
-                    int bw = Math.max(w, 176), bh = Math.max(h, 29);
+                    int bw = Math.max(w, 176), bh = Math.max(h, 32);
                     badge(g, p, Math.min(x, vx + vw - bw - 4), y, bw, bh, a);
                 }
                 default -> {
@@ -108,11 +107,11 @@ final class PonderPanels {
         int typed = (int) Math.round(p.num("typed", name.length()));
         // the picture of the build, as a framed square on the left
         int pw = Math.min(w / 3, h - 52), px = x + 8, py = y + 20;
-        Ui.inset(g, px, py, pw, pw);
+        Ui.blit(g, "inset", px, py, pw, pw, a);
         Ui.icon(g, "house", px + (pw - 32) / 2, py + (pw - 32) / 2, false, 32, a);
         int fx = px + pw + 8, fw = x + w - 8 - fx;
         Ui.text(g, "Name", fx, py, fade(Ui.DIM, a));
-        Ui.inset(g, fx, py + 10, fw, 14);
+        Ui.blit(g, "inset_on", fx, py + 10, fw, 14, a);
         String shown = name.substring(0, Math.max(0, Math.min(name.length(), typed)));
         Ui.text(g, Ui.fit(shown, fw - 8), fx + 4, py + 13, fade(Ui.WHITE, a));
         if (typed < name.length() || (int) (p.t * 2) % 2 == 0) {
@@ -120,16 +119,22 @@ final class PonderPanels {
             g.fill(cx, py + 12, cx + 1, py + 21, fade(Ui.CYAN, a));
         }
         Ui.text(g, "Tags", fx, py + 30, fade(Ui.DIM, a));
-        Ui.inset(g, fx, py + 40, fw, 14);
+        Ui.blit(g, "inset", fx, py + 40, fw, 14, a);
         Ui.text(g, Ui.fit(p.str("tags", "house, wood"), fw - 8), fx + 4, py + 43, fade(Ui.LINE, a));
         int bw = 54, bh = 16, bx = x + w - 8 - bw, by = y + h - 8 - bh;
         boolean lit = p.num("hot", 0) >= 0.5;
-        Ui.blit(g, "button_0", bx, by, bw, bh, a);
+        Ui.blit(g, "button_main", bx, by, bw, bh, a);
         if (lit) {
             Ui.blit(g, "button_1", bx, by, bw, bh, a);
             Ui.blit(g, "button_2", bx, by, bw, bh, a);
         }
         Ui.centered(g, p.str("button", "Save"), bx + bw / 2, by + 4, fade(lit ? Ui.DEEP : Ui.LINE, a));
+    }
+
+    /** The block a row of the mock Materials list names ("Oak planks"), for its picture; null when there is none by that name. */
+    private static net.minecraft.world.item.@org.jspecify.annotations.Nullable ItemStack itemNamed(String name) {
+        var id = net.minecraft.resources.Identifier.tryParse(name.toLowerCase(java.util.Locale.ROOT).replace(' ', '_'));
+        return id == null ? null : net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(id).map(net.minecraft.world.item.ItemStack::new).orElse(null);
     }
 
     private static void list(GuiGraphicsExtractor g, Snapshot.ItemView p, int x, int y, int w, int h, float a) {
@@ -141,7 +146,7 @@ final class PonderPanels {
         int needR = w - 120, haveR = w - 84, toL = w - 76;
         int ry = y + 20;
         if (!header.isEmpty()) {
-            Ui.text(g, header.get(0), x + 26, ry, fade(Ui.DIM, a));
+            Ui.text(g, header.get(0), x + 28, ry, fade(Ui.DIM, a));
             if (cols >= 4) {
                 Ui.right(g, header.get(1), x + needR, ry, fade(Ui.DIM, a));
                 Ui.right(g, header.get(2), x + haveR, ry, fade(Ui.DIM, a));
@@ -152,7 +157,7 @@ final class PonderPanels {
             ry += 11;
         }
         int rowH = 15;
-        for (int i = 0; i < rows.size() && ry + rowH <= y + h - 16; i++, ry += rowH + 1) {
+        for (int i = 0; i < rows.size() && ry + rowH <= y + h - (p.props().strings("buttons").isEmpty() ? 16 : 24); i++, ry += rowH + 1) {
             boolean on = i == hot;
             List<String> r = rows.get(i);
             if (on) {
@@ -161,14 +166,16 @@ final class PonderPanels {
             } else {
                 g.fill(x + 6, ry, x + w - 6, ry + rowH, fade(0xFF123456, a * 0.5f));
             }
-            Ui.icon(g, "cube", x + 8, ry - 1, false, 16, a);
-            Ui.text(g, Ui.fit(r.get(0), (cols >= 4 ? needR - 22 : w - 80) - 26), x + 26, ry + 4, fade(on ? Ui.WHITE : Ui.LINE, a));
+            net.minecraft.world.item.ItemStack item = itemNamed(r.get(0));
+            if (item == null) Ui.icon(g, "cube", x + 8, ry - 1, false, 16, a);
+            else if (a > 0.5f) g.item(item, x + 8, ry - 1);
+            Ui.text(g, Ui.fit(r.get(0), (cols >= 4 ? needR - 22 : w - 80) - 28), x + 28, ry + 4, fade(on ? Ui.WHITE : Ui.LINE, a));
             if (cols >= 4) {
                 Ui.right(g, r.get(1), x + needR, ry + 4, fade(Ui.LINE, a));
                 Ui.right(g, r.get(2), x + haveR, ry + 4, fade(r.get(3).equals("enough") ? Ui.GOOD : Ui.LINE, a));
                 if (r.get(3).equals("enough")) {
                     Ui.icon(g, "check", x + toL - 1, ry - 1, false, 16, a);
-                    Ui.text(g, "enough", x + toL + 15, ry + 4, fade(Ui.GOOD, a));
+                    Ui.text(g, "enough", x + toL + 17, ry + 4, fade(Ui.GOOD, a));
                 } else {
                     Ui.text(g, Ui.fit(r.get(3), w - toL - 8), x + toL, ry + 4, fade(Ui.WARN, a));
                 }
@@ -213,13 +220,13 @@ final class PonderPanels {
             // a button that is not yet allowed is dim, with the seconds left
             boolean dead = i == 1 && wait > 0 && p.age() < wait;
             boolean on = i == lit;
-            Ui.blit(g, "button_0", x + 8, yy, w - 16, bh, a * (dead ? 0.5f : 1f));
+            Ui.blit(g, dead ? "button_off" : i == 0 ? "button_main" : "button_0", x + 8, yy, w - 16, bh, a);
             if (on) {
                 Ui.blit(g, "button_1", x + 8, yy, w - 16, bh, a);
                 Ui.blit(g, "button_2", x + 8, yy, w - 16, bh, a);
             }
             String label = dead ? labels.get(i) + " (" + (int) Math.ceil(wait - p.age()) + ")" : labels.get(i);
-            Ui.centered(g, label, x + w / 2, yy + 4, fade(dead ? 0xFF5E7C99 : on ? Ui.DEEP : Ui.LINE, a));
+            Ui.centered(g, label, x + w / 2, yy + 4, fade(dead ? Ui.OFF : on ? Ui.DEEP : Ui.LINE, a));
             if (i == focus && !dead) Ui.marching(g, x + 6, yy - 2, w - 12, bh + 4, fade(Ui.CYAN, a), p.t);
         }
     }
@@ -227,43 +234,18 @@ final class PonderPanels {
     private static void bar(GuiGraphicsExtractor g, Snapshot.ItemView p, int x, int y, int w, int h, float a) {
         Ui.blit(g, "panel", x, y, w, h, a);
         double v = Math.max(0, Math.min(1, p.num("value", 0)));
-        Ui.text(g, Ui.fit(p.str("label", "Progress"), w / 2), x + 6, y + 4, fade(Ui.LINE, a));
+        Ui.text(g, Ui.fit(p.str("label", "Progress"), w / 2), x + 6, y + 5, fade(Ui.LINE, a));
         String pct = Math.round(v * 100) + "%";
-        Ui.right(g, pct, x + w - 6, y + 4, fade(v >= 0.999 ? Ui.GOOD : Ui.WHITE, a));
-        int bx = x + 6, by = y + h - 9, bw = w - 12, bh = 6;
-        Ui.blit(g, "bar_track", bx, by, bw, bh, a);
-        int fw = (int) Math.round((bw - 4) * v);
-        if (fw > 0) Skin.hatch(g, bx + 2, by + 2, fw, bh - 4, Motion.reduced() ? 0 : -p.t * 1.5);
+        Ui.right(g, pct, x + w - 6, y + 5, fade(v >= 0.999 ? Ui.GOOD : Ui.WHITE, a));
+        Ui.bar(g, x + 6, y + h - 11, w - 12, 6, v, p.t, a);
         if (p.bool("done", false) && v >= 0.999) Ui.icon(g, "check", x + w - 4 - 16, y - 7, false, 16, a);
     }
 
-    /** The "done" stamp of the progress panel, as the HUD draws it: lands a little large, turned 12 degrees, a ring of sparks. */
+    /** The "done" stamp of the progress panel, as the HUD draws it: lands a little large, a ring of sparks. */
     private static void stamp(GuiGraphicsExtractor g, Snapshot.ItemView p, int x, int y, int w, int h, float a) {
         String text = p.str("text", "DONE");
         int color = io.github.profetgit.buildbuddy.ponder.StageRaster.color(p.str("color", "green"));
-        double since = p.age();
-        double e = Motion.reduced() ? 1 : Motion.easeOut(Math.min(1, since / 0.18));
-        int cx = x + w / 2, cy = y + h / 2;
-        int half = Math.max(15, (Ui.font().width(text) + 8) / 2);
-        g.pose().pushMatrix();
-        g.pose().translate(cx, cy);
-        g.pose().scale(1f + (float) ((1 - e) * 0.8), 1f + (float) ((1 - e) * 0.8));
-        g.pose().rotate((float) Math.toRadians(-12));
-        g.pose().scale(1.5f, 1.5f);
-        g.fill(-half, -7, half, 7, Ui.withAlpha(Ui.DEEP, (float) e * 0.85f * a));
-        g.outline(-half, -7, half * 2, 14, Ui.withAlpha(color, (float) e * a));
-        Ui.centered(g, text, 0, -4, Ui.withAlpha(color, (float) e * a));
-        g.pose().popMatrix();
-        if (!Motion.reduced() && since < 0.7) {
-            for (int i = 0; i < 8; i++) {
-                double ang = i * Math.PI / 4 + 0.3, r = 6 + since * 40;
-                float al = (float) Math.max(0, 1 - since / 0.7) * a;
-                int px = (int) (cx + Math.cos(ang) * r), py = (int) (cy + Math.sin(ang) * r * 0.6);
-                int col = Ui.withAlpha(Ui.WARN, al);
-                g.fill(px - 1, py, px + 2, py + 1, col);
-                g.fill(px, py - 1, px + 1, py + 2, col);
-            }
-        }
+        Ui.stamp(g, text, x + w / 2, y + h / 2, color, p.age(), a);
     }
 
     /** A HUD badge ("AUTO: ON" and the like): a small panel, a pulsing dot or a check, a title, a note on the right and a line of status. */
@@ -273,16 +255,16 @@ final class PonderPanels {
         boolean check = p.str("icon", "dot").equals("check");
         int tx = x + 18;
         if (check) {
-            Ui.icon(g, "check", x + 2, y + 1, false, 16, a);
+            Ui.icon(g, "check", x + 3, y + 2, false, 16, a);
             tx = x + 20;
         } else {
             float pulse = Motion.reduced() ? 1f : (float) (0.55 + 0.45 * Math.sin(p.t * 4));
             g.fill(x + 8, y + 8, x + 13, y + 13, fade(accent, a * pulse));
         }
-        Ui.text(g, p.str("title", ""), tx, y + 6, fade(accent, a));
+        Ui.text(g, p.str("title", ""), tx, y + 7, fade(accent, a));
         String right = p.str("right", "");
-        if (!right.isEmpty()) Ui.right(g, right, x + w - 8, y + 6, fade(Ui.LINE, a));
+        if (!right.isEmpty()) Ui.right(g, right, x + w - 8, y + 7, fade(Ui.LINE, a));
         String status = p.str("status", "");
-        if (!status.isEmpty()) Ui.text(g, Ui.fit(status, w - 16), x + 8, y + 18, fade(Ui.DIM, a));
+        if (!status.isEmpty()) Ui.text(g, Ui.fit(status, w - 16), x + 8, y + 19, fade(Ui.DIM, a));
     }
 }

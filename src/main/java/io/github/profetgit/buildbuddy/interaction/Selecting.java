@@ -416,12 +416,9 @@ public final class Selecting {
         Vec3 c = a.getCenter();
         double dist = camera.distanceTo(c);
         float scale = Handles.labelScale(dist, 0.8, 0.055);
-        // the top arrow owns the middle of the top, so the label sits at the top left as the view sees it
-        org.joml.Vector3f right = new org.joml.Vector3f(1, 0, 0).rotate(Handles.camera);
-        double halfW = Math.abs(right.x) * (a.maxX - a.minX) / 2 + Math.abs(right.z) * (a.maxZ - a.minZ) / 2;
-        double lx = following ? c.x : c.x - right.x * (halfW + 1.2 * scale), lz = following ? c.z : c.z - right.z * (halfW + 1.2 * scale);
         String text = b.sizeText() + (b.volume() > 1 ? "   " + String.format(Locale.ROOT, "%,d", b.volume()) + " cells" : "");
-        Handles.label(new Vec3(lx, a.maxY + 0.7 + 0.05 * dist + 0.5 * scale, lz), text, scale, 0xFFFFFFFF, CYAN);
+        Handles.LabelSpot spot = Handles.labelSpot(a, camera, scale, 0.7 + 0.05 * dist, !following);
+        Handles.label(Handles.inView(spot.pos(), camera, a, text, scale * spot.k()), text, scale * spot.k(), 0xFFFFFFFF, CYAN);
     }
 
     // ---- for the demo

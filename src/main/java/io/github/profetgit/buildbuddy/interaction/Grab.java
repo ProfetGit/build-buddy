@@ -7,12 +7,13 @@ import net.minecraft.world.phys.Vec3;
  * looks around, whatever the build's size or distance. That is why it feels the same on a shed and on a hundred-block
  * tower (an arrow's drag is a line far away, where a pixel of mouse is many blocks).
  *
- * <p>Sideways movement follows the point where the view meets a flat plane at the grabbed point's height; when the view
- * cannot meet that plane (a roof grabbed from the ground, then the view lowered to the ground) it follows the point where the
- * view meets the floor of the build instead, and the two take over from each other without a jump; a grabbed point level
- * with the eye uses the floor alone, since its own plane could never be met. With Shift held the build
- * goes up and down instead, following the view's crossing of an upright plane through the grabbed point. Each part
- * moves in whole blocks from where it was grabbed. Pure maths, tested.
+ * <p>There are two ways to follow the view sideways. A point well below the eye (a build looked down on) follows the point
+ * where the view meets the flat plane at its own height. A point level with the eye or above it, on a build that stands
+ * below the eye (a wall or a roof seen from the ground), goes by the <b>ground</b>: its distance is that of the spot of
+ * floor the player looks at. While the view is still on the build's own wall, or over it, the distance stays what it was,
+ * and only the direction turns; so the build never comes to the player unless they look at ground nearer than it.
+ * With Shift held the build goes up and down instead, following the view's crossing of an upright plane through the
+ * grabbed point. Each part moves in whole blocks from where it was grabbed. Pure maths, tested.
  */
 final class Grab {
     /** The farthest a view line is followed to its plane: beyond it the build stays where it was last. */
@@ -25,10 +26,12 @@ final class Grab {
 
     final Vec3 start;
     final double planeY;
-    /** The floor of the build, the second plane to follow when the first is not met; NaN when it is the same plane. */
-    private final double floorY;
-    /** Which plane the offsets are taken from now: 0 the grabbed height, 1 the floor. */
-    private int plane;
+    /** Goes by the ground the player looks at instead of the plane at the grabbed height. */
+    private final boolean ground;
+    /** Ground only: how far off the view met the floor when the grab began (infinite when it did not). */
+    private final double floor0;
+    /** Ground only: the view has been on the ground in front of the build, which from then on stands where it looks. */
+    private boolean onGround;
     private double hx, hz;
     private final double nx, nz;
     /** How far from the eye (sideways) the grabbed point was, and how far the build may be taken: see {@link #soft}. */
@@ -37,10 +40,11 @@ final class Grab {
     private double vOff;
     private boolean wasVertical, switched;
 
-    private Grab(Vec3 start, double planeY, double floorY, double hx, double hz, double nx, double nz, double r0) {
+    private Grab(Vec3 start, double planeY, boolean ground, double floor0, double hx, double hz, double nx, double nz, double r0) {
         this.start = start;
         this.planeY = planeY;
-        this.floorY = Math.abs(floorY - planeY) < 0.5 ? Double.NaN : floorY;
+        this.ground = ground;
+        this.floor0 = floor0;
         this.hx = hx;
         this.hz = hz;
         this.nx = nx;
@@ -51,17 +55,15 @@ final class Grab {
 
     /**
      * Starts a grab of the point {@code p0} seen from {@code eye} along {@code look}; {@code floorY} is the height of the
-     * build's base, the fallback plane when the grabbed point is level with the eye.
+     * build's base, the ground it stands on.
      */
     static Grab start(Vec3 eye, Vec3 look, Vec3 p0, double floorY) {
-        double plane = p0.y;
-        if (Math.abs(p0.y - eye.y) < MIN_PLANE_GAP && Math.abs(floorY - eye.y) >= 0.5) plane = floorY;
-        // where the view meets the plane now; when it does not (looking level), the first frame it does is the start
-        double t = Math.abs(look.y) < 1e-9 ? -1 : (plane - eye.y) / look.y;
-        double sx = t > 0 ? eye.x + look.x * t : Double.NaN, sz = t > 0 ? eye.z + look.z * t : Double.NaN;
+        // a plane at eye height is never met, and one above it comes nearer as the view goes up
+        boolean ground = p0.y > eye.y - MIN_PLANE_GAP && (floorY < eye.y - 0.5 || p0.y < eye.y + MIN_PLANE_GAP);
+        double plane = ground ? floorY : p0.y;
         double h = Math.hypot(look.x, look.z);
         double nx = h < 1e-3 ? 0 : look.x / h, nz = h < 1e-3 ? -1 : look.z / h;
-        return new Grab(p0, plane, floorY, sx, sz, nx, nz, Math.hypot(p0.x - eye.x, p0.z - eye.z));
+        return new Grab(p0, plane, ground, floorAt(eye, look, floorY), p0.x, p0.z, nx, nz, Math.hypot(p0.x - eye.x, p0.z - eye.z));
     }
 
     /**
@@ -97,37 +99,51 @@ final class Grab {
             double bound = reachMax;
             dy = (int) Math.round(bound * Math.tanh(v / bound));
         } else {
-            // the grabbed height first; when the view cannot meet it, the floor of the build
-            int which = 0;
-            double[] at = meet(eye, look, planeY);
-            if (at == null && !Double.isNaN(floorY)) {
-                at = meet(eye, look, floorY);
-                which = 1;
+            double x, z;
+            if (ground) {
+                double h = Math.hypot(look.x, look.z);
+                if (h < 1e-6) return;
+                double r = reach(floorAt(eye, look, planeY));
+                x = eye.x + look.x / h * r;
+                z = eye.z + look.z / h * r;
+            } else {
+                double[] at = meet(eye, look, planeY);
+                if (at == null) return;
+                x = at[0];
+                z = at[1];
+                double r = Math.hypot(x - eye.x, z - eye.z);
+                if (r > 1e-6) {
+                    double k = soft(r) / r;
+                    x = eye.x + (x - eye.x) * k;
+                    z = eye.z + (z - eye.z) * k;
+                }
             }
-            if (at == null) return;
-            double x = at[0], z = at[1];
-            double r = Math.hypot(x - eye.x, z - eye.z);
-            if (r > 1e-6) {
-                double k = soft(r) / r;
-                x = eye.x + (x - eye.x) * k;
-                z = eye.z + (z - eye.z) * k;
-            }
-            if (Double.isNaN(hx)) {
-                hx = x;
-                hz = z;
-            }
-            if (switched || which != plane) {
-                // a new mode or a new plane takes up from where the build is now
+            if (switched) {
+                // a new mode takes up from where the build is now
                 hx = x - dx;
                 hz = z - dz;
                 switched = false;
-                plane = which;
             }
             double fx = x - hx, fz = z - hz;
             // a view resting between two blocks keeps the block it had until it is clearly past
             if (Math.abs(fx - dx) > HOLD) dx = (int) Math.round(fx);
             if (Math.abs(fz - dz) > HOLD) dz = (int) Math.round(fz);
         }
+    }
+
+    /** How far off the build goes for a view that meets the floor this far off. */
+    private double reach(double floor) {
+        if (floor <= r0 + 1e-6) onGround = true;
+        if (onGround) return Double.isInfinite(floor) ? reachMax : soft(floor);
+        // taken near its foot, looking a little higher pushes it away; higher up on it the view is over the build, not on ground
+        if (floor > floor0 && floor0 <= 2 * r0) return Double.isInfinite(floor) ? reachMax : soft(r0 + floor - floor0);
+        return r0;
+    }
+
+    /** How far off, sideways, the view meets the floor; infinite when it does not (level, up, or past {@link #MAX_T}). */
+    private static double floorAt(Vec3 eye, Vec3 look, double floorY) {
+        double[] at = meet(eye, look, floorY);
+        return at == null ? Double.POSITIVE_INFINITY : Math.hypot(at[0] - eye.x, at[1] - eye.z);
     }
 
     /** Where the view line meets a flat plane at this height in front of the eye (within {@link #MAX_T}), or null. */

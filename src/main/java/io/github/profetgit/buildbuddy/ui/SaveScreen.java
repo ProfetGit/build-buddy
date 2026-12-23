@@ -131,6 +131,7 @@ public final class SaveScreen extends Screen {
         f.setBordered(false);
         f.setMaxLength(max);
         f.setTextColor(Ui.WHITE);
+        f.setTextShadow(false);
         f.setValue(value);
         addRenderableWidget(f);
         return f;
@@ -151,7 +152,14 @@ public final class SaveScreen extends Screen {
     }
 
     private int ph() {
-        return 204 + (rows().size() - 2) * 13;
+        return checksTop() + rows().size() * CHECK_H + 28 + Ui.FOOT;
+    }
+
+    private static final int FIELDS = 50, FIELD_H = 28, CHECK_H = 12;
+
+    /** Where the switches start, from the top of the panel. */
+    private static int checksTop() {
+        return FIELDS + 3 * FIELD_H + 2;
     }
 
     /** The switches shown, top to bottom: what the box keeps, then the file's own two. */
@@ -228,7 +236,7 @@ public final class SaveScreen extends Screen {
     }
 
     private int buttonY() {
-        return py() + ph() - 26;
+        return py() + ph() - Ui.FOOT;
     }
 
     private int backX() {
@@ -443,42 +451,44 @@ public final class SaveScreen extends Screen {
         boolean busy = state != State.EDITING;
 
         if (formShown()) {
-        Ui.text(g, getTitle().getString(), px + 10, py + 8, Ui.withAlpha(Ui.LINE, inner));
-        Ui.right(g, box.sizeText(), px + pw - 10, py + 8, Ui.withAlpha(Ui.CYAN, inner));
+        Ui.title(g, "save", getTitle().getString(), px + 10, py + 6, inner);
+        Ui.right(g, box.sizeText(), px + pw - 10, py + 10, Ui.withAlpha(Ui.CYAN, inner));
         String info = pick != null ? "Fitted round a build of " + String.format(Locale.ROOT, "%,d", pick.blocks()) + " blocks." : String.format(Locale.ROOT, "%,d", box.volume()) + " cells in the box.";
-        int y = py + 21;
-        Ui.text(g, info, px + 10, y, Ui.withAlpha(Ui.DIM, inner));
+        // what the box holds, or in its place (there is room for two lines) what will go wrong
         if (pick != null ? pick.unloaded() : loadedColumns < totalColumns) {
             String warn = pick != null ? "Part of this build is in chunks that are not loaded: walk closer and pick again, or the save will have holes."
                 : (totalColumns - loadedColumns) + " of " + totalColumns + " chunks are not loaded: walk closer, or the save will have holes.";
+            int y = py + 27;
             for (String line : Ui.wrap(warn, pw - 20, 2)) {
-                y += 10;
                 Ui.text(g, line, px + 10, y, Ui.withAlpha(Ui.WARN, inner));
+                y += 10;
             }
+        } else {
+            Ui.text(g, info, px + 10, py + 30, Ui.withAlpha(Ui.DIM, inner));
         }
 
         int fx = px + 10;
-        int fy = py + 44;
+        int fy = py + FIELDS;
         fieldRow(g, "Name", name, fx, fy, inner, partial, mx, my, null);
-        fieldRow(g, "Author", author, fx, fy + 28, inner, partial, mx, my, null);
-        fieldRow(g, "Tags, separated by commas", tags, fx, fy + 56, inner, partial, mx, my, "house, medieval");
+        fieldRow(g, "Author", author, fx, fy + FIELD_H, inner, partial, mx, my, null);
+        fieldRow(g, "Tags, separated by commas", tags, fx, fy + 2 * FIELD_H, inner, partial, mx, my, "house, medieval");
 
-        int cy = fy + 86;
+        int cy = py + checksTop();
         List<String> rows = rows();
-        for (int i = 0; i < rows.size(); i++) check(g, "sv#" + rows.get(i), fx, cy + i * 13, labelOf(rows.get(i)), isOn(rows.get(i)), mx, my, inner, busy);
+        for (int i = 0; i < rows.size(); i++) check(g, "sv#" + rows.get(i), fx, cy + i * CHECK_H, labelOf(rows.get(i)), isOn(rows.get(i)), mx, my, inner, busy);
 
-        int ly = py + ph - 44;
+        int ly = buttonY() - 24;
         if (busy) {
             double v = state == State.READING ? job.progress() * 0.9 : 0.95;
-            Ui.bar(g, "sv#bar", px + 10, ly, pw - 20, 10, v, t);
-            Ui.centered(g, state == State.READING ? "Reading the box..." : "Writing the file...", px + pw / 2, ly + 14, Ui.withAlpha(Ui.DIM, inner));
+            Ui.bar(g, "sv#bar", px + 10, ly, pw - 20, 8, v, t);
+            Ui.centered(g, state == State.READING ? "Reading the box..." : "Writing the file...", px + pw / 2, ly + 11, Ui.withAlpha(Ui.DIM, inner));
         } else if (!error.isEmpty()) {
             List<String> lines = Ui.wrap(error, pw - 20, 2);
-            for (int i = 0; i < lines.size(); i++) Ui.text(g, lines.get(i), px + 10, ly + i * 10, Ui.withAlpha(Ui.BAD, inner));
+            for (int i = 0; i < lines.size(); i++) Ui.text(g, lines.get(i), px + 10, ly + 2 + i * 10, Ui.withAlpha(Ui.BAD, inner));
         } else if (nameOk()) {
-            Ui.text(g, Ui.fit("Saves as " + target().getFileName(), pw - 20), px + 10, ly + 6, Ui.withAlpha(Ui.DIM, inner));
+            Ui.text(g, Ui.fit("Saves as " + target().getFileName(), pw - 20), px + 10, ly + 8, Ui.withAlpha(Ui.DIM, inner));
         } else {
-            Ui.text(g, "Give it a name first.", px + 10, ly + 6, Ui.withAlpha(Ui.WARN, inner));
+            Ui.text(g, "Give it a name first.", px + 10, ly + 8, Ui.withAlpha(Ui.WARN, inner));
         }
 
         } else {
@@ -489,11 +499,10 @@ public final class SaveScreen extends Screen {
             float inner2 = Ui.panelOpening(g, pp[0], pp[1], pp[2], pp[3], open);
             if (inner2 >= 0.05f) drawPreviewPanel(g, pp, inner2, mx, my);
         }
-        Ui.button(g, "sv#back", backX(), buttonY(), 70, 16, "Back", null, mx, my, down.equals("back"), !busy);
-        if (!wide()) Ui.button(g, "sv#view", viewX(), buttonY(), 80, 16, previewOnly ? "Details" : "Preview", null, mx, my, down.equals("view"), !busy);
+        Ui.button(g, "sv#back", backX(), buttonY(), 70, Ui.FOOT_H, "Back", null, mx, my, down.equals("back"), !busy);
+        if (!wide()) Ui.button(g, "sv#view", viewX(), buttonY(), 80, Ui.FOOT_H, previewOnly ? "Details" : "Preview", null, mx, my, down.equals("view"), !busy);
         boolean saveOn = !busy && nameOk() && (captured != null || job != null);
-        Ui.button(g, "sv#save", saveX(), buttonY(), 90, 16, "Save", "save", mx, my, down.equals("save"), saveOn);
-        if (saveOn) Ui.marching(g, saveX() - 2, buttonY() - 2, 94, 20, Ui.withAlpha(Ui.CYAN, inner * 0.8f), t);
+        Ui.mainButton(g, "sv#save", saveX(), buttonY(), 90, Ui.FOOT_H, "Save", "save", mx, my, down.equals("save"), saveOn);
     }
 
     private int viewX() {
@@ -502,14 +511,14 @@ public final class SaveScreen extends Screen {
 
     /** The preview's panel: a title, the picture, a line of hints under it, and what is being read while it is. */
     private void drawPreviewPanel(GuiGraphicsExtractor g, int[] pp, float inner, int mx, int my) {
-        Ui.text(g, "Preview", pp[0] + 10, pp[1] + 8, Ui.withAlpha(Ui.LINE, inner));
+        Ui.title(g, "cube", "Preview", pp[0] + 10, pp[1] + 6, inner);
         boolean idle = state == State.EDITING;
         boolean ctrl = idle && Interaction.ctrlDown(minecraft);
         // pointing at a block lights it up while Ctrl is held (Ctrl+click takes it out)
         preview.setRemoveMode(ctrl && !(erasing && eraseMoved));
         // Shift with Ctrl: just the one block, so the whole tree does not light up
         preview.setWhole(!Interaction.shiftDown(minecraft));
-        Ui.button(g, "sv#reset", resetX(pp), pp[1] + 5, RESET_W, 14, "Reset view", null, mx, my, false, idle);
+        Ui.button(g, "sv#reset", resetX(pp), pp[1] + 6, RESET_W, 16, "Reset view", null, mx, my, false, idle);
         int[] r = pictureRect();
         double progress = job != null && !job.done() ? job.progress() : -1;
         preview.draw(g, r[0], r[1], r[2], r[3], progress, mx, my);
@@ -543,8 +552,8 @@ public final class SaveScreen extends Screen {
             : removedStack.isEmpty() || tookNote.isEmpty() ? ""
             : tookNote + ". Ctrl+Z puts it back";
         int ly = r[1] + r[3] + 4;
-        if (!note.isEmpty()) Ui.text(g, Ui.fit(note, pp[2] - 16), pp[0] + 8, ly, Ui.withAlpha(removeNote.isEmpty() ? Ui.CYAN : 0xFFFF8A8A, inner));
-        drawShortcuts(g, pp[0] + 8, ly + (note.isEmpty() ? 0 : 11), pp[2] - 16, inner, ctrl);
+        if (!note.isEmpty()) Ui.text(g, Ui.fit(note, pp[2] - 20), pp[0] + 10, ly, Ui.withAlpha(removeNote.isEmpty() ? Ui.CYAN : 0xFFFF8A8A, inner));
+        drawShortcuts(g, pp[0] + 10, ly + (note.isEmpty() ? 0 : 11), pp[2] - 20, inner, ctrl);
     }
 
     /** What a click would do right now with Ctrl held, in the red banner over the picture. */
@@ -582,7 +591,7 @@ public final class SaveScreen extends Screen {
     /** The picture inside the preview panel: below the title, above the note and the shortcuts. */
     private int[] pictureRect() {
         int[] pp = previewPanel();
-        return new int[]{pp[0] + 8, pp[1] + 22, pp[2] - 16, pp[3] - 22 - SHORTCUT_H};
+        return new int[]{pp[0] + 10, pp[1] + 28, pp[2] - 20, pp[3] - 28 - SHORTCUT_H};
     }
 
     private static final int SHORTCUT_H = 80;
@@ -596,18 +605,18 @@ public final class SaveScreen extends Screen {
     private void fieldRow(GuiGraphicsExtractor g, String label, EditBox f, int x, int y, float inner, float partial, int mx, int my, String hint) {
         Ui.text(g, label, x, y, Ui.withAlpha(Ui.DIM, inner));
         int w = fieldW();
-        Ui.inset(g, x, y + 10, w, 14);
-        f.setX(x + 4);
-        f.setY(y + 13);
-        f.setWidth(w - 8);
-        f.extractRenderState(g, mx, my, partial);
-        if (hint != null && f.getValue().isEmpty() && !f.isFocused()) Ui.text(g, hint, x + 6, y + 13, Ui.withAlpha(Ui.DIM, inner * 0.55f));
+        Ui.field(g, "sv#" + label, x, y + 10, w, 15, f.isFocused());
+        f.setX(x + 5);
+        f.setY(y + 14);
+        f.setWidth(w - 10);
+        if (f.getValue().isEmpty()) Ui.emptyField(g, hint == null ? "" : hint, x + 5, y + 14, f.isFocused(), inner);
+        else f.extractRenderState(g, mx, my, partial);
     }
 
     private void check(GuiGraphicsExtractor g, String key, int x, int y, String label, boolean on, int mx, int my, float inner, boolean busy) {
         boolean over = !busy && Ui.inside(mx, my, x, y, 12 + 6 + font.width(label), 11);
         Ui.checkbox(g, key, x, y, on, over);
-        Ui.text(g, label, x + 16, y + 1, Ui.withAlpha(busy ? 0xFF5E7C99 : Ui.LINE, inner));
+        Ui.text(g, label, x + 16, y + 1, Ui.withAlpha(busy ? Ui.OFF : Ui.LINE, inner));
     }
 
     // ---- input
@@ -624,7 +633,7 @@ public final class SaveScreen extends Screen {
         int mx = (int) event.x(), my = (int) event.y();
         if (previewShown() && state == State.EDITING) {
             int[] pp = previewPanel();
-            if (Ui.inside(mx, my, resetX(pp), pp[1] + 5, RESET_W, 14)) {
+            if (Ui.inside(mx, my, resetX(pp), pp[1] + 6, RESET_W, 16)) {
                 preview.reset();
                 Sfx.play(Sfx.PRESS, 1.1f);
                 return true;
@@ -653,25 +662,25 @@ public final class SaveScreen extends Screen {
             }
         }
         if (state == State.EDITING) {
-            int cy = py() + 44 + 86, fx = px() + 10;
+            int cy = py() + checksTop(), fx = px() + 10;
             List<String> rows = rows();
             for (int i = 0; formShown() && i < rows.size(); i++) {
-                if (onCheck(mx, my, fx, cy + i * 13, labelOf(rows.get(i)))) {
+                if (onCheck(mx, my, fx, cy + i * CHECK_H, labelOf(rows.get(i)))) {
                     flip(rows.get(i));
                     return true;
                 }
             }
-            if (!wide() && Ui.inside(mx, my, viewX(), buttonY(), 80, 16)) {
+            if (!wide() && Ui.inside(mx, my, viewX(), buttonY(), 80, Ui.FOOT_H)) {
                 down = "view";
                 Sfx.play(Sfx.PRESS);
                 return true;
             }
-            if (Ui.inside(mx, my, backX(), buttonY(), 70, 16)) {
+            if (Ui.inside(mx, my, backX(), buttonY(), 70, Ui.FOOT_H)) {
                 down = "back";
                 Sfx.play(Sfx.PRESS);
                 return true;
             }
-            if (nameOk() && Ui.inside(mx, my, saveX(), buttonY(), 90, 16)) {
+            if (nameOk() && Ui.inside(mx, my, saveX(), buttonY(), 90, Ui.FOOT_H)) {
                 down = "save";
                 Sfx.play(Sfx.PRESS);
                 return true;
@@ -693,16 +702,16 @@ public final class SaveScreen extends Screen {
         }
         String was = down;
         down = "";
-        if (was.equals("back") && Ui.inside(mx, my, backX(), buttonY(), 70, 16)) {
+        if (was.equals("back") && Ui.inside(mx, my, backX(), buttonY(), 70, Ui.FOOT_H)) {
             back();
             return true;
         }
-        if (was.equals("view") && Ui.inside(mx, my, viewX(), buttonY(), 80, 16)) {
+        if (was.equals("view") && Ui.inside(mx, my, viewX(), buttonY(), 80, Ui.FOOT_H)) {
             previewOnly = !previewOnly;
             for (EditBox f : List.of(name, author, tags)) f.setVisible(!previewOnly);
             return true;
         }
-        if (was.equals("save") && Ui.inside(mx, my, saveX(), buttonY(), 90, 16)) {
+        if (was.equals("save") && Ui.inside(mx, my, saveX(), buttonY(), 90, Ui.FOOT_H)) {
             save();
             return true;
         }
@@ -908,10 +917,10 @@ public final class SaveScreen extends Screen {
 
     public int[] anchor(String which) {
         return switch (which) {
-            case "save" -> new int[]{saveX() + 45, buttonY() + 8};
-            case "back" -> new int[]{backX() + 35, buttonY() + 8};
-            case "trim", "ground" -> new int[]{px() + 20, py() + 44 + 86 + 5};
-            case "reset" -> new int[]{resetX(previewPanel()) + RESET_W / 2, previewPanel()[1] + 12};
+            case "save" -> new int[]{saveX() + 45, buttonY() + 10};
+            case "back" -> new int[]{backX() + 35, buttonY() + 10};
+            case "trim", "ground" -> new int[]{px() + 20, py() + checksTop() + 5};
+            case "reset" -> new int[]{resetX(previewPanel()) + RESET_W / 2, previewPanel()[1] + 14};
             case "preview" -> {
                 int[] r = pictureRect();
                 yield new int[]{r[0] + r[2] / 2, r[1] + r[3] / 2};

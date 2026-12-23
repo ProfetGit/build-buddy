@@ -121,15 +121,20 @@ final class NudgeScenes {
         act(() -> PlaceScenes.hold(mc().options.keyAttack));
         waitTicks(4);
         act(() -> check("carry/pressing on the roof picks the build up", Interaction.grabbing(), "grabbing " + Interaction.grabbing()));
-        // the view goes down to the ground, east of the house: the roof's plane is above the eye and cannot be met, the floor takes over
+        // the view goes down to the ground, east of the house: the part of it that was taken stands on the spot looked at
+        BlockPos[] first = new BlockPos[1];
         act(() -> PlaceScenes.aim(mc(), 12, G + 1, 4));
         waitTicks(5);
-        act(() -> check("carry/lowering the view to the ground does not throw the build", house.origin.distSqr(o[0]) <= 2, "moved " + house.origin.subtract(o[0])));
+        act(() -> {
+            BlockPos d = house.origin.subtract(o[0]);
+            first[0] = d;
+            check("carry/with the view on the ground the build stands there", Math.abs(1.5 + d.getX() - 12) <= 1.5 && d.getY() == 0 && Math.abs(d.getZ()) <= 3, "moved " + d);
+        });
         act(() -> PlaceScenes.aim(mc(), 18, G + 1, 4));
         waitTicks(6);
         shot("carry_0_ground");
         act(() -> {
-            BlockPos d = house.origin.subtract(o[0]);
+            BlockPos d = house.origin.subtract(o[0]).subtract(first[0]);
             check("carry/six blocks of ground are six blocks of build", Math.abs(d.getX() - 6) <= 1 && Math.abs(d.getZ()) <= 1 && d.getY() == 0, "moved " + d);
         });
         // Shift (sneak, fly down) does nothing to the height; the wheel lifts a block a notch

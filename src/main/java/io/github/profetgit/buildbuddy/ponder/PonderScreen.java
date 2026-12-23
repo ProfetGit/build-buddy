@@ -1,7 +1,8 @@
 package io.github.profetgit.buildbuddy.ponder;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import io.github.profetgit.buildbuddy.ui.ChipIcons;
+import io.github.profetgit.buildbuddy.ui.Chips;
+import io.github.profetgit.buildbuddy.ui.LessonActions;
 import io.github.profetgit.buildbuddy.ui.Motion;
 import io.github.profetgit.buildbuddy.ui.Settings;
 import io.github.profetgit.buildbuddy.ui.Sfx;
@@ -27,7 +28,7 @@ import org.jspecify.annotations.Nullable;
 public final class PonderScreen extends Screen {
     public enum Mode { FIRST_USE, REPLAY }
 
-    private static final int PAD = 8;
+    private static final int PAD = 10, CTL_H = 18, CHIP_ROW = Chips.ROW_H + 1;
 
     private final Scene scene;
     private final Player player;
@@ -82,7 +83,7 @@ public final class PonderScreen extends Screen {
     /** Dev demo: a point of the scrub bar a fraction of the way along. */
     public int @Nullable [] scrubAt(double fraction) {
         int[] r = rects.get("scrub");
-        return r == null ? null : new int[]{r[0] + 2 + (int) Math.round((r[2] - 4) * fraction), r[1] + r[3] / 2};
+        return r == null ? null : new int[]{r[0] + 3 + (int) Math.round((r[2] - 7) * fraction), r[1] + r[3] / 2};
     }
 
     @Override
@@ -124,22 +125,22 @@ public final class PonderScreen extends Screen {
         int pw = Math.max(232, Math.min(width - 16, 440));
         int textW = pw - 2 * PAD;
         int chipRows = compact ? 0 : chipRows(textW);
-        int chipsH = chipRows * 17;
+        int chipsH = chipRows * CHIP_ROW;
         // the caption area holds the longest caption of the lesson (a title line, and up to three of words)
         int capH = (compact ? 0 : 11) + captionLines(textW) * 10 + 1;
-        int fixed = (compact ? 8 : 20) + 6 + capH + (chipsH > 0 ? 2 + chipsH : 0) + 4 + 14 + 8 + 18 + 8;
+        int fixed = (compact ? 8 : 26) + 6 + capH + (chipsH > 0 ? 2 + chipsH : 0) + 4 + CTL_H + 6 + Ui.FOOT;
         int vh = Math.max(40, Math.min(textW * 9 / 16, availH - fixed));
-        int vw = Math.min(textW, vh * 16 / 9);
+        int vw = textW;
         int top = (height - (fixed + vh)) / 2;
         int px = (width - pw) / 2;
         int vx0 = (width - vw) / 2;
         int titleY = top + 6;
-        int vy = top + (compact ? 8 : 20);
+        int vy = top + (compact ? 8 : 26);
         int capY = vy + vh + 6;
         int chipY = capY + capH + 2;
         int ctlY = chipY + chipsH + 4;
-        int btnY = ctlY + 14 + 8;
-        int ph = btnY + 18 + 8 - top;
+        int btnY = ctlY + CTL_H + 6;
+        int ph = btnY + Ui.FOOT - top;
         return new Lay(px, top, pw, ph, vx0, vy, vw, vh, titleY, capY, capH, chipY, chipRows, ctlY, btnY, compact);
     }
 
@@ -161,15 +162,11 @@ public final class PonderScreen extends Screen {
         int widest = 0;
         for (Scene.Chips c : scene.chips) {
             int total = 0;
-            for (List<String> row : c.rows()) total += chipWidth(row.get(0), row.get(1)) + 4;
+            for (List<String> row : c.rows()) total += Chips.width(row.get(0), row.get(1)) + 4;
             widest = Math.max(widest, total);
         }
         if (widest == 0) return 0;
         return widest <= avail ? 1 : 2;
-    }
-
-    private static int chipWidth(String key, String action) {
-        return ChipIcons.width(key) + Ui.font().width(action) + 19;
     }
 
     // ---- drawing
@@ -192,9 +189,9 @@ public final class PonderScreen extends Screen {
         if (inner < 0.05f) return;
         // title and step counter
         if (!l.compact) {
-            Ui.text(g, Ui.fit(scene.title, l.pw - 90), l.px + PAD, l.titleY, Ui.withAlpha(Ui.WHITE, inner));
+            Ui.title(g, LessonActions.icon(scene.action), Ui.fit(scene.title, l.pw - 120), l.px + PAD, l.titleY, inner);
             String steps = "Step " + (snap.step + 1) + " of " + snap.steps;
-            Ui.right(g, steps, l.px + l.pw - PAD, l.titleY, Ui.withAlpha(Ui.DIM, inner));
+            Ui.right(g, steps, l.px + l.pw - PAD, l.titleY + 4, Ui.withAlpha(Ui.DIM, inner));
         }
         // the picture
         Ui.inset(g, l.vx - 1, l.vy - 1, l.vw + 2, l.vh + 2);
@@ -205,11 +202,11 @@ public final class PonderScreen extends Screen {
         PonderPanels.draw(g, snap.panels, l.vx, l.vy, l.vw, l.vh);
         drawLabels(g, l);
         if (shown != null && shown.cursor != null) drawCursor(g, l, shown.cursor);
-        if (l.compact && !snap.chips.isEmpty()) drawChips(g, l.vx + 4, l.vy + l.vh - 20, l.vw - 8, 1, inner, true);
+        if (l.compact && !snap.chips.isEmpty()) drawChips(g, l.vx + 4, l.vy + l.vh - Chips.ROW_H - 4, l.vw - 8, 1, inner, true);
         g.disableScissor();
         // a paused lesson says so
         if (!player.playing() && !scrubbing) {
-            Ui.text(g, "Paused", l.vx + 5, l.vy + 4, Ui.withAlpha(Ui.DIM, inner * 0.9f));
+            Ui.notice(g, "Paused", l.vx + 6 + (Ui.font().width("Paused") + 14) / 2, l.vy + 6, Ui.DIM, inner);
         }
         drawCaption(g, l, inner);
         if (!l.compact) drawChips(g, l.px + PAD, l.chipY, l.pw - 2 * PAD, l.chipRows, inner, false);
@@ -240,18 +237,13 @@ public final class PonderScreen extends Screen {
         if (snap.chips.isEmpty()) return;
         int cx = x, cy = y;
         for (Snapshot.ChipRow row : snap.chips) {
-            int cw = chipWidth(row.key(), row.action());
+            int cw = Chips.width(row.key(), row.action());
             if (cx + cw > x + width && cx > x) {
                 cx = x;
-                cy += 17;
-                if (cy >= y + rows * 17) break;
+                cy += CHIP_ROW;
+                if (cy >= y + rows * CHIP_ROW) break;
             }
-            Ui.blit(g, "tooltip", cx, cy, cw, 16, alpha * (row.lit() ? 1f : 0.82f));
-            if (row.lit()) Ui.marching(g, cx - 1, cy - 1, cw + 2, 18, Ui.withAlpha(Ui.CYAN, alpha), snap.t);
-            int kw = ChipIcons.width(row.key());
-            ChipIcons.draw(g, row.key(), cx + 5, cy, alpha);
-            g.fill(cx + 8 + kw, cy + 4, cx + 9 + kw, cy + 12, Ui.withAlpha(Ui.DIM, alpha * 0.55f));
-            Ui.text(g, row.action(), cx + 12 + kw, cy + 4, Ui.withAlpha(row.lit() ? Ui.WHITE : Ui.LINE, alpha));
+            Chips.draw(g, row.key(), row.action(), cx, cy, alpha, row.lit(), row.lit() ? Ui.WHITE : Ui.LINE);
             cx += cw + 4;
         }
     }
@@ -259,12 +251,14 @@ public final class PonderScreen extends Screen {
     private void drawLabels(GuiGraphicsExtractor g, Lay l) {
         for (StageRaster.TextMark m : view.labels()) {
             int w = Ui.font().width(m.text());
-            int x = (int) Math.round(l.vx + m.x()) - (m.anchor() == 0 ? w / 2 : m.anchor() < 0 ? w : 0);
+            // beside its point it keeps clear of what it names
+            int x = (int) Math.round(l.vx + m.x()) - (m.anchor() == 0 ? w / 2 : m.anchor() < 0 ? w + 15 : -15);
             int y = (int) Math.round(l.vy + m.y()) - 4;
+            x = Math.max(l.vx + 11, Math.min(l.vx + l.vw - 11 - w, x));
+            y = Math.max(l.vy + 9, Math.min(l.vy + l.vh - 16, y));
             float a = (float) m.alpha();
             if (m.boxed()) {
-                g.fill(x - 3, y - 2, x + w + 3, y + 10, Ui.withAlpha(Ui.DEEP, 0.82f * a));
-                g.fill(x - 3, y - 2, x + w + 3, y - 1, Ui.withAlpha(m.color(), 0.8f * a));
+                Ui.blit(g, "tooltip", x - 7, y - 5, w + 13, 17, a);
             }
             Ui.text(g, m.text(), x, y, Ui.withAlpha(0xFFFFFFFF, a));
         }
@@ -312,28 +306,28 @@ public final class PonderScreen extends Screen {
 
     private void drawControls(GuiGraphicsExtractor g, Lay l, int mx, int my, float inner) {
         int y = l.ctlY, x = l.px + PAD;
-        x = ctl(g, "restart", "restart", x, y, 18, mx, my, inner);
-        x = ctl(g, "prev", "step_prev", x, y, 18, mx, my, inner);
-        x = ctl(g, "play", player.playing() ? "pause" : "play", x, y, 18, mx, my, inner);
-        x = ctl(g, "next", "step_next", x, y, 18, mx, my, inner);
-        int speedW = 30;
+        x = ctl(g, "restart", "restart", x, y, 20, mx, my, inner);
+        x = ctl(g, "prev", "step_prev", x, y, 20, mx, my, inner);
+        x = ctl(g, "play", player.playing() ? "pause" : "play", x, y, 20, mx, my, inner);
+        x = ctl(g, "next", "step_next", x, y, 20, mx, my, inner);
+        int speedW = 32;
         int sx = x + 4, sw = l.px + l.pw - PAD - speedW - 4 - sx;
-        boolean overScrub = Ui.inside(mx, my, sx, y, sw, 14);
-        rects.put("scrub", new int[]{sx, y, sw, 14});
-        Ui.slider(g, "pnd#scrub", sx, y + 3, sw, 8, player.time() / scene.duration, overScrub, scrubbing, snap.t);
+        boolean overScrub = Ui.inside(mx, my, sx, y, sw, CTL_H);
+        rects.put("scrub", new int[]{sx, y, sw, CTL_H});
+        Ui.slider(g, "pnd#scrub", sx, y + 4, sw, 8, player.time() / scene.duration, overScrub, scrubbing, snap.t);
         // a tick where each step begins
         for (int i = 1; i < scene.steps(); i++) {
-            int tx = sx + 2 + (int) Math.round((sw - 4 - 5) * scene.stepStart(i) / scene.duration) + 2;
-            g.fill(tx, y + 11, tx + 1, y + 14, Ui.withAlpha(Ui.DIM, inner));
+            int tx = sx + 3 + (int) Math.round((sw - 7) * scene.stepStart(i) / scene.duration);
+            g.fill(tx, y + 14, tx + 1, y + 17, Ui.withAlpha(Ui.DIM, inner));
         }
         int bx = l.px + l.pw - PAD - speedW;
-        rects.put("speed", new int[]{bx, y, speedW, 14});
-        Ui.button(g, "pnd#speed", bx, y, speedW, 14, player.speed() > 0.75 ? "1x" : "0.5x", null, mx, my, down.equals("speed"), true);
+        rects.put("speed", new int[]{bx, y, speedW, CTL_H});
+        Ui.button(g, "pnd#speed", bx, y, speedW, CTL_H, player.speed() > 0.75 ? "1x" : "0.5x", null, mx, my, down.equals("speed"), true);
     }
 
     private int ctl(GuiGraphicsExtractor g, String name, String icon, int x, int y, int w, int mx, int my, float inner) {
-        rects.put(name, new int[]{x, y, w, 14});
-        Ui.button(g, "pnd#" + name, x, y, w, 14, "", icon, mx, my, down.equals(name), true);
+        rects.put(name, new int[]{x, y, w, CTL_H});
+        Ui.button(g, "pnd#" + name, x, y, w, CTL_H, "", icon, mx, my, down.equals(name), true);
         return x + w + 2;
     }
 
@@ -342,26 +336,26 @@ public final class PonderScreen extends Screen {
         boolean first = mode == Mode.FIRST_USE;
         int skipW = 56, tryW = 64;
         int sx = l.px + PAD, tx = l.px + l.pw - PAD - tryW;
-        rects.put("skip", new int[]{sx, y, skipW, 18});
-        Ui.button(g, "pnd#skip", sx, y, skipW, 18, first ? "Skip" : "Close", null, mx, my, down.equals("skip"), true);
+        rects.put("skip", new int[]{sx, y, skipW, Ui.FOOT_H});
+        Ui.button(g, "pnd#skip", sx, y, skipW, Ui.FOOT_H, first ? "Skip" : "Close", null, mx, my, down.equals("skip"), true);
         boolean can = why.isEmpty();
-        rects.put("try", new int[]{tx, y, tryW, 18});
-        Ui.button(g, "pnd#try", tx, y, tryW, 18, "Try it", null, mx, my, down.equals("try"), can);
-        if (can) Ui.marching(g, tx - 2, y - 2, tryW + 4, 22, Ui.withAlpha(Ui.CYAN, inner), snap.t);
+        rects.put("try", new int[]{tx, y, tryW, Ui.FOOT_H});
+        Ui.mainButton(g, "pnd#try", tx, y, tryW, Ui.FOOT_H, "Try it", null, mx, my, down.equals("try"), can);
         // between them: why Try it waits, or the switch that stops the lessons
         int mid0 = sx + skipW + 8, mid1 = tx - 8;
         if (!can) {
-            int ly = l.btnY + 1;
-            for (String line : Ui.wrap(why, mid1 - mid0, 2)) {
+            List<String> lines = Ui.wrap(why, mid1 - mid0, 2);
+            int ly = y + (Ui.FOOT_H + 1 - lines.size() * 9) / 2;
+            for (String line : lines) {
                 Ui.text(g, line, mid0, ly, Ui.withAlpha(Ui.WARN, inner));
                 ly += 9;
             }
         } else if (first) {
             boolean on = !Settings.get().lessons;
-            boolean over = Ui.inside(mx, my, mid0, y, mid1 - mid0, 18);
-            rects.put("never", new int[]{mid0, y, mid1 - mid0, 18});
-            Ui.checkbox(g, "pnd#never", mid0, y + 4, on, over);
-            Ui.text(g, Ui.fit("Don't show lessons again", mid1 - mid0 - 14), mid0 + 14, y + 5, Ui.withAlpha(over ? Ui.WHITE : Ui.DIM, inner));
+            boolean over = Ui.inside(mx, my, mid0, y, mid1 - mid0, Ui.FOOT_H);
+            rects.put("never", new int[]{mid0, y, mid1 - mid0, Ui.FOOT_H});
+            Ui.checkbox(g, "pnd#never", mid0, y + 5, on, over);
+            Ui.text(g, Ui.fit("Don't show lessons again", mid1 - mid0 - 15), mid0 + 15, y + 6, Ui.withAlpha(over ? Ui.WHITE : Ui.DIM, inner));
         }
     }
 
@@ -403,7 +397,7 @@ public final class PonderScreen extends Screen {
     private void scrubTo(int mx) {
         int[] r = rects.get("scrub");
         if (r == null) return;
-        double f = (mx - r[0] - 2) / (double) Math.max(1, r[2] - 4);
+        double f = (mx - r[0] - 3) / (double) Math.max(1, r[2] - 7);
         player.seek(Math.max(0, Math.min(1, f)) * scene.duration);
     }
 

@@ -2,13 +2,15 @@ package io.github.profetgit.buildbuddy.interaction;
 
 import io.github.profetgit.buildbuddy.verify.Verifier;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -30,6 +32,21 @@ public final class CellHighlight {
     private static Vec3 builtAt = Vec3.ZERO;
     private static final LongArrayList cells = new LongArrayList();
     private static int total;
+
+    /** One outer face of the lit blocks: its corners and the way it looks ({@code axis} 0 x, 1 y, 2 z). */
+    private record Face(Vec3 a, Vec3 b, Vec3 c, Vec3 d, int axis, int sign) {
+        boolean seen(Vec3 camera) {
+            double to = axis == 0 ? camera.x - a.x : axis == 1 ? camera.y - a.y : camera.z - a.z;
+            return to * sign > 0;
+        }
+    }
+
+    /** A block edge on the outline of the lit blocks, with the faces that meet at it. */
+    private record Edge(Vec3 p, Vec3 q, List<Face> faces) {
+    }
+
+    private static final List<Face> faces = new ArrayList<>();
+    private static List<Edge> edges = List.of();
 
     private CellHighlight() {
     }
@@ -80,11 +97,16 @@ public final class CellHighlight {
         if (cells.isEmpty()) return;
         double pulse = 0.5 + 0.5 * Math.sin(now / 1e9 * 4.0);
         double fade = Math.min(1.0, (untilNs - now) / 1.5e9);
-        int line = alpha(GOLD, (0.55 + 0.35 * pulse) * fade), fill = alpha(GOLD, (0.10 + 0.10 * pulse) * fade);
-        for (int i = 0; i < cells.size(); i++) {
-            long c = cells.getLong(i);
-            double x = BlockPos.getX(c), y = BlockPos.getY(c), z = BlockPos.getZ(c);
-            Gizmos.cuboid(new AABB(x - 0.01, y - 0.01, z - 0.01, x + 1.01, y + 1.01, z + 1.01), GizmoStyle.strokeAndFill(line, 2.5f, fill)).setAlwaysOnTop();
+        int line = alpha(GOLD, (0.55 + 0.35 * pulse) * fade), fill = alpha(GOLD, (0.16 + 0.12 * pulse) * fade);
+        // blocks side by side are lit as one shape: its skin on the side of the camera, and the lines where that skin turns or ends
+        GizmoStyle skin = GizmoStyle.fill(fill);
+        for (Face f : faces) if (f.seen(camera)) Gizmos.rect(f.a, f.b, f.c, f.d, skin).setAlwaysOnTop();
+        for (Edge e : edges) {
+            for (Face f : e.faces) {
+                if (!f.seen(camera)) continue;
+                Gizmos.line(e.p, e.q, line, 2.5f).setAlwaysOnTop();
+                break;
+            }
         }
         long near = cells.getLong(0);
         Vec3 at = new Vec3(BlockPos.getX(near) + 0.5, BlockPos.getY(near) + 1.2, BlockPos.getZ(near) + 0.5);
@@ -132,6 +154,55 @@ public final class CellHighlight {
         sorted.sort(Comparator.comparingDouble(c -> camera.distanceToSqr(BlockPos.getX(c) + 0.5, BlockPos.getY(c) + 0.5, BlockPos.getZ(c) + 0.5)));
         cells.clear();
         for (long c : sorted) cells.add(c);
+        outline();
+    }
+
+    /** Makes the skin and the outline of the lit cells: a face between two of them, and a line across a flat run of them, is left out. */
+    private static void outline() {
+        faces.clear();
+        LongOpenHashSet lit = new LongOpenHashSet(cells);
+        Map<List<Integer>, Edge> found = new LinkedHashMap<>();
+        for (long cell : cells) {
+            int[] at = {BlockPos.getX(cell), BlockPos.getY(cell), BlockPos.getZ(cell)};
+            for (int a = 0; a < 3; a++) for (int sign = -1; sign <= 1; sign += 2) {
+                if (lit.contains(beside(at, a, sign))) continue;
+                int u = (a + 1) % 3, v = (a + 2) % 3;
+                int[] o = at.clone();
+                if (sign > 0) o[a]++;
+                int[] ou = o.clone(), ov = o.clone(), ouv = o.clone();
+                ou[u]++;
+                ov[v]++;
+                ouv[u]++;
+                ouv[v]++;
+                Face f = new Face(corner(o, a, sign), corner(ou, a, sign), corner(ouv, a, sign), corner(ov, a, sign), a, sign);
+                faces.add(f);
+                edge(found, lit, at, f, a, sign, v, -1, o, u);
+                edge(found, lit, at, f, a, sign, v, 1, ov, u);
+                edge(found, lit, at, f, a, sign, u, -1, o, v);
+                edge(found, lit, at, f, a, sign, u, 1, ou, v);
+            }
+        }
+        edges = List.copyOf(found.values());
+    }
+
+    /** The edge of a face toward one side, unless the skin goes on flat across it. */
+    private static void edge(Map<List<Integer>, Edge> found, LongOpenHashSet lit, int[] cell, Face f, int axis, int sign, int side, int way, int[] from, int along) {
+        int[] next = cell.clone();
+        next[side] += way;
+        if (lit.contains(BlockPos.asLong(next[0], next[1], next[2])) && !lit.contains(beside(next, axis, sign))) return;
+        int[] to = from.clone();
+        to[along]++;
+        found.computeIfAbsent(List.of(from[0], from[1], from[2], along), k -> new Edge(new Vec3(from[0], from[1], from[2]), new Vec3(to[0], to[1], to[2]), new ArrayList<>())).faces.add(f);
+    }
+
+    private static long beside(int[] c, int axis, int sign) {
+        return BlockPos.asLong(c[0] + (axis == 0 ? sign : 0), c[1] + (axis == 1 ? sign : 0), c[2] + (axis == 2 ? sign : 0));
+    }
+
+    /** A corner of a face, a hair off the block. */
+    private static Vec3 corner(int[] c, int axis, int sign) {
+        double off = 0.01 * sign;
+        return new Vec3(c[0] + (axis == 0 ? off : 0), c[1] + (axis == 1 ? off : 0), c[2] + (axis == 2 ? off : 0));
     }
 
     private static int alpha(int rgb, double a) {

@@ -26,11 +26,22 @@ public final class WheelScreen extends Screen {
     private int hovered = -1;
     private int chosen = -1;
     private long openedNs = System.nanoTime(), chosenNs;
+    private boolean drawn;
     private float wedgeAngle;
     private boolean wedgeVisible;
 
     public WheelScreen() {
         super(Component.literal("Build Buddy tools"));
+    }
+
+    /** The size of the wheel, in GUI units, on a screen this high. */
+    private static int sizeFor(int height) {
+        return height >= 270 ? 160 : 88;
+    }
+
+    /** Has the wheel's picture ready for the first time it opens. */
+    static void prepare(int height) {
+        WheelArt.prepare(Tool.values().length, sizeFor(height));
     }
 
     /** Dev demo: how many tools the wheel is cut for. */
@@ -106,7 +117,7 @@ public final class WheelScreen extends Screen {
 
     /** The radius of the hub (the middle of the wheel, which is not a tool). */
     private double hubRadius() {
-        return WheelArt.hub(height >= 270 ? 160 : 88);
+        return WheelArt.hub(sizeFor(height));
     }
 
     @Override
@@ -139,9 +150,14 @@ public final class WheelScreen extends Screen {
         int cx = width / 2, cy = height / 2;
         int scale = height >= 270 ? 2 : 1;
         // the ring is wider than the icon in it by a margin on each side: 16 units of icon in a 24 wide ring, 32 in a 44 wide one
-        int size = scale == 2 ? 160 : 88;
+        int size = sizeFor(height);
         int n = tools.length;
         WheelArt.ensure(n, size);
+        if (!drawn) {
+            // it opens from the first frame it is on the screen, however long that frame took to come
+            drawn = true;
+            openedNs = System.nanoTime();
+        }
         double inner = WheelArt.hub(size), outer = size / 2.0 + 90, rim = WheelArt.outer(size);
         if (chosen < 0) {
             int now = WheelGeometry.segmentAt(mx - cx, my - cy, inner, outer, n);
@@ -204,23 +220,21 @@ public final class WheelScreen extends Screen {
             Tool t = tools[hovered];
             Ui.centered(g, Ui.fit(t.label, (int) (inner * 1.8)), cx, cy - 4, Ui.withAlpha(t.enabled(minecraft) ? Ui.WHITE : Ui.DIM, alpha));
             String why = t.why(minecraft);
-            String hint = why.isEmpty() ? t.hint : why;
-            int hw = Ui.font().width(hint);
-            int hy = cy + size / 2 + 26 * scale;
-            g.fill(cx - hw / 2 - 4, hy - 2, cx + hw / 2 + 4, hy + 11, Ui.withAlpha(Ui.DEEP, alpha * 0.72f));
-            Ui.centered(g, hint, cx, hy, Ui.withAlpha(why.isEmpty() ? Ui.CYAN : Ui.WARN, alpha));
-            String how = "Right click: how it works";
-            Ui.centered(g, how, cx, hy + 13, Ui.withAlpha(Ui.DIM, alpha * 0.9f));
+            under(g, why.isEmpty() ? t.hint : why, why.isEmpty() ? Ui.LINE : Ui.WARN, "Right click: how it works", cx, cy + size / 2 + 6, alpha);
         } else {
-            int hy = cy + size / 2 + 26 * scale;
             boolean overHub = Math.hypot(mx - cx, my - cy) < inner;
-            String hint = overHub ? "Click for the lessons: how every tool works" : "Move to a tool, let go to choose";
-            int hw = Ui.font().width(hint);
-            g.fill(cx - hw / 2 - 4, hy - 2, cx + hw / 2 + 4, hy + 11, Ui.withAlpha(Ui.DEEP, alpha * 0.6f));
-            Ui.centered(g, hint, cx, hy, Ui.withAlpha(overHub ? Ui.CYAN : Ui.DIM, alpha));
+            under(g, overHub ? "How every tool works" : "Move to a tool, let go to choose", Ui.LINE, overHub ? "Click for the lessons" : "", cx, cy + size / 2 + 6, alpha);
             // the ? in the middle
             Ui.icon(g, "help", cx - 8, cy - 8, false, 16, alpha * (overHub ? 1f : 0.7f));
         }
         g.pose().popMatrix();
+    }
+
+    /** The words under the wheel on a chip of their own, so they read over any ground: what it is, and a fainter line for more. */
+    private static void under(GuiGraphicsExtractor g, String words, int color, String more, int cx, int y, float alpha) {
+        int w = Math.max(Ui.font().width(words), Ui.font().width(more)) + 18;
+        Ui.blit(g, "tooltip", cx - w / 2, y, w, more.isEmpty() ? 18 : 29, alpha);
+        Ui.centered(g, words, cx, y + 5, Ui.withAlpha(color, alpha));
+        if (!more.isEmpty()) Ui.centered(g, more, cx, y + 16, Ui.withAlpha(Ui.DIM, alpha));
     }
 }

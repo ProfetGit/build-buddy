@@ -159,15 +159,15 @@ def edit():
     crossing = [next(t for t, x in xs if x >= 3 + n - 0.05) for n in (1, 2, 3)]
     ends = crossing[1:] + [T("drop_east") + 1.0]
     for n, (a0, a1) in enumerate(zip(crossing, ends), 1):
-        L.overlay("label", a0, a1, at=add(pos.value_at(a0), (2.5, 7.4, 2.5)), text=f"+{n} east", color="x",
+        L.overlay("label", a0, a1, at=add(pos.value_at(a0), (2.5, 7.4, 2.5)), anchor="right", text=f"+{n} east", color="x",
                   keys=pos.derive("at", lambda v: add(v, (2.5, 7.4, 2.5)), a0, a1), fade=0)
     t_turn = next(t for t, v, _ in turn.ks if v >= 1)
-    L.overlay("label", t_turn, T("drop_ring") + 0.9, at=add(pos.value_at(t_turn), (2.5, 7.4, 2.5)), text="90 degrees", color="ring", fade=0.2)
+    L.overlay("label", t_turn, T("drop_ring") + 0.9, at=add(pos.value_at(t_turn), (2.5, 7.4, 2.5)), anchor="right", text="90 degrees", color="ring", fade=0.2)
     before, after = pos.value_at(T("carry") - 0.1), pos.value_at(T("drop_body"))
     dx, dz = round(after[0] - before[0]), round(after[2] - before[2])
     words = [f"{abs(dx)} {'east' if dx > 0 else 'west'}"] if dx else []
     words += [f"{abs(dz)} {'south' if dz > 0 else 'north'}"] if dz else []
-    L.overlay("label", T("carry") + 0.2, T("drop_body") + 0.5, at=add(pos.value_at(T("carry") + 0.2), (2.5, 7.4, 2.5)), text=", ".join(words), color="gold",
+    L.overlay("label", T("carry") + 0.2, T("drop_body") + 0.5, at=add(pos.value_at(T("carry") + 0.2), (2.5, 7.4, 2.5)), anchor="right", text=", ".join(words), color="gold",
               keys=pos.derive("at", lambda v: add(v, (2.5, 7.4, 2.5)), T("carry") + 0.2, T("drop_body") + 0.5), fade=0.2)
 
     L.caption(0.0, T("grab_east") - 0.6, "Tap V to edit. Arrows and a ring appear round the build.", "1  Handles")
@@ -221,7 +221,7 @@ def layers():
         ends = [t for t, _ in seq[1:]] + [a1]
         for (t, w), end in zip(seq, ends):
             text = f"Layer {w[0] + 1} of 6" if w[0] == w[1] else f"Layers {w[0] + 1} to {w[1] + 1} of 6"
-            L.overlay("label", t, end, at=[C[0] + 2.5, C[1] + w[1] + 1.6, C[2] + 2.5], text=text, color="cyan", fade=0.1)
+            L.overlay("label", t, end, at=[C[0] + 5, C[1] + (w[0] + w[1] + 1) / 2, C[2]], anchor="right", text=text, color="cyan", fade=0.1)
 
     for m in ("up1", "up2", "up3", "up4", "down1", "down2", "thick1", "thick2", "thin1"):
         L.sound(T(m), "wheel_tick", 0.8)
@@ -445,7 +445,7 @@ def pick():
         {"t": 4.3, "ease": "out", "from": box_from, "to": box_to},
         {"t": 10.2, "from": box_from, "to": box_to}, {"t": 11.3, "ease": "inOut", "from": box_from, "to": [box_to[0] + 1, box_to[1], box_to[2]]},
         {"t": 12.3, "from": box_from, "to": [box_to[0] + 1, box_to[1], box_to[2]]}, {"t": 12.7, "ease": "inOut", "from": box_from, "to": box_to}], fade=0.2)
-    L.overlay("label", 4.4, 9.2, at=[C[0] + 2.5, C[1] + 6.9, C[2] + 2.5], text="5 x 6 x 5", color="cyan", fade=0.3)
+    L.overlay("label", 4.4, 9.2, at=[C[0] + 5, C[1] + 3, C[2]], anchor="right", text="5 x 6 x 5", color="cyan", fade=0.3)
     # the east arrow of the box, dragged one block out and back
     arrow_keys = [{"t": 9.6, "at": [box_to[0], C[1] + 3, C[2] + 2.5]}, {"t": 10.2, "at": [box_to[0], C[1] + 3, C[2] + 2.5]}, {"t": 11.3, "ease": "inOut", "at": [box_to[0] + 1, C[1] + 3, C[2] + 2.5]},
                   {"t": 12.3, "at": [box_to[0] + 1, C[1] + 3, C[2] + 2.5]}, {"t": 12.7, "ease": "inOut", "at": [box_to[0], C[1] + 3, C[2] + 2.5]}, {"t": 13.8, "at": [box_to[0], C[1] + 3, C[2] + 2.5]}]
@@ -516,8 +516,8 @@ def box():
     L.click(11.0, hold=0.95)
     L.cursor(11.9, ease="inOut", at=[5.5, 5, 2.1])
     L.cursor(12.6, ease="inOut", alpha=0)
-    L.overlay("label", 7.4, 9.2, at=[5.5, 10.4, 5.5], text="6 layers tall", color="cyan", fade=0.2)
-    L.overlay("label", 13.2, 14.6, at=[5.5, 10.4, 5.5], text="5 x 6 x 5", color="cyan", fade=0.2)
+    L.overlay("label", 7.4, 9.2, at=[9, 5, 2], anchor="right", text="6 layers tall", color="cyan", fade=0.2)
+    L.overlay("label", 13.2, 14.6, at=[8, 5, 3], anchor="right", text="5 x 6 x 5", color="cyan", fade=0.2)
     L.panel("save", 14.8, 16.6, name="My cottage", typed=10, hot=0, tags="house, wood", fade=0.4)
 
     L.caption(0.0, 4.2, "Open Save and choose Select a box. Click one corner.", "1  First corner")

@@ -18,6 +18,8 @@ public final class BuildBuddyHud {
     private static boolean wasDone;
     private static Verifier lastVerifier;
     private static long doneAtNs;
+    /** Where the auto-placing badge starts, for the card beside it to make room. */
+    private static int autoLeft = Integer.MAX_VALUE;
 
     private BuildBuddyHud() {
     }
@@ -25,10 +27,12 @@ public final class BuildBuddyHud {
     public static void draw(Minecraft mc, GuiGraphicsExtractor g) {
         if (mc.gui.hud.isHidden() || mc.level == null || mc.player == null) return;
         Motion.frame();
-        progress(mc, g);
-        autoBadge(mc, g);
-        pasteBadge(mc, g);
+        WheelScreen.prepare(g.guiHeight());
+        // the hints first: the cards and the stamp stand over them where a small screen makes them meet
         Chips.draw(g);
+        autoBadge(mc, g);
+        progress(mc, g);
+        pasteBadge(mc, g);
         Welcome.draw(mc, g);
     }
 
@@ -41,6 +45,7 @@ public final class BuildBuddyHud {
         boolean on = AutoBuilder.on();
         boolean stopped = !on && !AutoBuilder.stoppedWhy().isEmpty() && AutoBuilder.sinceStopped() < 3.5;
         float a = Motion.follow("hud#auto", on || stopped ? 1f : 0f, 0.12);
+        autoLeft = a < 0.02f ? Integer.MAX_VALUE : 0;
         if (a < 0.02f) return;
         boolean server = AutoBuilder.serverKey(mc) != null;
         int accent = stopped ? Ui.WARN : server ? Ui.WARN : Ui.CYAN;
@@ -52,41 +57,58 @@ public final class BuildBuddyHud {
         int cap = Math.max(150, g.guiWidth() / 2 - 98 - 12);
         int want = Math.max(Ui.font().width(head) + Ui.font().width(mode) + 34, Ui.font().width(status) + pad + 8);
         int w = Math.max(150, Math.min(cap, want));
-        java.util.List<String> lines = Ui.wrap(status, w - pad - 8, 2);
-        int h = Math.max(19 + 11 * Math.max(1, lines.size()), item != null ? 37 : 0), x = g.guiWidth() - w - 6, y = 6;
+        java.util.List<String> lines = Ui.wrap(status, w - pad - 8, 3);
+        int h = item != null ? Math.max(43, 23 + 11 * lines.size()) : 22 + 11 * Math.max(1, lines.size()), x = g.guiWidth() - w - 6, y = 6;
+        autoLeft = x;
         double t = System.nanoTime() / 1e9;
-        float inner = Ui.panelOpening(g, x, y, w, h, Motion.reduced() ? 1 : Math.min(1.0, a));
+        float inner = Ui.card(g, x, y, w, h, a, !on && !stopped);
         if (inner < 0.05f) return;
         // a small pulse beside the words says it is live; a steady dot once it has stopped
         float pulse = Motion.reduced() || stopped ? 1f : (float) (0.55 + 0.45 * Math.sin(t * 4));
         g.fill(x + 8, y + 8, x + 13, y + 13, Ui.withAlpha(accent, inner * pulse));
-        Ui.text(g, head, x + 18, y + 6, Ui.withAlpha(accent, inner));
-        if (!mode.isEmpty()) Ui.right(g, mode, x + w - 8, y + 6, Ui.withAlpha(Ui.LINE, inner));
-        if (item != null) g.item(new net.minecraft.world.item.ItemStack(item), x + 7, y + 17);
-        for (int i = 0; i < lines.size(); i++) Ui.text(g, lines.get(i), x + pad, y + 18 + 11 * i + (item != null && lines.size() == 1 ? 3 : 0), Ui.withAlpha(stopped ? Ui.LINE : Ui.DIM, inner));
+        Ui.text(g, head, x + 18, y + 7, Ui.withAlpha(accent, inner));
+        if (!mode.isEmpty()) Ui.right(g, mode, x + w - 8, y + 7, Ui.withAlpha(Ui.LINE, inner));
+        if (item != null && inner > 0.5f) g.item(new net.minecraft.world.item.ItemStack(item), x + 8, y + 20);
+        for (int i = 0; i < lines.size(); i++) Ui.text(g, lines.get(i), x + pad - (item == null ? 2 : 0), y + 19 + 11 * i + (item != null && lines.size() == 1 ? 5 : 0), Ui.withAlpha(stopped ? Ui.LINE : Ui.DIM, inner));
     }
+
+    private static double pasteShown;
+    private static String pasteWhat = "";
 
     /** A thin panel under the progress one while a paste (or the undo of one) runs in the world. */
     private static void pasteBadge(Minecraft mc, GuiGraphicsExtractor g) {
         double v = Paste.progress();
         float a = Motion.follow("hud#paste", v >= 0 ? 1f : 0f, 0.12);
-        if (a < 0.02f) return;
-        int w = 196, h = 26, x = (g.guiWidth() - w) / 2, y = 50;
+        if (a < 0.02f) {
+            // the next one starts from an empty bar
+            Motion.drop("hud#pastebar");
+            Motion.follow("hud#pastebar", 0f, 0.1);
+            return;
+        }
+        int w = 196, h = 32, x = (g.guiWidth() - w) / 2, y = 54;
         double t = System.nanoTime() / 1e9;
-        float inner = Ui.panelOpening(g, x, y, w, h, Motion.reduced() ? 1 : Math.min(1.0, a));
+        float inner = Ui.card(g, x, y, w, h, a, v < 0);
         if (inner < 0.05f) return;
-        double shown = Math.max(0, v);
-        String what = Paste.undoing() ? "Undoing the paste" : "Pasting into the world";
-        Ui.text(g, what, x + 8, y + 5, Ui.withAlpha(Ui.LINE, inner));
-        Ui.right(g, Math.round(shown * 100) + "%", x + w - 8, y + 5, Ui.withAlpha(Ui.CYAN, inner));
-        Ui.bar(g, "hud#pastebar", x + 8, y + 16, w - 16, 5, shown, t);
+        // on its way out it keeps saying what it said last
+        if (v >= 0) {
+            pasteShown = v;
+            pasteWhat = Paste.undoing() ? "Undoing the paste" : "Pasting into the world";
+        }
+        float drawn = Motion.follow("hud#pastebar", (float) pasteShown, 0.1);
+        String what = pasteWhat;
+        Ui.text(g, what, x + 8, y + 7, Ui.withAlpha(Ui.LINE, inner));
+        Ui.right(g, Math.round(drawn * 100) + "%", x + w - 8, y + 7, Ui.withAlpha(Ui.CYAN, inner));
+        Ui.bar(g, x + 8, y + 19, w - 16, 6, drawn, t, inner);
     }
 
     private static void progress(Minecraft mc, GuiGraphicsExtractor g) {
         Placement p = Placements.active();
         Verifier v = p == null || !p.locked ? null : GhostRenderer.verifierOf(p);
         boolean show = v != null && !GhostRenderer.hidden && (Placements.mode() != Placements.Mode.IDLE || near(mc, p, 96));
-        float a = Motion.follow("hud#progress", show ? 1f : 0f, 0.15);
+        // a menu over the game has the middle of the screen to itself; the wheel and the chat leave it on show
+        net.minecraft.client.gui.screens.Screen menu = mc.gui.screen();
+        boolean covered = menu != null && !(menu instanceof WheelScreen) && !(menu instanceof net.minecraft.client.gui.screens.ChatScreen);
+        float a = Motion.follow("hud#progress", show && !covered ? 1f : 0f, covered ? 0.05 : 0.15);
         // what the verifier says, every frame, whether or not the panel is on show: the done sound belongs to the moment the
         // build is finished, not to the moment the panel appears, and never to a verifier that has only just been made
         Verifier.Phase phase = v == null ? Verifier.Phase.CHECKING : v.phase();
@@ -104,32 +126,42 @@ public final class BuildBuddyHud {
         wasDone = done;
         if (v == null || a < 0.02f) return;
         Counts c = v.counts();
-        int w = 196, h = 40, x = (g.guiWidth() - w) / 2, y = 6 - (int) Math.round((1 - a) * 12);
-        double t = System.nanoTime() / 1e9;
-        float inner = Ui.panelOpening(g, x, y, w, h, Motion.reduced() ? 1 : Math.min(1.0, a));
-        if (inner < 0.05f) return;
-        String name = Ui.fit(p.name, w - 90);
-        Ui.text(g, name, x + 8, y + 6, Ui.withAlpha(Ui.LINE, inner));
-        if (p.layered()) {
+        boolean layers = p.layered();
+        String side = p.sizeX() + " x " + p.sizeY() + " x " + p.sizeZ();
+        if (layers) {
             int lo = Math.max(0, p.layerLo) + 1, hi = (p.layerHi < 0 ? p.sizeY() - 1 : Math.min(p.sizeY() - 1, p.layerHi)) + 1;
-            Ui.right(g, (lo == hi ? "Layer " + lo : "Layers " + lo + "-" + hi) + " of " + p.sizeY(), x + w - 8, y + 6, Ui.withAlpha(Ui.CYAN, inner));
-        } else {
-            Ui.right(g, p.sizeX() + " x " + p.sizeY() + " x " + p.sizeZ(), x + w - 8, y + 6, Ui.withAlpha(Ui.DIM, inner));
+            side = (lo == hi ? "Layer " + lo : "Layers " + lo + "-" + hi) + " of " + p.sizeY();
         }
+        // a little wider for a long name, by whole pixels on both sides
+        int want = Math.max(196, Math.min(248, Ui.font().width(p.name) + Ui.font().width(side) + 26));
+        int w = Math.round(Motion.follow("hud#w", want, 0.07) / 2) * 2, h = 44, middle = (g.guiWidth() - w) / 2, y = 6 - (int) Math.round((1 - a) * 12);
+        // on a small screen it moves over for the auto-placing badge
+        int room = autoLeft == Integer.MAX_VALUE ? 0 : Math.min(0, Math.max(4 - middle, autoLeft - 4 - w - middle));
+        int x = middle + Math.round(Motion.follow("hud#aside", room, 0.08));
+        double t = System.nanoTime() / 1e9;
+        float inner = Ui.card(g, x, y, w, h, a, !show || covered);
+        if (inner < 0.05f) return;
+        Ui.right(g, side, x + w - 8, y + 7, Ui.withAlpha(layers ? Ui.CYAN : Ui.DIM, inner));
+        Ui.text(g, Ui.fit(p.name, w - 24 - Ui.font().width(side)), x + 8, y + 7, Ui.withAlpha(Ui.LINE, inner));
         double fraction = switch (phase) {
             case CHECKING -> v.scanFraction();
             case EMPTY -> 0;
             case BUILDING -> v.progress();
             case DONE -> 1;
         };
-        Ui.bar(g, "hud#bar", x + 8, y + 18, w - 16, 8, fraction, t);
+        // the number is that of the bar as it is drawn, so the two always agree
+        float drawn = Motion.follow("hud#bar", (float) Math.max(0, Math.min(1, fraction)), 0.12);
+        Ui.bar(g, x + 8, y + 19, w - 16, 8, drawn, t, inner);
+        int percent = fraction < 1 ? Math.min(99, Math.round(drawn * 100)) : Math.round(drawn * 100);
         String status = switch (phase) {
-            case CHECKING -> "Checking the world...  " + Math.round(v.scanFraction() * 100) + "%";
+            case CHECKING -> "Checking the world...";
             case EMPTY -> c.unloaded() > 0 ? c.unloaded() + " blocks not loaded" : "Nothing to build";
-            case DONE -> "Done";
-            case BUILDING -> Math.round(v.progress() * 100) + "%   " + c.todo() + " to go" + (c.unloaded() > 0 ? "   (" + c.unloaded() + " not loaded)" : "");
+            case DONE -> String.format(java.util.Locale.ROOT, "All %,d blocks in place", c.judged());
+            case BUILDING -> String.format(java.util.Locale.ROOT, "%,d", c.todo()) + " to go" + (c.unloaded() > 0 ? "   (" + c.unloaded() + " not loaded)" : "");
         };
-        Ui.centered(g, status, x + w / 2, y + 29, Ui.withAlpha(phase == Verifier.Phase.DONE ? Ui.GOOD : phase == Verifier.Phase.CHECKING ? Ui.DIM : Ui.CYAN, inner));
+        // the words on the left, the share on the right, where the stamp comes down when it is finished
+        Ui.text(g, status, x + 8, y + 31, Ui.withAlpha(phase == Verifier.Phase.DONE ? Ui.GOOD : phase == Verifier.Phase.BUILDING ? Ui.LINE : Ui.DIM, inner));
+        if (phase == Verifier.Phase.CHECKING || phase == Verifier.Phase.BUILDING) Ui.right(g, percent + "%", x + w - 8, y + 31, Ui.withAlpha(Ui.CYAN, inner));
         stamp(g, done, x, y, w, h, t);
     }
 
@@ -138,29 +170,7 @@ public final class BuildBuddyHud {
         if (!done) return;
         double since = (System.nanoTime() - doneAtNs) / 1e9;
         if (since > 600) return;
-        double e = Motion.reduced() ? 1 : Motion.easeOut(Math.min(1, since / 0.18));
-        int sx = x + w - 30, sy = y + h - 6;
-        // the stamp drops in a little large, then sits
-        int size = (int) (1 + (Motion.reduced() ? 0 : (1 - e) * 1.0));
-        g.pose().pushMatrix();
-        g.pose().translate(sx, sy);
-        g.pose().scale(1f + (float) ((1 - e) * 0.8), 1f + (float) ((1 - e) * 0.8));
-        g.pose().rotate((float) Math.toRadians(-12));
-        g.pose().scale(1.5f, 1.5f);
-        g.fill(-15, -7, 15, 7, Ui.withAlpha(Ui.DEEP, (float) e * 0.85f));
-        g.outline(-15, -7, 30, 14, Ui.withAlpha(Ui.GOOD, (float) e));
-        Ui.centered(g, "DONE", 0, -4, Ui.withAlpha(Ui.GOOD, (float) e));
-        g.pose().popMatrix();
-        if (!Motion.reduced() && since < 0.7) {
-            for (int i = 0; i < 8; i++) {
-                double ang = i * Math.PI / 4 + 0.3, r = 6 + since * 40;
-                float a = (float) Math.max(0, 1 - since / 0.7);
-                int px = (int) (sx + Math.cos(ang) * r), py = (int) (sy + Math.sin(ang) * r * 0.6);
-                int col = Ui.withAlpha(Ui.WARN, a);
-                g.fill(px - 1, py, px + 2, py + 1, col);
-                g.fill(px, py - 1, px + 1, py + 2, col);
-            }
-        }
+        Ui.stamp(g, "DONE", x + w - 18, y + h + 2, Ui.GOOD, since, 1f);
     }
 
     private static boolean near(Minecraft mc, Placement p, double range) {

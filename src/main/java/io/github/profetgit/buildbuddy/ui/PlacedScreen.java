@@ -19,7 +19,7 @@ import net.minecraft.network.chat.Component;
  * own wheel segments live, reached from the Library. Removing asks first (and can be undone).
  */
 public final class PlacedScreen extends Screen {
-    private static final int ROW_H = 24, BTN = 18;
+    private static final int ROW_H = 26, BTN = 20;
 
     private final long openedNs = System.nanoTime();
     private String down = "";
@@ -49,7 +49,7 @@ public final class PlacedScreen extends Screen {
     }
 
     private int ph() {
-        return Math.min(height - 24, 52 + Math.max(2, Math.min(7, Placements.all().size())) * (ROW_H + 3) + 34);
+        return Math.min(height - 24, 28 + Math.max(2, Math.min(7, Placements.all().size())) * (ROW_H + 3) - 3 + 6 + Ui.FOOT);
     }
 
     private int px() {
@@ -65,7 +65,7 @@ public final class PlacedScreen extends Screen {
     }
 
     private int listBottom() {
-        return py() + ph() - 32;
+        return py() + ph() - Ui.FOOT - 6;
     }
 
     private int rowY(int i) {
@@ -73,7 +73,7 @@ public final class PlacedScreen extends Screen {
     }
 
     private int eyeX() {
-        return px() + pw() - 10 - 3 * BTN - 4;
+        return px() + pw() - 13 - 3 * BTN - 4;
     }
 
     private int editX() {
@@ -85,11 +85,11 @@ public final class PlacedScreen extends Screen {
     }
 
     private int footY() {
-        return py() + ph() - 26;
+        return py() + ph() - Ui.FOOT;
     }
 
     private float maxScroll() {
-        return Math.max(0, Placements.all().size() * (ROW_H + 3) - (listBottom() - listTop()));
+        return Math.max(0, Placements.all().size() * (ROW_H + 3) - 3 - (listBottom() - listTop()));
     }
 
     @Override
@@ -100,22 +100,22 @@ public final class PlacedScreen extends Screen {
         int px = px(), py = py(), pw = pw(), ph = ph();
         float inner = Ui.panelOpening(g, px, py, pw, ph, open);
         if (inner < 0.05f) return;
-        double t = System.nanoTime() / 1e9;
-        Ui.text(g, "Placed blueprints", px + 10, py + 8, Ui.withAlpha(Ui.LINE, inner));
+        Ui.title(g, "eye", "Placed blueprints", px + 10, py + 6, inner);
         List<Placement> all = Placements.all();
-        Ui.right(g, all.size() + (all.size() == 1 ? " placed" : " placed"), px + pw - 10, py + 8, Ui.withAlpha(Ui.DIM, inner));
+        Ui.right(g, all.size() + " placed", px + pw - 10, py + 10, Ui.withAlpha(Ui.DIM, inner));
         scroll = Motion.follow("pl#scroll", Math.max(0, Math.min(maxScroll(), scrollTarget)), 0.06);
-        g.enableScissor(px + 6, listTop(), px + pw - 6, listBottom());
+        g.enableScissor(px + 6, listTop() - 1, px + pw - 8, listBottom());
         String tip = null;
         for (int i = 0; i < all.size(); i++) {
             Placement p = all.get(i);
             int y = rowY(i);
             if (y + ROW_H < listTop() || y > listBottom()) continue;
             boolean active = p == Placements.active();
-            Ui.inset(g, px + 8, y, pw - 16, ROW_H);
-            g.fill(px + 11, y + 4, px + 14, y + ROW_H - 4, Ui.withAlpha(p.accent & 0xFFFFFF, inner * (p.visible ? 1f : 0.35f)));
-            int textW = eyeX() - (px + 20) - 4;
-            Ui.text(g, Ui.fit(p.name, textW), px + 19, y + 4, Ui.withAlpha(p.visible ? Ui.WHITE : Ui.DIM, inner));
+            // the one being worked on is the lit one
+            Ui.field(g, "pl#row" + i, px + 10, y, pw - 20, ROW_H, active);
+            g.fill(px + 14, y + 4, px + 17, y + ROW_H - 4, Ui.withAlpha(p.accent & 0xFFFFFF, inner * (p.visible ? 1f : 0.35f)));
+            int textW = eyeX() - (px + 22) - 4;
+            Ui.text(g, Ui.fit(p.name, textW), px + 22, y + 5, Ui.withAlpha(p.visible ? Ui.WHITE : Ui.DIM, inner));
             Verifier v = GhostRenderer.verifierOf(p);
             String info = p.sizeX() + " x " + p.sizeY() + " x " + p.sizeZ();
             if (v != null) {
@@ -130,8 +130,7 @@ public final class PlacedScreen extends Screen {
             } else if (p.status == Placement.Status.FAILED) {
                 info = "cannot read it";
             }
-            Ui.text(g, Ui.fit(info, textW), px + 19, y + 14, Ui.withAlpha(p.status == Placement.Status.READY ? Ui.DIM : Ui.WARN, inner));
-            if (active) Ui.marching(g, px + 7, y - 1, pw - 14, ROW_H + 2, Ui.withAlpha(Ui.CYAN, inner * 0.8f), t);
+            Ui.text(g, Ui.fit(info, textW), px + 22, y + 15, Ui.withAlpha(p.status == Placement.Status.READY ? Ui.DIM : Ui.WARN, inner));
             int by = y + (ROW_H - BTN) / 2;
             if (Ui.button(g, "pl#eye" + i, eyeX(), by, BTN, BTN, "", p.visible ? "eye" : "eye_off", mx, my, down.equals("eye" + i), true)) tip = p.visible ? "Hide it" : "Show it";
             boolean editable = p.ready() && p.locked;
@@ -139,24 +138,28 @@ public final class PlacedScreen extends Screen {
             if (Ui.button(g, "pl#trash" + i, trashX(), by, BTN, BTN, "", "trash", mx, my, down.equals("trash" + i), true)) tip = "Remove it";
         }
         g.disableScissor();
+        Ui.fadeEnds(g, px + 8, listTop(), pw - 18, listBottom() - listTop(), scroll, maxScroll());
+        Ui.scrollbar(g, px + pw - 8, listTop(), listBottom() - listTop(), scroll, maxScroll(), all.size() * (ROW_H + 3) - 3);
         if (all.isEmpty()) {
-            Ui.centered(g, "Nothing is placed yet.", px + pw / 2, listTop() + 14, Ui.withAlpha(Ui.LINE, inner));
-            Ui.centered(g, "Open the Library and click a blueprint.", px + pw / 2, listTop() + 26, Ui.withAlpha(Ui.DIM, inner));
+            Ui.icon(g, "cube", px + pw / 2 - 8, listTop() + 2, false, 16, inner * 0.6f);
+            Ui.centered(g, "Nothing is placed yet.", px + pw / 2, listTop() + 24, Ui.withAlpha(Ui.LINE, inner));
+            Ui.centered(g, "Open the Library and click a blueprint.", px + pw / 2, listTop() + 36, Ui.withAlpha(Ui.DIM, inner));
         }
         int fy = footY();
-        Ui.button(g, "pl#undo", px + 10, fy, 62, 16, "Undo", "undo", mx, my, down.equals("undo"), Placements.canUndo());
-        Ui.button(g, "pl#redo", px + 76, fy, 62, 16, "Redo", "redo", mx, my, down.equals("redo"), Placements.canRedo());
-        Ui.button(g, "pl#done", px + pw - 10 - 52, fy, 52, 16, "Done", null, mx, my, down.equals("done"), true);
+        Ui.button(g, "pl#undo", px + 10, fy, 62, Ui.FOOT_H, "Undo", "undo", mx, my, down.equals("undo"), Placements.canUndo());
+        Ui.button(g, "pl#redo", px + 76, fy, 62, Ui.FOOT_H, "Redo", "redo", mx, my, down.equals("redo"), Placements.canRedo());
+        Ui.button(g, "pl#done", px + pw - 10 - 52, fy, 52, Ui.FOOT_H, "Done", null, mx, my, down.equals("done"), true);
         if (tip != null) Ui.tooltip(g, mx, my, tip);
+        Ui.tooltips(g);
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         int mx = (int) event.x(), my = (int) event.y();
         int px = px(), pw = pw(), fy = footY();
-        if (Ui.inside(mx, my, px + pw - 62, fy, 52, 16)) return press("done");
-        if (Placements.canUndo() && Ui.inside(mx, my, px + 10, fy, 62, 16)) return press("undo");
-        if (Placements.canRedo() && Ui.inside(mx, my, px + 76, fy, 62, 16)) return press("redo");
+        if (Ui.inside(mx, my, px + pw - 62, fy, 52, Ui.FOOT_H)) return press("done");
+        if (Placements.canUndo() && Ui.inside(mx, my, px + 10, fy, 62, Ui.FOOT_H)) return press("undo");
+        if (Placements.canRedo() && Ui.inside(mx, my, px + 76, fy, 62, Ui.FOOT_H)) return press("redo");
         if (my >= listTop() && my < listBottom()) {
             List<Placement> all = Placements.all();
             for (int i = 0; i < all.size(); i++) {
@@ -164,7 +167,7 @@ public final class PlacedScreen extends Screen {
                 if (Ui.inside(mx, my, eyeX(), by, BTN, BTN)) return press("eye" + i);
                 if (all.get(i).ready() && all.get(i).locked && Ui.inside(mx, my, editX(), by, BTN, BTN)) return press("edit" + i);
                 if (Ui.inside(mx, my, trashX(), by, BTN, BTN)) return press("trash" + i);
-                if (Ui.inside(mx, my, px + 8, y, pw - 16, ROW_H)) {
+                if (Ui.inside(mx, my, px + 10, y, pw - 20, ROW_H)) {
                     Placements.select(all.get(i));
                     Sfx.play(Sfx.PRESS, 1.2f);
                     return true;
@@ -190,16 +193,16 @@ public final class PlacedScreen extends Screen {
         List<Placement> all = Placements.all();
         switch (was) {
             case "done" -> {
-                if (Ui.inside(mx, my, px + pw - 62, fy, 52, 16)) {
+                if (Ui.inside(mx, my, px + pw - 62, fy, 52, Ui.FOOT_H)) {
                     Sfx.play(Sfx.CLOSE);
                     onClose();
                 }
             }
             case "undo" -> {
-                if (Ui.inside(mx, my, px + 10, fy, 62, 16)) Interaction.undo(minecraft);
+                if (Ui.inside(mx, my, px + 10, fy, 62, Ui.FOOT_H)) Interaction.undo(minecraft);
             }
             case "redo" -> {
-                if (Ui.inside(mx, my, px + 76, fy, 62, 16)) Interaction.redo(minecraft);
+                if (Ui.inside(mx, my, px + 76, fy, 62, Ui.FOOT_H)) Interaction.redo(minecraft);
             }
             default -> {
                 for (int i = 0; i < all.size(); i++) {
@@ -238,11 +241,11 @@ public final class PlacedScreen extends Screen {
         int fy = footY();
         switch (id) {
             case "undo":
-                return new int[]{px() + 41, fy + 8};
+                return new int[]{px() + 41, fy + 10};
             case "redo":
-                return new int[]{px() + 107, fy + 8};
+                return new int[]{px() + 107, fy + 10};
             case "done":
-                return new int[]{px() + pw() - 36, fy + 8};
+                return new int[]{px() + pw() - 36, fy + 10};
             default:
                 break;
         }
