@@ -31,11 +31,11 @@ public final class PonderLooks implements StageRaster.Looks {
         return BlockLook.of(state(spec));
     }
 
-    private static final Identifier STEVE = Identifier.fromNamespaceAndPath("minecraft", "textures/entity/player/wide/steve.png");
+    private static final Identifier BUILDER = Identifier.fromNamespaceAndPath("buildbuddy", "textures/ponder/builder.png");
     private volatile Object skinFor;
     private volatile BlockLook.Tex skin;
 
-    /** The default player skin through the resource manager (a resource pack that changes it changes the little player too); null without a game. */
+    /** The little builder's skin (the author's own), through the resource manager; null without a game. */
     @Override
     public BlockLook.Tex skin() {
         Minecraft mc;
@@ -48,7 +48,7 @@ public final class PonderLooks implements StageRaster.Looks {
         Object manager = mc.getResourceManager();
         if (skinFor == manager) return skin;
         BlockLook.Tex t = null;
-        Optional<Resource> res = mc.getResourceManager().getResource(STEVE);
+        Optional<Resource> res = mc.getResourceManager().getResource(BUILDER);
         if (res.isPresent()) {
             try (InputStream in = res.get().open(); NativeImage img = NativeImage.read(in)) {
                 int w = img.getWidth(), h = img.getHeight();

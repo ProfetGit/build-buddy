@@ -16,8 +16,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Scene {
     public static final int FORMAT = 1;
-    /** The mod's ghost opacity, as a ghost group is drawn before its own alpha track applies. */
-    public static final double GHOST_OPACITY = 0.6;
+    /** How solid a ghost group is drawn before its own alpha track applies: denser than in the world, since only its nearest faces show. */
+    public static final double GHOST_OPACITY = 0.80;
 
     public enum Mode { SOLID, GHOST }
 

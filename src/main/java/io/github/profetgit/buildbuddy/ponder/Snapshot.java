@@ -15,6 +15,8 @@ public final class Snapshot {
 
     public final double t;
     public final double yaw, pitch, zoom;
+    /** How far the camera has left the whole stage for a close-up: 0 to 1. */
+    public final double close;
     public final double[] focus;
     public final List<GroupView> groups;
     public final List<ItemView> overlays, panels;
@@ -23,12 +25,13 @@ public final class Snapshot {
     public final Scene.@Nullable Caption caption;
     public final List<ChipRow> chips;
 
-    Snapshot(double t, double yaw, double pitch, double zoom, double[] focus, List<GroupView> groups, List<ItemView> overlays, List<ItemView> panels, @Nullable CursorView cursor, int step, int steps,
+    Snapshot(double t, double yaw, double pitch, double zoom, double close, double[] focus, List<GroupView> groups, List<ItemView> overlays, List<ItemView> panels, @Nullable CursorView cursor, int step, int steps,
              Scene.@Nullable Caption caption, List<ChipRow> chips) {
         this.t = t;
         this.yaw = yaw;
         this.pitch = pitch;
         this.zoom = zoom;
+        this.close = close;
         this.focus = focus;
         this.groups = groups;
         this.overlays = overlays;

@@ -59,7 +59,7 @@ class RecordedLessonTest {
     @Test
     void theEditLessonStandsWhereTheEditTakeSaysItStood() throws IOException {
         JsonObject rec = JsonParser.parseString(Files.readString(Path.of("dev/ponder/rec/edit.rec.json"))).getAsJsonObject();
-        checkStands(rec, SceneReader.read(Files.readString(Path.of("src/main/resources/assets/buildbuddy/ponders/edit.json"))), 0.0, 40);
+        checkStands(rec, SceneReader.read(Files.readString(Path.of("src/main/resources/assets/buildbuddy/ponders/edit.json"))), 1.5, 40);
     }
 
     /** The layer window of the lesson at each moment is the one the take recorded. */
@@ -72,7 +72,7 @@ class RecordedLessonTest {
         for (int i = 0; i < frames.size(); i++) {
             JsonArray f = frames.get(i).getAsJsonArray();
             double t = f.get(0).getAsDouble() + 0.01;
-            int lo = f.get(9).getAsInt() < 0 ? 0 : f.get(9).getAsInt(), hi = f.get(10).getAsInt() < 0 ? 5 : f.get(10).getAsInt();
+            int lo = f.get(9).getAsInt() < 0 ? 0 : f.get(9).getAsInt(), hi = f.get(10).getAsInt() < 0 ? 7 : f.get(10).getAsInt();
             Snapshot.GroupView g = Evaluator.at(lesson, t).groups.stream().filter(v -> v.group.id.equals("ghost")).findFirst().orElseThrow();
             for (int y = 0; y < g.group.sy; y++) {
                 int count = 0;

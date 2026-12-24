@@ -155,6 +155,7 @@ class ShippedLessonsTest {
                 int h = 360, w = (int) Math.round(h * aspect);
                 for (double t = 0; t <= s.duration; t += 0.5) {
                     Snapshot snap = Evaluator.at(s, t);
+                    if (snap.close > 0) continue; // a close-up leaves the slab on purpose
                     StageRaster.Camera cam = StageRaster.camera(s, snap, w, h);
                     for (int cx = 0; cx < 2; cx++) {
                         for (int cy = 0; cy < 2; cy++) {

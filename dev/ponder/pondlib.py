@@ -251,57 +251,21 @@ class Builder:
 
     def __init__(self, L, group):
         self.L, self.group, self.done = L, group, set()
+        self.times = []
 
-    def go(self, t, cells, stagger=0.05, anim="drop", dur=None):
+    def go(self, t, cells, stagger=0.05, anim="drop", dur=0.36):
         new = [c for c in cells if tuple(c) not in self.done]
         self.done.update(tuple(c) for c in new)
         if new:
             self.L.reveal(self.group, t, anim=anim, stagger=stagger, order="given", cells=new, dur=dur)
+            self.times += [t + i * stagger + 0.6 * dur for i in range(len(new))]
         return t + len(new) * stagger
 
-    def rest(self):
-        return self.done
-
-
-# ---- shared set pieces ---------------------------------------------------------------------------------------------------
-
-def stage(L, w=11, d=11):
-    """The ground every lesson stands on: a slab of dirt with grass on top, 2 blocks thick. Its top is at y = 2."""
-    L.keys(G="minecraft:grass_block", D="minecraft:dirt")
-    L.group("ground", [["D" * w] * d, ["G" * w] * d])
-
-
-def cells_of(layers, pred=lambda ch, x, y, z: True):
-    """The (x, y, z) of every block of a grid of layers that passes a test, in the order the game builds: bottom up, north to south, west to east."""
-    out = []
-    for y, layer in enumerate(layers):
-        for z, row in enumerate(layer):
-            for x, ch in enumerate(row):
-                if ch not in ". " and pred(ch, x, y, z):
-                    out.append([x, y, z])
-    return out
-
-
-def cottage_keys(L):
-    L.keys(c="minecraft:cobblestone", m="minecraft:mossy_cobblestone", p="minecraft:oak_planks", l="minecraft:oak_log",
-           g="minecraft:glass_pane[north=true,south=true]", h="minecraft:glass_pane[east=true,west=true]", w="minecraft:cobblestone_wall[up=true]",
-           n="minecraft:brick_stairs[facing=south]", s="minecraft:brick_stairs[facing=north]", t="minecraft:brick_slab[type=bottom]",
-           u="minecraft:bricks", b="minecraft:oak_door[facing=south,half=lower]", B="minecraft:oak_door[facing=south,half=upper]")
-
-
-# The cottage every lesson builds or moves: 5 wide, 5 deep, 6 high. Its door is in the south wall and its chimney in the north-east
-# corner, so a turn or a mirror shows. Layers go from the bottom up, rows from the north (z = 0) to the south, columns west to east.
-COTTAGE = [
-    # y0: the foundation
-    ["cmccc", "ccccm", "mcccc", "ccmcc", "cccmc"],
-    # y1: walls, a window in each side wall, the door in the south wall
-    ["lpppl", "p...p", "g...g", "p...p", "lpbpl"],
-    # y2: walls, a window in the north wall, the top of the door
-    ["lphpl", "p...p", "p...p", "p...p", "lpBpl"],
-    # y3: the lower roof (north and south) with the ceiling between
-    ["nnnnn", "uuuuu", "uuuuu", "uuuuu", "sssss"],
-    # y4: the upper roof, and the chimney
-    [".....", "nnnnc", "uuuuu", "sssss", "....."],
-    # y5: the ridge and the top of the chimney
-    [".....", "....w", "ttttt", ".....", "....."],
-]
+    def progress(self, total, step=0.2):
+        """Keys for a progress bar's value: how many of `total` blocks have landed, looked at every `step` seconds."""
+        ts = sorted(self.times)
+        out, t = [{"t": round(ts[0] - 0.05, 2), "value": 0}], ts[0]
+        while t < ts[-1] + step:
+            out.append({"t": round(t, 2), "ease": "linear", "value": round(sum(1 for x in ts if x <= t + 1e-6) / total, 4)})
+            t += step
+        return out

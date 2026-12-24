@@ -15,32 +15,42 @@
  "duration": 18.0,
  "stage": {
   "size": [
-   11,
    9,
-   11
+   10,
+   9
   ],
   "focus": [
-   5.5,
-   3.4,
-   5.5
+   4.5,
+   2.5,
+   4.5
   ]
  },
  "palette": {
-  "G": "minecraft:grass_block",
-  "D": "minecraft:dirt",
-  "c": "minecraft:cobblestone",
-  "m": "minecraft:mossy_cobblestone",
-  "p": "minecraft:oak_planks",
-  "l": "minecraft:oak_log",
-  "g": "minecraft:glass_pane[north=true,south=true]",
-  "h": "minecraft:glass_pane[east=true,west=true]",
-  "w": "minecraft:cobblestone_wall[up=true]",
-  "n": "minecraft:brick_stairs[facing=south]",
-  "s": "minecraft:brick_stairs[facing=north]",
-  "t": "minecraft:brick_slab[type=bottom]",
-  "u": "minecraft:bricks",
-  "b": "minecraft:oak_door[facing=south,half=lower]",
-  "B": "minecraft:oak_door[facing=south,half=upper]"
+  "a": "minecraft:grass_block",
+  "b": "minecraft:dirt_path",
+  "c": "minecraft:short_grass",
+  "d": "minecraft:oxeye_daisy",
+  "e": "minecraft:poppy",
+  "f": "minecraft:dandelion",
+  "g": "minecraft:cornflower",
+  "h": "minecraft:azure_bluet",
+  "i": "minecraft:stripped_spruce_log[axis=y]",
+  "j": "minecraft:stone_bricks",
+  "k": "minecraft:azalea_leaves[persistent=true]",
+  "l": "minecraft:flowering_azalea_leaves[persistent=true]",
+  "m": "minecraft:stone_brick_stairs[facing=north,half=bottom,shape=straight]",
+  "n": "minecraft:calcite",
+  "o": "minecraft:glass_pane[north=true,south=true]",
+  "p": "minecraft:warped_door[facing=north,half=lower,hinge=right]",
+  "q": "minecraft:glass_pane[east=true,west=true]",
+  "r": "minecraft:warped_door[facing=north,half=upper,hinge=right]",
+  "s": "minecraft:wall_torch[facing=south]",
+  "t": "minecraft:mangrove_stairs[facing=east,half=bottom,shape=straight]",
+  "u": "minecraft:mangrove_stairs[facing=west,half=bottom,shape=straight]",
+  "v": "minecraft:stripped_spruce_log[axis=x]",
+  "w": "minecraft:bricks",
+  "x": "minecraft:mangrove_slab[type=bottom]",
+  "y": "minecraft:brick_wall[up=true]"
  },
  "groups": [
   {
@@ -48,35 +58,43 @@
    "mode": "solid",
    "pos": [
     0,
-    0,
+    1,
     0
    ],
    "layers": [
     [
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD"
-    ],
+     "aaaaaaaaa",
+     "aaaaaaaaa",
+     "aaaaaaaaa",
+     "aaaaaaaaa",
+     "aaaaaaaaa",
+     "aaaaaaaaa",
+     "aaaaaaaaa",
+     "aaaaaaaaa",
+     "aaaabaaaa"
+    ]
+   ],
+   "start": "full"
+  },
+  {
+   "id": "plants",
+   "mode": "solid",
+   "pos": [
+    0,
+    2,
+    0
+   ],
+   "layers": [
     [
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG"
+     ".c.....d.",
+     "e........",
+     "........c",
+     ".........",
+     "c........",
+     "........f",
+     ".........",
+     "g.......h",
+     ".c...c.e."
     ]
    ],
    "start": "full"
@@ -85,52 +103,82 @@
    "id": "ghost",
    "mode": "ghost",
    "pos": [
-    3,
+    1,
     2,
-    3
+    1
    ],
    "layers": [
     [
-     "cmccc",
-     "ccccm",
-     "mcccc",
-     "ccmcc",
-     "cccmc"
+     ".......",
+     ".ijjjik",
+     ".jjjjj.",
+     ".jjjjj.",
+     ".jjjjj.",
+     ".ijjji.",
+     ".l.m.k."
     ],
     [
-     "lpppl",
-     "p...p",
-     "g...g",
-     "p...p",
-     "lpbpl"
+     ".......",
+     ".innni.",
+     ".n...n.",
+     ".o...o.",
+     ".n...n.",
+     ".inpni.",
+     "......."
     ],
     [
-     "lphpl",
-     "p...p",
-     "p...p",
-     "p...p",
-     "lpBpl"
+     ".......",
+     ".inqni.",
+     ".n...n.",
+     ".o...o.",
+     ".n...n.",
+     ".iqrni.",
+     "....s.."
     ],
     [
-     "nnnnn",
-     "uuuuu",
-     "uuuuu",
-     "uuuuu",
-     "sssss"
+     "t.....u",
+     "tvvvvvu",
+     "tnnnnnu",
+     "tnnnnnu",
+     "tnnnnnu",
+     "tvvvvvu",
+     "......."
     ],
     [
-     ".....",
-     "nnnnc",
-     "uuuuu",
-     "sssss",
-     "....."
+     ".t...u.",
+     ".tnnnu.",
+     ".t...w.",
+     ".t...u.",
+     ".t...u.",
+     ".tnqnu.",
+     "......."
     ],
     [
-     ".....",
-     "....w",
-     "ttttt",
-     ".....",
-     "....."
+     "..t.u..",
+     "..tnu..",
+     "..t.uw.",
+     "..t.u..",
+     "..t.u..",
+     "..tnu..",
+     "......."
+    ],
+    [
+     "...x...",
+     "...x...",
+     "...x.w.",
+     "...x...",
+     "...x...",
+     "...x...",
+     "......."
+    ],
+    [
+     ".......",
+     ".......",
+     ".....y.",
+     ".......",
+     ".......",
+     ".......",
+     "......."
     ]
    ],
    "start": "full"
@@ -140,23 +188,32 @@
   "camera": [
    {
     "t": 0,
-    "yaw": 0.785,
-    "pitch": 0.55,
-    "zoom": 1.65,
+    "yaw": 0.7853981633974483,
+    "pitch": 0.5,
+    "zoom": 3.0,
+    "close": 0,
     "focus": [
-     5.5,
-     3.4,
-     5.5
+     4.5,
+     4.6,
+     4.5
     ]
    },
    {
-    "t": 9,
-    "yaw": 0.95,
+    "t": 9.0,
+    "yaw": 0.9153981633974483,
     "ease": "inOut"
    },
    {
-    "t": 18,
-    "yaw": 0.785,
+    "t": 18.0,
+    "yaw": 0.7853981633974483,
+    "zoom": 3.0,
+    "close": 0,
+    "focus": [
+     4.5,
+     4.6,
+     4.5
+    ],
+    "pitch": 0.5,
     "ease": "inOut"
    }
   ],
@@ -166,7 +223,7 @@
      "t": 0.0,
      "window": [
       0,
-      5
+      7
      ],
      "ease": "step"
     },
@@ -254,7 +311,7 @@
      "t": 15.4,
      "window": [
       0,
-      5
+      7
      ],
      "ease": "step"
     }
@@ -290,27 +347,11 @@
  "chips": [
   {
    "t0": 1.65,
-   "t1": 13.15,
+   "t1": 7.45,
    "rows": [
     [
      "Scroll",
      "Move up / down"
-    ],
-    [
-     "Shift+Scroll",
-     "Thicker / thinner"
-    ],
-    [
-     "Click",
-     "Done"
-    ],
-    [
-     "Right click",
-     "Show all layers"
-    ],
-    [
-     "J",
-     "How it works"
     ]
    ],
    "lit": [
@@ -338,46 +379,49 @@
      0,
      6.55,
      7.0
-    ],
-    [
-     0,
-     11.15,
-     11.6
-    ],
-    [
-     1,
-     8.05,
-     8.5
-    ],
-    [
-     1,
-     8.95,
-     9.4
-    ],
-    [
-     1,
-     10.05,
-     10.5
-    ],
-    [
-     2,
-     12.75,
-     13.2
     ]
    ]
   },
   {
-   "t0": 14.65,
-   "t1": 15.85,
+   "t0": 7.45,
+   "t1": 12.05,
    "rows": [
-    [
-     "Scroll",
-     "Move up / down"
-    ],
     [
      "Shift+Scroll",
      "Thicker / thinner"
     ],
+    [
+     "Scroll",
+     "Move up / down"
+    ]
+   ],
+   "lit": [
+    [
+     0,
+     8.05,
+     8.5
+    ],
+    [
+     0,
+     8.95,
+     9.4
+    ],
+    [
+     0,
+     10.05,
+     10.5
+    ],
+    [
+     1,
+     11.15,
+     11.6
+    ]
+   ]
+  },
+  {
+   "t0": 12.05,
+   "t1": 16.25,
+   "rows": [
     [
      "Click",
      "Done"
@@ -385,15 +429,16 @@
     [
      "Right click",
      "Show all layers"
-    ],
-    [
-     "J",
-     "How it works"
     ]
    ],
    "lit": [
     [
-     3,
+     0,
+     12.75,
+     13.2
+    ],
+    [
+     1,
      15.35,
      15.8
     ]
@@ -406,9 +451,9 @@
    "t0": 1.65,
    "t1": 12.95,
    "from": [
-    3,
+    1,
     2,
-    3
+    1
    ],
    "to": [
     8,
@@ -419,11 +464,10 @@
    "keys": [
     {
      "t": 1.65,
-     "ease": "step",
      "from": [
-      3,
+      1,
       2,
-      3
+      1
      ],
      "to": [
       8,
@@ -433,11 +477,24 @@
     },
     {
      "t": 1.7,
-     "ease": "step",
      "from": [
-      3,
+      1,
       2,
-      3
+      1
+     ],
+     "to": [
+      8,
+      3,
+      8
+     ]
+    },
+    {
+     "t": 1.8599999999999999,
+     "ease": "out",
+     "from": [
+      1,
+      2,
+      1
      ],
      "to": [
       8,
@@ -447,11 +504,24 @@
     },
     {
      "t": 2.8,
-     "ease": "step",
      "from": [
+      1,
+      2,
+      1
+     ],
+     "to": [
+      8,
       3,
+      8
+     ]
+    },
+    {
+     "t": 2.96,
+     "ease": "out",
+     "from": [
+      1,
       3,
-      3
+      1
      ],
      "to": [
       8,
@@ -461,11 +531,24 @@
     },
     {
      "t": 3.7,
-     "ease": "step",
      "from": [
+      1,
       3,
+      1
+     ],
+     "to": [
+      8,
       4,
-      3
+      8
+     ]
+    },
+    {
+     "t": 3.8600000000000003,
+     "ease": "out",
+     "from": [
+      1,
+      4,
+      1
      ],
      "to": [
       8,
@@ -475,11 +558,24 @@
     },
     {
      "t": 4.6,
-     "ease": "step",
      "from": [
-      3,
+      1,
+      4,
+      1
+     ],
+     "to": [
+      8,
       5,
-      3
+      8
+     ]
+    },
+    {
+     "t": 4.76,
+     "ease": "out",
+     "from": [
+      1,
+      5,
+      1
      ],
      "to": [
       8,
@@ -489,11 +585,24 @@
     },
     {
      "t": 5.5,
-     "ease": "step",
      "from": [
-      3,
+      1,
+      5,
+      1
+     ],
+     "to": [
+      8,
       6,
-      3
+      8
+     ]
+    },
+    {
+     "t": 5.66,
+     "ease": "out",
+     "from": [
+      1,
+      6,
+      1
      ],
      "to": [
       8,
@@ -503,11 +612,24 @@
     },
     {
      "t": 6.6,
-     "ease": "step",
      "from": [
-      3,
+      1,
+      6,
+      1
+     ],
+     "to": [
+      8,
+      7,
+      8
+     ]
+    },
+    {
+     "t": 6.76,
+     "ease": "out",
+     "from": [
+      1,
       5,
-      3
+      1
      ],
      "to": [
       8,
@@ -517,11 +639,24 @@
     },
     {
      "t": 8.1,
-     "ease": "step",
      "from": [
-      3,
+      1,
       5,
-      3
+      1
+     ],
+     "to": [
+      8,
+      6,
+      8
+     ]
+    },
+    {
+     "t": 8.26,
+     "ease": "out",
+     "from": [
+      1,
+      5,
+      1
      ],
      "to": [
       8,
@@ -531,11 +666,24 @@
     },
     {
      "t": 9.0,
-     "ease": "step",
      "from": [
-      3,
+      1,
       5,
-      3
+      1
+     ],
+     "to": [
+      8,
+      7,
+      8
+     ]
+    },
+    {
+     "t": 9.16,
+     "ease": "out",
+     "from": [
+      1,
+      5,
+      1
      ],
      "to": [
       8,
@@ -545,11 +693,24 @@
     },
     {
      "t": 10.1,
-     "ease": "step",
      "from": [
-      3,
+      1,
       5,
-      3
+      1
+     ],
+     "to": [
+      8,
+      8,
+      8
+     ]
+    },
+    {
+     "t": 10.26,
+     "ease": "out",
+     "from": [
+      1,
+      5,
+      1
      ],
      "to": [
       8,
@@ -559,11 +720,24 @@
     },
     {
      "t": 11.2,
-     "ease": "step",
      "from": [
-      3,
+      1,
+      5,
+      1
+     ],
+     "to": [
+      8,
+      7,
+      8
+     ]
+    },
+    {
+     "t": 11.36,
+     "ease": "out",
+     "from": [
+      1,
       4,
-      3
+      1
      ],
      "to": [
       8,
@@ -576,165 +750,165 @@
   {
    "type": "label",
    "t0": 1.65,
-   "t1": 1.7,
+   "t1": 1.69,
    "at": [
     8,
     2.5,
-    3
+    1
    ],
    "anchor": "right",
-   "text": "Layer 1 of 6",
+   "text": "Layer 1 of 8",
    "color": "cyan",
-   "fade": 0.1
+   "fade": 0
   },
   {
    "type": "label",
    "t0": 1.7,
-   "t1": 2.8,
+   "t1": 2.79,
    "at": [
     8,
     2.5,
-    3
+    1
    ],
    "anchor": "right",
-   "text": "Layer 1 of 6",
+   "text": "Layer 1 of 8",
    "color": "cyan",
-   "fade": 0.1
+   "fade": 0
   },
   {
    "type": "label",
    "t0": 2.8,
-   "t1": 3.7,
+   "t1": 3.69,
    "at": [
     8,
     3.5,
-    3
+    1
    ],
    "anchor": "right",
-   "text": "Layer 2 of 6",
+   "text": "Layer 2 of 8",
    "color": "cyan",
-   "fade": 0.1
+   "fade": 0
   },
   {
    "type": "label",
    "t0": 3.7,
-   "t1": 4.6,
+   "t1": 4.59,
    "at": [
     8,
     4.5,
-    3
+    1
    ],
    "anchor": "right",
-   "text": "Layer 3 of 6",
+   "text": "Layer 3 of 8",
    "color": "cyan",
-   "fade": 0.1
+   "fade": 0
   },
   {
    "type": "label",
    "t0": 4.6,
-   "t1": 5.5,
+   "t1": 5.49,
    "at": [
     8,
     5.5,
-    3
+    1
    ],
    "anchor": "right",
-   "text": "Layer 4 of 6",
+   "text": "Layer 4 of 8",
    "color": "cyan",
-   "fade": 0.1
+   "fade": 0
   },
   {
    "type": "label",
    "t0": 5.5,
-   "t1": 6.6,
+   "t1": 6.59,
    "at": [
     8,
     6.5,
-    3
+    1
    ],
    "anchor": "right",
-   "text": "Layer 5 of 6",
+   "text": "Layer 5 of 8",
    "color": "cyan",
-   "fade": 0.1
+   "fade": 0
   },
   {
    "type": "label",
    "t0": 6.6,
-   "t1": 8.1,
+   "t1": 8.09,
    "at": [
     8,
     5.5,
-    3
+    1
    ],
    "anchor": "right",
-   "text": "Layer 4 of 6",
+   "text": "Layer 4 of 8",
    "color": "cyan",
-   "fade": 0.1
+   "fade": 0
   },
   {
    "type": "label",
    "t0": 8.1,
-   "t1": 9.0,
+   "t1": 8.99,
    "at": [
     8,
     6.0,
-    3
+    1
    ],
    "anchor": "right",
-   "text": "Layers 4 to 5 of 6",
+   "text": "Layers 4 to 5 of 8",
    "color": "cyan",
-   "fade": 0.1
+   "fade": 0
   },
   {
    "type": "label",
    "t0": 9.0,
-   "t1": 10.1,
+   "t1": 10.09,
    "at": [
     8,
     6.5,
-    3
+    1
    ],
    "anchor": "right",
-   "text": "Layers 4 to 6 of 6",
+   "text": "Layers 4 to 6 of 8",
    "color": "cyan",
-   "fade": 0.1
+   "fade": 0
   },
   {
    "type": "label",
    "t0": 10.1,
-   "t1": 11.2,
+   "t1": 11.19,
    "at": [
     8,
     6.0,
-    3
+    1
    ],
    "anchor": "right",
-   "text": "Layers 4 to 5 of 6",
+   "text": "Layers 4 to 5 of 8",
    "color": "cyan",
-   "fade": 0.1
+   "fade": 0
   },
   {
    "type": "label",
    "t0": 11.2,
-   "t1": 12.95,
+   "t1": 12.94,
    "at": [
     8,
     5.0,
-    3
+    1
    ],
    "anchor": "right",
-   "text": "Layers 3 to 4 of 6",
+   "text": "Layers 3 to 4 of 8",
    "color": "cyan",
-   "fade": 0.1
+   "fade": 0
   },
   {
    "type": "box",
    "t0": 14.65,
    "t1": 15.65,
    "from": [
-    3,
+    1,
     4,
-    3
+    1
    ],
    "to": [
     8,
@@ -745,11 +919,10 @@
    "keys": [
     {
      "t": 14.65,
-     "ease": "step",
      "from": [
-      3,
+      1,
       4,
-      3
+      1
      ],
      "to": [
       8,
@@ -759,15 +932,28 @@
     },
     {
      "t": 15.4,
-     "ease": "step",
      "from": [
-      3,
-      2,
-      3
+      1,
+      4,
+      1
      ],
      "to": [
       8,
+      6,
+      8
+     ]
+    },
+    {
+     "t": 15.56,
+     "ease": "out",
+     "from": [
+      1,
+      2,
+      1
+     ],
+     "to": [
       8,
+      10,
       8
      ]
     }
@@ -776,30 +962,30 @@
   {
    "type": "label",
    "t0": 14.65,
-   "t1": 15.4,
+   "t1": 15.39,
    "at": [
     8,
     5.0,
-    3
+    1
    ],
    "anchor": "right",
-   "text": "Layers 3 to 4 of 6",
+   "text": "Layers 3 to 4 of 8",
    "color": "cyan",
-   "fade": 0.1
+   "fade": 0
   },
   {
    "type": "label",
    "t0": 15.4,
-   "t1": 15.65,
+   "t1": 15.64,
    "at": [
     8,
-    5.0,
-    3
+    6.0,
+    1
    ],
    "anchor": "right",
-   "text": "Layers 1 to 6 of 6",
+   "text": "Layers 1 to 8 of 8",
    "color": "cyan",
-   "fade": 0.1
+   "fade": 0
   }
  ],
  "sounds": [

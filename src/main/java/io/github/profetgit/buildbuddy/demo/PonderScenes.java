@@ -384,8 +384,32 @@ final class PonderScenes {
             check("ponder/" + id + ": its screen is open", p != null, String.valueOf(screen()));
             if (p != null) p.player().pause();
         });
+        if (step < 0.1) {
+            // a film: every frame of the lesson, numbered, for a clip
+            act(() -> PonderScreen.filming = true);
+            for (int i = 0; i * step < sc.duration; i++) frame(id, i, i * step);
+            act(() -> PonderScreen.filming = false);
+            return;
+        }
         for (double t = 0; t < sc.duration - 0.05; t += step) still(id, t);
         still(id, sc.duration - 0.05);
+        // how smoothly it plays: pictures shown in three seconds of real time
+        long[] from = new long[2];
+        act(() -> {
+            PonderScreen p = ponder();
+            if (p == null) return;
+            p.player().seek(sc.duration * 0.4);
+            p.player().play();
+            from[0] = System.nanoTime();
+            from[1] = p.view().picturesMade();
+        });
+        Director.add(mc -> System.nanoTime() - from[0] > 3_000_000_000L);
+        act(() -> {
+            PonderScreen p = ponder();
+            if (p == null) return;
+            double fps = (p.view().picturesMade() - from[1]) / ((System.nanoTime() - from[0]) / 1e9);
+            check("ponder/" + id + ": plays smoothly", fps > 24, String.format(java.util.Locale.ROOT, "%.0f pictures a second", fps));
+        });
         act(() -> {
             PonderScreen p = ponder();
             if (p != null) {
@@ -394,6 +418,19 @@ final class PonderScenes {
             Minecraft.getInstance().gui.setScreen(null);
         });
         waitTicks(3);
+    }
+
+    private static void frame(String id, int i, double t) {
+        act(() -> {
+            PonderScreen p = ponder();
+            if (p != null) p.player().seek(t);
+        });
+        Director.add(mc -> {
+            PonderScreen p = ponder();
+            return p == null || p.view().current() && p.view().shownSnapshot() != null && Math.abs(p.view().shownSnapshot().t - t) < 0.02;
+        });
+        waitTicks(1);
+        shot(String.format(java.util.Locale.ROOT, "film_%s_%05d", id, i));
     }
 
     private static void still(String id, double t) {

@@ -14,7 +14,7 @@ public final class Evaluator {
 
     public static final double DEFAULT_YAW = 0.785, DEFAULT_PITCH = 0.52;
     /** A block that is still falling in this much of the way does not count as built for the ghost it stands in. */
-    private static final float LANDED = 0.85f;
+    private static final float LANDED = 0.62f;
 
     public static Snapshot at(Scene s, double t) {
         t = Math.max(0, Math.min(s.duration, t));
@@ -63,7 +63,7 @@ public final class Evaluator {
             }
         }
         double[] focus = s.camera.vec("focus", t, s.focus);
-        return new Snapshot(t, s.camera.num("yaw", t, DEFAULT_YAW), s.camera.num("pitch", t, DEFAULT_PITCH), s.camera.num("zoom", t, 1.0), focus, views, overlays, panels, cursor(s, t), s.stepAt(t), s.steps(), caption, chips);
+        return new Snapshot(t, s.camera.num("yaw", t, DEFAULT_YAW), s.camera.num("pitch", t, DEFAULT_PITCH), s.camera.num("zoom", t, 1.0), s.camera.num("close", t, 0), focus, views, overlays, panels, cursor(s, t), s.stepAt(t), s.steps(), caption, chips);
     }
 
     // ---- groups

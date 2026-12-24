@@ -18,37 +18,47 @@
  "stage": {
   "size": [
    9,
-   9,
+   10,
    9
   ],
   "focus": [
    4.5,
-   3.2,
+   2.5,
    4.5
   ],
   "frame": [
    0.0,
    0.0,
-   0.36,
+   0.39,
    1.0
   ]
  },
  "palette": {
-  "G": "minecraft:grass_block",
-  "D": "minecraft:dirt",
-  "c": "minecraft:cobblestone",
-  "m": "minecraft:mossy_cobblestone",
-  "p": "minecraft:oak_planks",
-  "l": "minecraft:oak_log",
-  "g": "minecraft:glass_pane[north=true,south=true]",
-  "h": "minecraft:glass_pane[east=true,west=true]",
-  "w": "minecraft:cobblestone_wall[up=true]",
-  "n": "minecraft:brick_stairs[facing=south]",
-  "s": "minecraft:brick_stairs[facing=north]",
-  "t": "minecraft:brick_slab[type=bottom]",
-  "u": "minecraft:bricks",
-  "b": "minecraft:oak_door[facing=south,half=lower]",
-  "B": "minecraft:oak_door[facing=south,half=upper]"
+  "a": "minecraft:grass_block",
+  "b": "minecraft:dirt_path",
+  "c": "minecraft:short_grass",
+  "d": "minecraft:oxeye_daisy",
+  "e": "minecraft:poppy",
+  "f": "minecraft:dandelion",
+  "g": "minecraft:cornflower",
+  "h": "minecraft:azure_bluet",
+  "i": "minecraft:stripped_spruce_log[axis=y]",
+  "j": "minecraft:stone_bricks",
+  "k": "minecraft:azalea_leaves[persistent=true]",
+  "l": "minecraft:flowering_azalea_leaves[persistent=true]",
+  "m": "minecraft:stone_brick_stairs[facing=north,half=bottom,shape=straight]",
+  "n": "minecraft:calcite",
+  "o": "minecraft:glass_pane[north=true,south=true]",
+  "p": "minecraft:warped_door[facing=north,half=lower,hinge=right]",
+  "q": "minecraft:glass_pane[east=true,west=true]",
+  "r": "minecraft:warped_door[facing=north,half=upper,hinge=right]",
+  "s": "minecraft:wall_torch[facing=south]",
+  "t": "minecraft:mangrove_stairs[facing=east,half=bottom,shape=straight]",
+  "u": "minecraft:mangrove_stairs[facing=west,half=bottom,shape=straight]",
+  "v": "minecraft:stripped_spruce_log[axis=x]",
+  "w": "minecraft:bricks",
+  "x": "minecraft:mangrove_slab[type=bottom]",
+  "y": "minecraft:brick_wall[up=true]"
  },
  "groups": [
   {
@@ -56,31 +66,43 @@
    "mode": "solid",
    "pos": [
     0,
-    0,
+    1,
     0
    ],
    "layers": [
     [
-     "DDDDDDDDD",
-     "DDDDDDDDD",
-     "DDDDDDDDD",
-     "DDDDDDDDD",
-     "DDDDDDDDD",
-     "DDDDDDDDD",
-     "DDDDDDDDD",
-     "DDDDDDDDD",
-     "DDDDDDDDD"
-    ],
+     "aaaaaaaaa",
+     "aaaaaaaaa",
+     "aaaaaaaaa",
+     "aaaaaaaaa",
+     "aaaaaaaaa",
+     "aaaaaaaaa",
+     "aaaaaaaaa",
+     "aaaaaaaaa",
+     "aaaabaaaa"
+    ]
+   ],
+   "start": "full"
+  },
+  {
+   "id": "plants",
+   "mode": "solid",
+   "pos": [
+    0,
+    2,
+    0
+   ],
+   "layers": [
     [
-     "GGGGGGGGG",
-     "GGGGGGGGG",
-     "GGGGGGGGG",
-     "GGGGGGGGG",
-     "GGGGGGGGG",
-     "GGGGGGGGG",
-     "GGGGGGGGG",
-     "GGGGGGGGG",
-     "GGGGGGGGG"
+     ".c.....d.",
+     "e........",
+     "........c",
+     ".........",
+     "c........",
+     "........f",
+     ".........",
+     "g.......h",
+     ".c...c.e."
     ]
    ],
    "start": "full"
@@ -89,52 +111,82 @@
    "id": "ghost",
    "mode": "ghost",
    "pos": [
+    1,
     2,
-    2,
-    2
+    1
    ],
    "layers": [
     [
-     "cmccc",
-     "ccccm",
-     "mcccc",
-     "ccmcc",
-     "cccmc"
+     ".......",
+     ".ijjjik",
+     ".jjjjj.",
+     ".jjjjj.",
+     ".jjjjj.",
+     ".ijjji.",
+     ".l.m.k."
     ],
     [
-     "lpppl",
-     "p...p",
-     "g...g",
-     "p...p",
-     "lpbpl"
+     ".......",
+     ".innni.",
+     ".n...n.",
+     ".o...o.",
+     ".n...n.",
+     ".inpni.",
+     "......."
     ],
     [
-     "lphpl",
-     "p...p",
-     "p...p",
-     "p...p",
-     "lpBpl"
+     ".......",
+     ".inqni.",
+     ".n...n.",
+     ".o...o.",
+     ".n...n.",
+     ".iqrni.",
+     "....s.."
     ],
     [
-     "nnnnn",
-     "uuuuu",
-     "uuuuu",
-     "uuuuu",
-     "sssss"
+     "t.....u",
+     "tvvvvvu",
+     "tnnnnnu",
+     "tnnnnnu",
+     "tnnnnnu",
+     "tvvvvvu",
+     "......."
     ],
     [
-     ".....",
-     "nnnnc",
-     "uuuuu",
-     "sssss",
-     "....."
+     ".t...u.",
+     ".tnnnu.",
+     ".t...w.",
+     ".t...u.",
+     ".t...u.",
+     ".tnqnu.",
+     "......."
     ],
     [
-     ".....",
-     "....w",
-     "ttttt",
-     ".....",
-     "....."
+     "..t.u..",
+     "..tnu..",
+     "..t.uw.",
+     "..t.u..",
+     "..t.u..",
+     "..tnu..",
+     "......."
+    ],
+    [
+     "...x...",
+     "...x...",
+     "...x.w.",
+     "...x...",
+     "...x...",
+     "...x...",
+     "......."
+    ],
+    [
+     ".......",
+     ".......",
+     ".....y.",
+     ".......",
+     ".......",
+     ".......",
+     "......."
     ]
    ],
    "start": "full"
@@ -144,23 +196,32 @@
   "camera": [
    {
     "t": 0,
-    "yaw": 0.785,
-    "pitch": 0.55,
-    "zoom": 1.2,
+    "yaw": 0.7853981633974483,
+    "pitch": 0.5,
+    "zoom": 3.0,
+    "close": 0,
     "focus": [
      4.5,
-     3.2,
+     4.6,
      4.5
     ]
    },
    {
-    "t": 8,
-    "yaw": 0.9,
+    "t": 8.25,
+    "yaw": 0.9153981633974483,
     "ease": "inOut"
    },
    {
     "t": 16.5,
-    "yaw": 0.785,
+    "yaw": 0.7853981633974483,
+    "zoom": 3.0,
+    "close": 0,
+    "focus": [
+     4.5,
+     4.6,
+     4.5
+    ],
+    "pitch": 0.5,
     "ease": "inOut"
    }
   ],
@@ -168,34 +229,34 @@
    {
     "t": 0,
     "screen": [
-     0.9,
+     0.36,
      0.8
     ],
     "alpha": 0
    },
    {
-    "t": 4.4,
+    "t": 4.0,
     "alpha": 1,
     "ease": "out"
    },
    {
-    "t": 5.3,
+    "t": 4.8,
     "panel": [
      "list",
-     2
+     1
     ],
     "ease": "inOut"
    },
    {
-    "t": 5.6,
+    "t": 5.0,
     "down": true
    },
    {
-    "t": 5.78,
+    "t": 5.18,
     "down": false
    },
    {
-    "t": 7.3,
+    "t": 7.2,
     "panel": [
      "list",
      0
@@ -203,26 +264,26 @@
     "ease": "inOut"
    },
    {
-    "t": 7.6,
+    "t": 7.4,
     "down": true
    },
    {
-    "t": 7.78,
+    "t": 7.58,
     "down": false
    },
    {
-    "t": 14.0,
+    "t": 13.6,
     "screen": [
-     0.75,
-     0.86
+     0.62,
+     0.8
     ],
     "ease": "inOut"
    },
    {
     "t": 14.4,
-    "screen": [
-     0.55,
-     0.86
+    "panel": [
+     "list",
+     100
     ],
     "ease": "inOut"
    },
@@ -244,24 +305,24 @@
  "captions": [
   {
    "t0": 0.0,
-   "t1": 4.6,
+   "t1": 4.4,
    "text": "Materials counts what the build still needs and what you carry. The biggest shortage comes first.",
    "title": "1  The list"
   },
   {
-   "t0": 4.6,
+   "t0": 4.4,
    "t1": 9.8,
    "text": "Click a row and the blocks that use it light up gold in the world.",
    "title": "2  Where it goes"
   },
   {
    "t0": 9.8,
-   "t1": 14.0,
+   "t1": 13.9,
    "text": "As you gather blocks the list follows. Enough means you have them all.",
    "title": "3  Gather"
   },
   {
-   "t0": 14.0,
+   "t0": 13.9,
    "t1": 16.5,
    "text": "Copy list or Save file takes the shopping list with you.",
    "title": "4  Take it along"
@@ -270,50 +331,35 @@
  "overlays": [
   {
    "type": "tint",
-   "t0": 5.8,
-   "t1": 7.6,
+   "t0": 5.1,
+   "t1": 7.4,
    "group": "ghost",
-   "key": "p",
+   "key": "t",
    "color": "gold",
-   "alpha": 0.7,
+   "alpha": 0.62,
    "pulse": true,
-   "fade": 0.15
-  },
-  {
-   "type": "tint",
-   "t0": 7.8,
-   "t1": 9.4,
-   "group": "ghost",
-   "key": "c",
-   "color": "gold",
-   "alpha": 0.7,
-   "pulse": true,
-   "fade": 0.15
-  },
-  {
-   "type": "label",
-   "t0": 6.0,
-   "t1": 7.6,
-   "at": [
-    4.5,
-    5.2,
-    7.6
-   ],
-   "text": "Oak planks go here",
-   "color": "gold",
    "fade": 0.2
   },
   {
-   "type": "label",
-   "t0": 8.0,
-   "t1": 9.4,
-   "at": [
-    4.5,
-    2.4,
-    7.6
-   ],
-   "text": "Cobblestone goes here",
+   "type": "tint",
+   "t0": 5.1,
+   "t1": 7.4,
+   "group": "ghost",
+   "key": "u",
    "color": "gold",
+   "alpha": 0.62,
+   "pulse": true,
+   "fade": 0.2
+  },
+  {
+   "type": "tint",
+   "t0": 7.5,
+   "t1": 9.4,
+   "group": "ghost",
+   "key": "n",
+   "color": "gold",
+   "alpha": 0.62,
+   "pulse": true,
    "fade": 0.2
   }
  ],
@@ -321,7 +367,7 @@
   {
    "type": "list",
    "t0": 0.5,
-   "t1": 16.0,
+   "t1": 16.1,
    "title": "Materials  Cottage",
    "header": [
     "Material",
@@ -331,65 +377,41 @@
    ],
    "rows": [
     [
-     "Cobblestone",
+     "Calcite",
+     "38",
+     "0",
+     "38"
+    ],
+    [
+     "Mangrove stairs",
+     "35",
+     "0",
+     "35"
+    ],
+    [
+     "Stripped spruce log",
+     "22",
+     "0",
+     "22"
+    ],
+    [
+     "Stone bricks",
      "21",
      "0",
      "21"
     ],
     [
-     "Bricks",
-     "20",
+     "Mangrove slab",
+     "6",
      "0",
-     "20"
-    ],
-    [
-     "Oak planks",
-     "19",
-     "0",
-     "19"
-    ],
-    [
-     "Brick stairs",
-     "19",
-     "0",
-     "19"
-    ],
-    [
-     "Oak log",
-     "8",
-     "0",
-     "8"
-    ],
-    [
-     "Brick slab",
-     "5",
-     "0",
-     "5"
-    ],
-    [
-     "Mossy cobblestone",
-     "5",
-     "0",
-     "5"
-    ],
-    [
-     "Glass pane",
-     "3",
-     "0",
-     "3"
-    ],
-    [
-     "Oak door",
-     "1",
-     "0",
-     "1"
+     "6"
     ]
    ],
    "hot": -1,
    "rect": [
-    0.34,
-    0.03,
-    0.65,
+    0.39,
+    0.04,
+    0.59,
     0.92
    ],
    "buttons": [
@@ -400,11 +422,11 @@
    "fade": 0.4,
    "states": [
     {
-     "t": 5.6,
-     "hot": 2
+     "t": 5.0,
+     "hot": 1
     },
     {
-     "t": 7.6,
+     "t": 7.4,
      "hot": 0
     },
     {
@@ -412,179 +434,142 @@
      "hot": -1
     },
     {
-     "t": 10.2,
+     "t": 10.4,
      "rows": [
       [
-       "Cobblestone",
-       "21",
-       "21",
+       "Calcite",
+       "38",
+       "0",
+       "38"
+      ],
+      [
+       "Mangrove stairs",
+       "35",
+       "35",
        "enough"
       ],
       [
-       "Bricks",
-       "20",
+       "Stripped spruce log",
+       "22",
        "0",
-       "20"
+       "22"
       ],
       [
-       "Oak planks",
-       "19",
+       "Stone bricks",
+       "21",
        "0",
-       "19"
+       "21"
       ],
       [
-       "Brick stairs",
-       "19",
+       "Mangrove slab",
+       "6",
        "0",
-       "19"
-      ],
-      [
-       "Oak log",
-       "8",
-       "0",
-       "8"
-      ],
-      [
-       "Brick slab",
-       "5",
-       "0",
-       "5"
-      ],
-      [
-       "Mossy cobblestone",
-       "5",
-       "0",
-       "5"
-      ],
-      [
-       "Glass pane",
-       "3",
-       "0",
-       "3"
-      ],
-      [
-       "Oak door",
-       "1",
-       "0",
-       "1"
+       "6"
       ]
      ]
     },
     {
-     "t": 11.4,
+     "t": 11.3,
      "rows": [
       [
-       "Cobblestone",
-       "21",
-       "21",
+       "Calcite",
+       "38",
+       "38",
        "enough"
       ],
       [
-       "Bricks",
-       "20",
-       "0",
-       "20"
-      ],
-      [
-       "Oak planks",
-       "19",
-       "19",
+       "Mangrove stairs",
+       "35",
+       "35",
        "enough"
       ],
       [
-       "Brick stairs",
-       "19",
+       "Stripped spruce log",
+       "22",
        "0",
-       "19"
+       "22"
       ],
       [
-       "Oak log",
-       "8",
+       "Stone bricks",
+       "21",
        "0",
-       "8"
+       "21"
       ],
       [
-       "Brick slab",
-       "5",
+       "Mangrove slab",
+       "6",
        "0",
-       "5"
-      ],
-      [
-       "Mossy cobblestone",
-       "5",
-       "0",
-       "5"
-      ],
-      [
-       "Glass pane",
-       "3",
-       "0",
-       "3"
-      ],
-      [
-       "Oak door",
-       "1",
-       "0",
-       "1"
+       "6"
       ]
      ]
     },
     {
-     "t": 12.4,
+     "t": 12.0,
      "rows": [
       [
-       "Cobblestone",
+       "Calcite",
+       "38",
+       "38",
+       "enough"
+      ],
+      [
+       "Mangrove stairs",
+       "35",
+       "35",
+       "enough"
+      ],
+      [
+       "Stripped spruce log",
+       "22",
+       "22",
+       "enough"
+      ],
+      [
+       "Stone bricks",
+       "21",
+       "0",
+       "21"
+      ],
+      [
+       "Mangrove slab",
+       "6",
+       "0",
+       "6"
+      ]
+     ]
+    },
+    {
+     "t": 12.6,
+     "rows": [
+      [
+       "Calcite",
+       "38",
+       "38",
+       "enough"
+      ],
+      [
+       "Mangrove stairs",
+       "35",
+       "35",
+       "enough"
+      ],
+      [
+       "Stripped spruce log",
+       "22",
+       "22",
+       "enough"
+      ],
+      [
+       "Stone bricks",
        "21",
        "21",
        "enough"
       ],
       [
-       "Bricks",
-       "20",
+       "Mangrove slab",
+       "6",
        "0",
-       "20"
-      ],
-      [
-       "Oak planks",
-       "19",
-       "19",
-       "enough"
-      ],
-      [
-       "Brick stairs",
-       "19",
-       "0",
-       "19"
-      ],
-      [
-       "Oak log",
-       "8",
-       "8",
-       "enough"
-      ],
-      [
-       "Brick slab",
-       "5",
-       "0",
-       "5"
-      ],
-      [
-       "Mossy cobblestone",
-       "5",
-       "0",
-       "5"
-      ],
-      [
-       "Glass pane",
-       "3",
-       "3",
-       "enough"
-      ],
-      [
-       "Oak door",
-       "1",
-       "0",
-       "1"
+       "6"
       ]
      ]
     },
@@ -597,61 +582,37 @@
      "lit": -1
     },
     {
-     "t": 15.6,
+     "t": 16.2,
      "rows": [
       [
-       "Cobblestone",
+       "Calcite",
+       "38",
+       "0",
+       "38"
+      ],
+      [
+       "Mangrove stairs",
+       "35",
+       "0",
+       "35"
+      ],
+      [
+       "Stripped spruce log",
+       "22",
+       "0",
+       "22"
+      ],
+      [
+       "Stone bricks",
        "21",
        "0",
        "21"
       ],
       [
-       "Bricks",
-       "20",
+       "Mangrove slab",
+       "6",
        "0",
-       "20"
-      ],
-      [
-       "Oak planks",
-       "19",
-       "0",
-       "19"
-      ],
-      [
-       "Brick stairs",
-       "19",
-       "0",
-       "19"
-      ],
-      [
-       "Oak log",
-       "8",
-       "0",
-       "8"
-      ],
-      [
-       "Brick slab",
-       "5",
-       "0",
-       "5"
-      ],
-      [
-       "Mossy cobblestone",
-       "5",
-       "0",
-       "5"
-      ],
-      [
-       "Glass pane",
-       "3",
-       "0",
-       "3"
-      ],
-      [
-       "Oak door",
-       "1",
-       "0",
-       "1"
+       "6"
       ]
      ]
     }
@@ -660,24 +621,44 @@
  ],
  "sounds": [
   {
-   "t": 5.6,
+   "t": 5.0,
    "name": "ui_press",
    "volume": 0.8
   },
   {
-   "t": 5.78,
+   "t": 5.18,
    "name": "ui_release",
    "volume": 0.7
   },
   {
-   "t": 7.6,
+   "t": 7.4,
    "name": "ui_press",
    "volume": 0.8
   },
   {
-   "t": 7.78,
+   "t": 7.58,
    "name": "ui_release",
    "volume": 0.7
+  },
+  {
+   "t": 10.4,
+   "name": "wheel_tick",
+   "volume": 0.6
+  },
+  {
+   "t": 11.3,
+   "name": "wheel_tick",
+   "volume": 0.6
+  },
+  {
+   "t": 12.0,
+   "name": "wheel_tick",
+   "volume": 0.6
+  },
+  {
+   "t": 12.6,
+   "name": "wheel_tick",
+   "volume": 0.6
   },
   {
    "t": 14.6,

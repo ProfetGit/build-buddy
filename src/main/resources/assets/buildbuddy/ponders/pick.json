@@ -17,33 +17,46 @@
  "stage": {
   "size": [
    12,
-   9,
+   10,
    11
   ],
   "focus": [
-   5.2,
-   3.4,
-   5.0
+   6.0,
+   2.5,
+   5.5
   ]
  },
  "palette": {
-  "G": "minecraft:grass_block",
-  "D": "minecraft:dirt",
-  "c": "minecraft:cobblestone",
-  "m": "minecraft:mossy_cobblestone",
-  "p": "minecraft:oak_planks",
-  "l": "minecraft:oak_log",
-  "g": "minecraft:glass_pane[north=true,south=true]",
-  "h": "minecraft:glass_pane[east=true,west=true]",
-  "w": "minecraft:cobblestone_wall[up=true]",
-  "n": "minecraft:brick_stairs[facing=south]",
-  "s": "minecraft:brick_stairs[facing=north]",
-  "t": "minecraft:brick_slab[type=bottom]",
-  "u": "minecraft:bricks",
-  "b": "minecraft:oak_door[facing=south,half=lower]",
-  "B": "minecraft:oak_door[facing=south,half=upper]",
-  "f": "minecraft:oak_leaves[persistent=false]",
-  "F": "minecraft:oak_fence"
+  "a": "minecraft:grass_block",
+  "b": "minecraft:dirt_path",
+  "c": "minecraft:short_grass",
+  "d": "minecraft:oxeye_daisy",
+  "e": "minecraft:poppy",
+  "f": "minecraft:dandelion",
+  "g": "minecraft:cornflower",
+  "h": "minecraft:azure_bluet",
+  "i": "minecraft:stripped_spruce_log[axis=y]",
+  "j": "minecraft:stone_bricks",
+  "k": "minecraft:azalea_leaves[persistent=true]",
+  "l": "minecraft:flowering_azalea_leaves[persistent=true]",
+  "m": "minecraft:stone_brick_stairs[facing=north,half=bottom,shape=straight]",
+  "n": "minecraft:calcite",
+  "o": "minecraft:glass_pane[north=true,south=true]",
+  "p": "minecraft:warped_door[facing=north,half=lower,hinge=right]",
+  "q": "minecraft:glass_pane[east=true,west=true]",
+  "r": "minecraft:warped_door[facing=north,half=upper,hinge=right]",
+  "s": "minecraft:wall_torch[facing=south]",
+  "t": "minecraft:mangrove_stairs[facing=east,half=bottom,shape=straight]",
+  "u": "minecraft:mangrove_stairs[facing=west,half=bottom,shape=straight]",
+  "v": "minecraft:stripped_spruce_log[axis=x]",
+  "w": "minecraft:bricks",
+  "x": "minecraft:mangrove_slab[type=bottom]",
+  "y": "minecraft:brick_wall[up=true]",
+  "z": "minecraft:oak_log[axis=y]",
+  "A": "minecraft:oak_leaves[persistent=false]",
+  "B": "minecraft:spruce_fence[east=true,west=false]",
+  "C": "minecraft:spruce_fence[east=true,west=true]",
+  "D": "minecraft:spruce_fence[east=false,west=true]"
  },
  "groups": [
   {
@@ -51,35 +64,47 @@
    "mode": "solid",
    "pos": [
     0,
-    0,
+    1,
     0
    ],
    "layers": [
     [
-     "DDDDDDDDDDDD",
-     "DDDDDDDDDDDD",
-     "DDDDDDDDDDDD",
-     "DDDDDDDDDDDD",
-     "DDDDDDDDDDDD",
-     "DDDDDDDDDDDD",
-     "DDDDDDDDDDDD",
-     "DDDDDDDDDDDD",
-     "DDDDDDDDDDDD",
-     "DDDDDDDDDDDD",
-     "DDDDDDDDDDDD"
-    ],
+     "aaaaaaaaaaaa",
+     "aaaaaaaaaaaa",
+     "aaaaaaaaaaaa",
+     "aaaaaaaaaaaa",
+     "aaaaaaaaaaaa",
+     "aaaaaaaaaaaa",
+     "aaaaaaaaaaaa",
+     "aaaaaaaaaaaa",
+     "aaaaaaaaaaaa",
+     "aaaabaaaaaaa",
+     "aaaabaaaaaaa"
+    ]
+   ],
+   "start": "full"
+  },
+  {
+   "id": "plants",
+   "mode": "solid",
+   "pos": [
+    0,
+    2,
+    0
+   ],
+   "layers": [
     [
-     "GGGGGGGGGGGG",
-     "GGGGGGGGGGGG",
-     "GGGGGGGGGGGG",
-     "GGGGGGGGGGGG",
-     "GGGGGGGGGGGG",
-     "GGGGGGGGGGGG",
-     "GGGGGGGGGGGG",
-     "GGGGGGGGGGGG",
-     "GGGGGGGGGGGG",
-     "GGGGGGGGGGGG",
-     "GGGGGGGGGGGG"
+     ".c........d.",
+     "e...........",
+     "............",
+     "............",
+     "c...........",
+     "...........f",
+     "............",
+     "............",
+     "............",
+     "g..........h",
+     "............"
     ]
    ],
    "start": "full"
@@ -88,52 +113,82 @@
    "id": "cottage",
    "mode": "solid",
    "pos": [
+    1,
     2,
-    2,
-    3
+    2
    ],
    "layers": [
     [
-     "cmccc",
-     "ccccm",
-     "mcccc",
-     "ccmcc",
-     "cccmc"
+     ".......",
+     ".ijjjik",
+     ".jjjjj.",
+     ".jjjjj.",
+     ".jjjjj.",
+     ".ijjji.",
+     ".l.m.k."
     ],
     [
-     "lpppl",
-     "p...p",
-     "g...g",
-     "p...p",
-     "lpbpl"
+     ".......",
+     ".innni.",
+     ".n...n.",
+     ".o...o.",
+     ".n...n.",
+     ".inpni.",
+     "......."
     ],
     [
-     "lphpl",
-     "p...p",
-     "p...p",
-     "p...p",
-     "lpBpl"
+     ".......",
+     ".inqni.",
+     ".n...n.",
+     ".o...o.",
+     ".n...n.",
+     ".iqrni.",
+     "....s.."
     ],
     [
-     "nnnnn",
-     "uuuuu",
-     "uuuuu",
-     "uuuuu",
-     "sssss"
+     "t.....u",
+     "tvvvvvu",
+     "tnnnnnu",
+     "tnnnnnu",
+     "tnnnnnu",
+     "tvvvvvu",
+     "......."
     ],
     [
-     ".....",
-     "nnnnc",
-     "uuuuu",
-     "sssss",
-     "....."
+     ".t...u.",
+     ".tnnnu.",
+     ".t...w.",
+     ".t...u.",
+     ".t...u.",
+     ".tnqnu.",
+     "......."
     ],
     [
-     ".....",
-     "....w",
-     "ttttt",
-     ".....",
-     "....."
+     "..t.u..",
+     "..tnu..",
+     "..t.uw.",
+     "..t.u..",
+     "..t.u..",
+     "..tnu..",
+     "......."
+    ],
+    [
+     "...x...",
+     "...x...",
+     "...x.w.",
+     "...x...",
+     "...x...",
+     "...x...",
+     "......."
+    ],
+    [
+     ".......",
+     ".......",
+     ".....y.",
+     ".......",
+     ".......",
+     ".......",
+     "......."
     ]
    ],
    "start": "full"
@@ -144,45 +199,57 @@
    "pos": [
     9,
     2,
-    2
+    0
    ],
    "layers": [
     [
-     "l"
+     "...",
+     "...",
+     "z..",
+     "...",
+     "..."
     ],
     [
-     "l"
+     "...",
+     "...",
+     "z..",
+     "...",
+     "..."
     ],
     [
-     "l"
+     "...",
+     "...",
+     "z..",
+     "...",
+     "..."
     ],
     [
-     "l"
+     "AAA",
+     "AAA",
+     "zAA",
+     "AAA",
+     "AAA"
     ],
     [
-     "f"
-    ]
-   ],
-   "start": "full"
-  },
-  {
-   "id": "tree2",
-   "mode": "solid",
-   "pos": [
-    8,
-    6,
-    1
-   ],
-   "layers": [
-    [
-     "fff",
-     "fff",
-     "fff"
+     "AA.",
+     "AAA",
+     "zAA",
+     "AAA",
+     "AA."
     ],
     [
-     "fff",
-     "fff",
-     "fff"
+     "...",
+     "A..",
+     "AA.",
+     "A..",
+     "..."
+    ],
+    [
+     "...",
+     "...",
+     "A..",
+     "...",
+     "..."
     ]
    ],
    "start": "full"
@@ -191,13 +258,13 @@
    "id": "fence",
    "mode": "solid",
    "pos": [
+    7,
     2,
-    2,
-    9
+    10
    ],
    "layers": [
     [
-     "FFFFF"
+     "BCD"
     ]
    ],
    "start": "full"
@@ -207,23 +274,32 @@
   "camera": [
    {
     "t": 0,
-    "yaw": 0.785,
-    "pitch": 0.55,
-    "zoom": 1.45,
+    "yaw": 0.7853981633974483,
+    "pitch": 0.5,
+    "zoom": 3.0,
+    "close": 0,
     "focus": [
-     5.4,
-     3.4,
-     5.2
+     6,
+     4.6,
+     5.5
     ]
    },
    {
-    "t": 10,
-    "yaw": 0.9,
+    "t": 10.5,
+    "yaw": 0.9153981633974483,
     "ease": "inOut"
    },
    {
-    "t": 21,
-    "yaw": 0.785,
+    "t": 21.0,
+    "yaw": 0.7853981633974483,
+    "zoom": 3.0,
+    "close": 0,
+    "focus": [
+     6,
+     4.6,
+     5.5
+    ],
+    "pitch": 0.5,
     "ease": "inOut"
    }
   ],
@@ -231,7 +307,7 @@
    {
     "t": 0,
     "screen": [
-     0.85,
+     0.8,
      0.7
     ],
     "alpha": 0
@@ -242,64 +318,56 @@
     "ease": "out"
    },
    {
-    "t": 2.6,
+    "t": 2.3,
     "at": [
-     3.5,
-     3.7,
+     5.6,
+     3.6,
      8.0
     ],
     "ease": "inOut"
    },
    {
-    "t": 3.0,
+    "t": 2.7,
     "down": true
    },
    {
-    "t": 3.2,
+    "t": 2.9,
     "down": false
    },
    {
-    "t": 9.4,
+    "t": 9.45,
     "at": [
-     7.9,
-     5.0,
+     9.0,
+     6.0,
      5.5
     ],
     "ease": "inOut"
    },
    {
-    "t": 10.2,
+    "t": 9.6,
     "down": true
    },
    {
-    "t": 11.3,
+    "t": 10.6,
+    "down": false
+   },
+   {
+    "t": 10.6,
     "at": [
-     8.9,
-     5.0,
+     10.0,
+     6.0,
      5.5
     ],
     "ease": "inOut"
    },
    {
-    "t": 11.4,
-    "down": false
-   },
-   {
-    "t": 12.6,
+    "t": 12.2,
     "at": [
+     8.0,
      5.0,
-     9.2,
      6.0
     ],
     "ease": "inOut"
-   },
-   {
-    "t": 12.7,
-    "down": true
-   },
-   {
-    "t": 12.7,
-    "down": false
    },
    {
     "t": 13.6,
@@ -326,15 +394,15 @@
     "ease": "inOut"
    },
    {
-    "t": 18.3,
+    "t": 18.1,
     "down": true
    },
    {
-    "t": 18.6,
+    "t": 18.4,
     "down": false
    },
    {
-    "t": 19.2,
+    "t": 19.0,
     "alpha": 0,
     "ease": "inOut"
    }
@@ -343,24 +411,24 @@
  "captions": [
   {
    "t0": 0.0,
-   "t1": 4.4,
+   "t1": 3.9,
    "text": "Open Save and choose Pick a build. Aim at the build and click once.",
    "title": "1  Click it"
   },
   {
-   "t0": 4.4,
-   "t1": 9.4,
+   "t0": 3.9,
+   "t1": 8.8,
    "text": "A box fits itself round the build, leaving out the tree, the fence and the lawn.",
    "title": "2  The box"
   },
   {
-   "t0": 9.4,
-   "t1": 14.4,
+   "t0": 8.8,
+   "t1": 14.0,
    "text": "Drag a side to change it, or scroll to grow the side you face.",
    "title": "3  Adjust"
   },
   {
-   "t0": 14.4,
+   "t0": 14.0,
    "t1": 21.0,
    "text": "Right click to save. Give it a name and it goes into your Library.",
    "title": "4  Save it"
@@ -369,7 +437,7 @@
  "chips": [
   {
    "t0": 0.4,
-   "t1": 4.4,
+   "t1": 3.9,
    "rows": [
     [
      "Click",
@@ -378,23 +446,19 @@
     [
      "V",
      "Cancel"
-    ],
-    [
-     "J",
-     "How it works"
     ]
    ],
    "lit": [
     [
      0,
-     3.0,
-     3.4
+     2.7,
+     3.2
     ]
    ]
   },
   {
-   "t0": 4.4,
-   "t1": 14.4,
+   "t0": 8.8,
+   "t1": 14.0,
    "rows": [
     [
      "Drag",
@@ -403,30 +467,35 @@
     [
      "Scroll",
      "Grow / shrink the box"
-    ],
-    [
-     "Right click",
-     "Save it..."
-    ],
-    [
-     "V",
-     "Cancel"
-    ],
-    [
-     "J",
-     "How it works"
     ]
    ],
    "lit": [
     [
      0,
-     10.2,
-     11.6
+     9.6,
+     10.8
     ],
     [
      1,
-     12.5,
-     12.9
+     12.3,
+     12.8
+    ]
+   ]
+  },
+  {
+   "t0": 14.0,
+   "t1": 15.4,
+   "rows": [
+    [
+     "Right click",
+     "Save it..."
+    ]
+   ],
+   "lit": [
+    [
+     0,
+     14.1,
+     14.6
     ]
    ]
   }
@@ -434,250 +503,229 @@
  "overlays": [
   {
    "type": "box",
-   "t0": 3.1,
-   "t1": 14.8,
+   "t0": 2.8,
+   "t1": 14.6,
    "from": [
-    3.5,
-    3.7,
+    5.6,
+    3.6,
     8.0
    ],
    "to": [
-    3.5,
-    3.7,
+    5.6,
+    3.6,
     8.0
    ],
-   "fade": 0.2,
+   "fade": 0.15,
    "keys": [
     {
-     "t": 3.1,
+     "t": 2.8,
      "from": [
-      3.5,
-      3.7,
-      8.0
+      5.3,
+      3.3000000000000003,
+      7.7
      ],
      "to": [
-      3.51,
-      3.71,
-      8.01
+      5.8999999999999995,
+      3.9,
+      8.3
      ]
     },
     {
-     "t": 4.3,
+     "t": 3.7,
      "ease": "out",
      "from": [
+      1,
       2,
-      2,
-      3
+      2
      ],
      "to": [
-      7,
       8,
-      8
+      10,
+      9
      ]
     },
     {
-     "t": 10.2,
+     "t": 9.6,
      "from": [
+      1,
       2,
-      2,
-      3
+      2
      ],
      "to": [
-      7,
       8,
-      8
+      10,
+      9
      ]
     },
     {
-     "t": 11.3,
+     "t": 10.6,
      "ease": "inOut",
      "from": [
+      1,
       2,
-      2,
-      3
+      2
      ],
      "to": [
-      8,
-      8,
-      8
+      9,
+      10,
+      9
      ]
     },
     {
-     "t": 12.3,
+     "t": 12.4,
      "from": [
+      1,
       2,
-      2,
-      3
+      2
      ],
      "to": [
-      8,
-      8,
-      8
+      9,
+      10,
+      9
      ]
     },
     {
-     "t": 12.7,
-     "ease": "inOut",
+     "t": 12.6,
+     "ease": "out",
      "from": [
+      1,
       2,
-      2,
-      3
+      2
      ],
      "to": [
-      7,
       8,
-      8
+      10,
+      9
      ]
     }
    ]
   },
   {
    "type": "label",
-   "t0": 4.4,
-   "t1": 9.2,
+   "t0": 3.9,
+   "t1": 8.4,
    "at": [
-    7,
-    5,
-    3
+    4.5,
+    10.9,
+    5.5
    ],
-   "anchor": "right",
-   "text": "5 x 6 x 5",
+   "text": "7 x 8 x 7",
    "color": "cyan",
    "fade": 0.3
   },
   {
    "type": "arrow",
-   "t0": 9.6,
-   "t1": 13.8,
+   "t0": 9.0,
+   "t1": 11.6,
    "at": [
-    7,
-    5,
+    8,
+    6,
     5.5
    ],
    "dir": "+x",
    "len": 1.9,
-   "fade": 0.3,
+   "fade": 0.2,
    "keys": [
     {
-     "t": 9.6,
-     "at": [
-      7,
-      5,
-      5.5
-     ]
-    },
-    {
-     "t": 10.2,
-     "at": [
-      7,
-      5,
-      5.5
-     ]
-    },
-    {
-     "t": 10.2,
-     "hot": 1
-    },
-    {
-     "t": 11.3,
-     "ease": "inOut",
+     "t": 9.0,
      "at": [
       8,
-      5,
+      6,
       5.5
-     ]
-    },
-    {
-     "t": 11.4,
+     ],
      "hot": 0
     },
     {
-     "t": 12.3,
+     "t": 9.6,
      "at": [
       8,
-      5,
+      6,
       5.5
-     ]
+     ],
+     "hot": 1
     },
     {
-     "t": 12.7,
+     "t": 10.6,
      "ease": "inOut",
      "at": [
-      7,
-      5,
+      9,
+      6,
       5.5
-     ]
+     ],
+     "hot": 1
     },
     {
-     "t": 13.8,
-     "at": [
-      7,
-      5,
-      5.5
-     ]
+     "t": 10.85,
+     "hot": 0
     }
    ]
   },
   {
    "type": "label",
-   "t0": 10.5,
-   "t1": 11.9,
+   "t0": 10.1,
+   "t1": 11.6,
    "at": [
-    8.6,
-    6.6,
+    4.5,
+    10.9,
     5.5
    ],
    "text": "+1 east",
    "color": "x",
-   "fade": 0.1
+   "fade": 0.15
   }
  ],
  "panels": [
   {
    "type": "save",
-   "t0": 14.6,
-   "t1": 20.2,
+   "t0": 14.4,
+   "t1": 20.3,
    "name": "My cottage",
    "typed": 0,
    "hot": 0,
    "tags": "house, wood",
-   "fade": 0.4,
+   "rect": [
+    0.38,
+    0.08,
+    0.58,
+    0.84
+   ],
+   "fade": 0.35,
    "keys": [
     {
-     "t": 15.4,
+     "t": 15.2,
      "typed": 0
     },
     {
-     "t": 17.0,
+     "t": 16.8,
      "ease": "linear",
      "typed": 10
     },
     {
-     "t": 18.3,
+     "t": 18.1,
      "hot": 0
     },
     {
-     "t": 18.3,
+     "t": 18.15,
      "hot": 1
     },
     {
-     "t": 18.8,
+     "t": 18.6,
      "hot": 0
     }
    ]
   },
   {
    "type": "badge",
-   "t0": 18.7,
-   "t1": 20.0,
+   "t0": 18.5,
+   "t1": 20.3,
    "title": "Saved",
    "status": "My cottage is in your Library",
    "color": "green",
    "icon": "check",
    "rect": [
-    0.3,
+    0.02,
     0.03,
-    0.4,
+    0.26,
     0.085
    ],
    "fade": 0.2
@@ -685,37 +733,42 @@
  ],
  "sounds": [
   {
-   "t": 3.0,
+   "t": 2.7,
    "name": "ui_press",
    "volume": 0.8
   },
   {
-   "t": 3.2,
+   "t": 2.9,
    "name": "ui_release",
    "volume": 0.7
   },
   {
-   "t": 10.2,
+   "t": 3.6,
+   "name": "snap",
+   "volume": 0.8
+  },
+  {
+   "t": 9.6,
    "name": "ui_press",
    "volume": 0.8
   },
   {
-   "t": 11.4,
+   "t": 10.6,
    "name": "ui_release",
    "volume": 0.7
   },
   {
-   "t": 12.7,
+   "t": 12.4,
+   "name": "wheel_tick",
+   "volume": 0.8
+  },
+  {
+   "t": 18.1,
    "name": "ui_press",
    "volume": 0.8
   },
   {
-   "t": 18.3,
-   "name": "ui_press",
-   "volume": 0.8
-  },
-  {
-   "t": 18.6,
+   "t": 18.4,
    "name": "ui_release",
    "volume": 0.7
   }

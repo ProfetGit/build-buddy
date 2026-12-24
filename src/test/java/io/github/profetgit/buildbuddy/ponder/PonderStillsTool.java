@@ -18,8 +18,8 @@ import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 
 /**
- * A designer's tool, not a test: draws the lessons in {@code src/main/resources/assets/buildbuddy/ponders} as stills (map colours
- * instead of textures, a plain arrow for the cursor, the caption as text) into build/ponder-stills, so a lesson can be judged
+ * A designer's tool, not a test: draws the lessons in {@code src/main/resources/assets/buildbuddy/ponders} as stills (the
+ * game's textures from the unpacked client in ~/.cache/mcsrc when they are there, else map colours, a plain arrow for the cursor, the caption as text) into build/ponder-stills, so a lesson can be judged
  * without starting the game. Run: {@code ./gradlew test --offline --tests '*PonderStillsTool*' -Dponder.stills=place,edit}
  * (a list of ids, or "all"); {@code -Dponder.step=1.0} sets the seconds between stills, {@code -Dponder.times=10.5,11.2} picks the moments.
  */
@@ -29,7 +29,7 @@ class PonderStillsTool {
         String which = System.getProperty("ponder.stills", System.getenv("PONDER_STILLS"));
         assumeTrue(which != null && !which.isBlank(), "set -Dponder.stills=<ids> to draw lessons");
         TestBootstrap.init();
-        Path dir = Path.of("src/main/resources/assets/buildbuddy/ponders");
+        Path dir = Path.of(System.getenv().getOrDefault("PONDER_DIR", "src/main/resources/assets/buildbuddy/ponders"));
         double step = Double.parseDouble(System.getProperty("ponder.step", System.getenv().getOrDefault("PONDER_STEP", "1.0")));
         List<String> ids = new ArrayList<>();
         if (which.equals("all")) {
@@ -50,7 +50,9 @@ class PonderStillsTool {
     }
 
     static void sheet(Scene sc, double step, Path file) throws IOException {
-        int fw = 640, fh = 360, cols = 3;
+        int fw = Integer.parseInt(System.getenv().getOrDefault("PONDER_W", "960")), fh = Integer.parseInt(System.getenv().getOrDefault("PONDER_H", "400")), cols = Integer.parseInt(System.getenv().getOrDefault("PONDER_COLS", "2"));
+        boolean bare = System.getenv("PONDER_BARE") != null;
+        StageRaster.Looks looks = JarLooks.available() ? JarLooks.INSTANCE : PonderLooks.INSTANCE;
         List<Double> times = new ArrayList<>();
         String at = System.getProperty("ponder.times", System.getenv("PONDER_TIMES"));
         if (at != null && !at.isBlank()) {
@@ -67,7 +69,7 @@ class PonderStillsTool {
             double t = times.get(i);
             Snapshot snap = Evaluator.at(sc, t);
             int ss = 2;
-            int[] px = raster.render(sc, snap, PonderLooks.INSTANCE, fw * ss, fh * ss, ss);
+            int[] px = raster.render(sc, snap, looks, fw * ss, fh * ss, ss * 3);
             int[] argb = PreviewRaster.resolveArgb(new PreviewRaster.Frame(fw * ss, fh * ss, px, new int[0]), ss, fw, fh);
             BufferedImage im = new BufferedImage(fw, fh, BufferedImage.TYPE_INT_ARGB);
             im.setRGB(0, 0, fw, fh, argb, 0, fw);
@@ -75,6 +77,10 @@ class PonderStillsTool {
             d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
             StageRaster.Camera cam = raster.lastCamera();
+            if (bare) {
+                g.drawImage(im, (i % cols) * fw, (i / cols) * fh, null);
+                continue;
+            }
             // the cursor: a white arrow at its point (world points only; panel and screen spots are put where the screen would)
             if (snap.cursor != null) {
                 double[] a = spot(sc, snap, cam, snap.cursor.from(), fw, fh, ss), b = spot(sc, snap, cam, snap.cursor.to(), fw, fh, ss);

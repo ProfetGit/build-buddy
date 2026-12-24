@@ -17,31 +17,55 @@
  "stage": {
   "size": [
    11,
-   9,
+   10,
    11
   ],
   "focus": [
    5.5,
-   3.2,
+   2.5,
    5.5
   ]
  },
  "palette": {
-  "G": "minecraft:grass_block",
-  "D": "minecraft:dirt",
-  "c": "minecraft:cobblestone",
-  "m": "minecraft:mossy_cobblestone",
-  "p": "minecraft:oak_planks",
-  "l": "minecraft:oak_log",
-  "g": "minecraft:glass_pane[north=true,south=true]",
-  "h": "minecraft:glass_pane[east=true,west=true]",
-  "w": "minecraft:cobblestone_wall[up=true]",
-  "n": "minecraft:brick_stairs[facing=south]",
-  "s": "minecraft:brick_stairs[facing=north]",
-  "t": "minecraft:brick_slab[type=bottom]",
-  "u": "minecraft:bricks",
-  "b": "minecraft:oak_door[facing=south,half=lower]",
-  "B": "minecraft:oak_door[facing=south,half=upper]"
+  "a": "minecraft:grass_block",
+  "b": "minecraft:dirt_path",
+  "c": "minecraft:short_grass",
+  "d": "minecraft:oxeye_daisy",
+  "e": "minecraft:poppy",
+  "f": "minecraft:dandelion",
+  "g": "minecraft:azure_bluet",
+  "h": "minecraft:stripped_spruce_log[axis=y]",
+  "i": "minecraft:stone_bricks",
+  "j": "minecraft:azalea_leaves[persistent=true]",
+  "k": "minecraft:flowering_azalea_leaves[persistent=true]",
+  "l": "minecraft:stone_brick_stairs[facing=north,half=bottom,shape=straight]",
+  "m": "minecraft:calcite",
+  "n": "minecraft:glass_pane[north=true,south=true]",
+  "o": "minecraft:warped_door[facing=north,half=lower,hinge=right]",
+  "p": "minecraft:glass_pane[east=true,west=true]",
+  "q": "minecraft:warped_door[facing=north,half=upper,hinge=right]",
+  "r": "minecraft:wall_torch[facing=south]",
+  "s": "minecraft:mangrove_stairs[facing=east,half=bottom,shape=straight]",
+  "t": "minecraft:mangrove_stairs[facing=west,half=bottom,shape=straight]",
+  "u": "minecraft:stripped_spruce_log[axis=x]",
+  "v": "minecraft:bricks",
+  "w": "minecraft:mangrove_slab[type=bottom]",
+  "x": "minecraft:brick_wall[up=true]",
+  "y": "minecraft:quartz_block",
+  "z": "minecraft:mangrove_planks",
+  "A": "minecraft:stripped_oak_log[axis=y]",
+  "B": "minecraft:stone_brick_stairs[facing=east,half=bottom,shape=straight]",
+  "C": "minecraft:stone_brick_stairs[facing=west,half=bottom,shape=straight]",
+  "D": "minecraft:stone_brick_slab[type=bottom]",
+  "E": "minecraft:oak_door[facing=north,half=lower,hinge=right]",
+  "F": "minecraft:oak_door[facing=north,half=upper,hinge=right]",
+  "G": "minecraft:oak_planks",
+  "H": "minecraft:dark_prismarine_stairs[facing=south,half=bottom,shape=straight]",
+  "I": "minecraft:dark_prismarine_stairs[facing=east,half=bottom,shape=straight]",
+  "J": "minecraft:dark_prismarine",
+  "K": "minecraft:dark_prismarine_stairs[facing=west,half=bottom,shape=straight]",
+  "L": "minecraft:dark_prismarine_stairs[facing=north,half=bottom,shape=straight]",
+  "M": "minecraft:dark_prismarine_slab[type=bottom]"
  },
  "groups": [
   {
@@ -49,35 +73,47 @@
    "mode": "solid",
    "pos": [
     0,
-    0,
+    1,
     0
    ],
    "layers": [
     [
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD"
-    ],
+     "aaaaaabaaaa",
+     "aaaaaabaaaa",
+     "aaaaaaaaaaa",
+     "aaaaaaaaaaa",
+     "aaaaaaaaaaa",
+     "aaaaaaaaaaa",
+     "aaaaaaaaaaa",
+     "aaaaaaaaaaa",
+     "aaaaaaaaaaa",
+     "aaaaaaaaaaa",
+     "aaaaaaaaaaa"
+    ]
+   ],
+   "start": "full"
+  },
+  {
+   "id": "plants",
+   "mode": "solid",
+   "pos": [
+    0,
+    2,
+    0
+   ],
+   "layers": [
     [
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG"
+     ".c.......d.",
+     "e..........",
+     "..........c",
+     "...........",
+     "...........",
+     "..........f",
+     "...........",
+     "...........",
+     "...........",
+     "..........g",
+     ".......c.e."
     ]
    ],
    "start": "full"
@@ -92,44 +128,217 @@
    ],
    "layers": [
     [
-     "cmccc",
-     "ccccm",
-     "mcccc",
-     "ccmcc",
-     "cccmc"
+     ".......",
+     ".hiiihj",
+     ".iiiii.",
+     ".iiiii.",
+     ".iiiii.",
+     ".hiiih.",
+     ".k.l.j."
     ],
     [
-     "lpppl",
-     "p...p",
-     "g...g",
-     "p...p",
-     "lpbpl"
+     ".......",
+     ".hmmmh.",
+     ".m...m.",
+     ".n...n.",
+     ".m...m.",
+     ".hmomh.",
+     "......."
     ],
     [
-     "lphpl",
-     "p...p",
-     "p...p",
-     "p...p",
-     "lpBpl"
+     ".......",
+     ".hmpmh.",
+     ".m...m.",
+     ".n...n.",
+     ".m...m.",
+     ".hpqmh.",
+     "....r.."
     ],
     [
-     "nnnnn",
-     "uuuuu",
-     "uuuuu",
-     "uuuuu",
-     "sssss"
+     "s.....t",
+     "suuuuut",
+     "smmmmmt",
+     "smmmmmt",
+     "smmmmmt",
+     "suuuuut",
+     "......."
     ],
+    [
+     ".s...t.",
+     ".smmmt.",
+     ".s...v.",
+     ".s...t.",
+     ".s...t.",
+     ".smpmt.",
+     "......."
+    ],
+    [
+     "..s.t..",
+     "..smt..",
+     "..s.tv.",
+     "..s.t..",
+     "..s.t..",
+     "..smt..",
+     "......."
+    ],
+    [
+     "...w...",
+     "...w...",
+     "...w.v.",
+     "...w...",
+     "...w...",
+     "...w...",
+     "......."
+    ],
+    [
+     ".......",
+     ".......",
+     ".....x.",
+     ".......",
+     ".......",
+     ".......",
+     "......."
+    ]
+   ],
+   "start": "full"
+  },
+  {
+   "id": "card1",
+   "mode": "solid",
+   "pos": [
+    2,
+    2.0,
+    2
+   ],
+   "layers": [
+    [
+     ".......",
+     ".yzzzy.",
+     ".zzzzz.",
+     ".zzzzz.",
+     ".zzzzz.",
+     ".yAAAy.",
+     "......."
+    ],
+    [
+     ".......",
+     ".yzzzy.",
+     ".zzzzz.",
+     ".zzzzz.",
+     ".zzzzz.",
+     ".yAAAy.",
+     "......."
+    ],
+    [
+     ".......",
+     ".yzzzy.",
+     ".zzzzz.",
+     ".zzzzz.",
+     ".zzzzz.",
+     ".yzzzy.",
+     "......."
+    ],
+    [
+     "B.....C",
+     "B.zzz.C",
+     "B.....C",
+     "B.....C",
+     "B.....C",
+     "BzzzzzC",
+     "......."
+    ],
+    [
+     ".B...C.",
+     ".B.z.C.",
+     ".B...C.",
+     ".B...C.",
+     ".B...C.",
+     ".B.z.C.",
+     "......."
+    ],
+    [
+     "..B.C..",
+     "..B.C..",
+     "..B.C..",
+     "..B.C..",
+     "..B.C..",
+     "..B.C..",
+     "......."
+    ],
+    [
+     "...D...",
+     "...D...",
+     "...D...",
+     "...D...",
+     "...D...",
+     "...D...",
+     "......."
+    ]
+   ],
+   "start": "full"
+  },
+  {
+   "id": "card2",
+   "mode": "solid",
+   "pos": [
+    2,
+    2.0,
+    2
+   ],
+   "layers": [
     [
      ".....",
-     "nnnnc",
-     "uuuuu",
-     "sssss",
+     ".iii.",
+     ".iii.",
+     ".iEi.",
      "....."
     ],
     [
      ".....",
-     "....w",
-     "ttttt",
+     ".iii.",
+     ".iii.",
+     ".iFi.",
+     "....."
+    ],
+    [
+     ".....",
+     ".iii.",
+     ".iii.",
+     ".iii.",
+     "....."
+    ],
+    [
+     ".....",
+     ".GGG.",
+     ".GGG.",
+     ".GGG.",
+     "....."
+    ],
+    [
+     ".....",
+     ".iii.",
+     ".iin.",
+     ".ipi.",
+     "....."
+    ],
+    [
+     "HHHHH",
+     "IJJJK",
+     "IJJJK",
+     "IJJJK",
+     "LLLLL"
+    ],
+    [
+     ".....",
+     ".HHH.",
+     ".IJK.",
+     ".LLL.",
+     "....."
+    ],
+    [
+     ".....",
+     ".....",
+     "..M..",
      ".....",
      "....."
     ]
@@ -141,27 +350,48 @@
   "camera": [
    {
     "t": 0,
-    "yaw": 0.785,
-    "pitch": 0.55,
-    "zoom": 1.6,
+    "yaw": 3.9269908169872414,
+    "pitch": 0.5,
+    "zoom": 3.0,
+    "close": 0,
     "focus": [
      5.5,
-     3.2,
+     4.6,
      5.5
     ]
    },
    {
     "t": 9.65,
-    "yaw": 0.9,
+    "yaw": 4.056990816987241,
     "ease": "inOut"
    },
    {
     "t": 19.3,
-    "yaw": 0.785,
+    "yaw": 3.9269908169872414,
+    "zoom": 3.0,
+    "close": 0,
+    "focus": [
+     5.5,
+     4.6,
+     5.5
+    ],
+    "pitch": 0.5,
     "ease": "inOut"
    }
   ],
   "groups": {
+   "card1": [
+    {
+     "t": 0,
+     "visible": 0
+    }
+   ],
+   "card2": [
+    {
+     "t": 0,
+     "visible": 0
+    }
+   ],
    "ghost": [
     {
      "t": 0,
@@ -178,9 +408,9 @@
     {
      "t": 3.2,
      "pos": [
-      1.0,
+      0.0,
       2.18,
-      6.0
+      4.0
      ],
      "ease": "linear"
     },
@@ -200,164 +430,146 @@
      "ease": "out"
     },
     {
-     "t": 4.55,
-     "pos": [
-      1.0,
-      2.18,
-      6.0
-     ],
-     "ease": "linear"
-    },
-    {
      "t": 4.6,
      "pos": [
-      1.621,
+      0.0,
       2.18,
-      6.0
+      4.0
      ],
      "ease": "linear"
     },
     {
      "t": 4.65,
      "pos": [
-      1.86,
+      0.611,
       2.18,
-      6.0
+      4.0
      ],
      "ease": "linear"
     },
     {
      "t": 4.7,
      "pos": [
-      1.949,
+      0.846,
       2.18,
-      6.0
+      4.0
      ],
      "ease": "linear"
     },
     {
      "t": 4.75,
      "pos": [
-      1.981,
+      0.947,
       2.18,
-      5.382
+      3.397
      ],
      "ease": "linear"
     },
     {
      "t": 4.8,
      "pos": [
-      1.993,
+      0.981,
       2.18,
-      5.141
+      3.143
      ],
      "ease": "linear"
     },
     {
      "t": 4.85,
      "pos": [
-      2.616,
+      0.993,
       2.18,
-      5.052
+      3.054
      ],
      "ease": "linear"
     },
     {
      "t": 4.9,
      "pos": [
-      2.858,
+      1.583,
       2.18,
-      5.019
+      3.02
      ],
      "ease": "linear"
     },
     {
      "t": 4.95,
      "pos": [
-      2.948,
+      1.852,
       2.18,
-      5.007
+      3.007
      ],
      "ease": "linear"
     },
     {
      "t": 5.0,
      "pos": [
-      3.6,
+      1.945,
       2.18,
-      5.003
+      3.003
      ],
      "ease": "linear"
     },
     {
      "t": 5.05,
      "pos": [
-      3.853,
+      1.98,
       2.18,
-      5.001
+      3.001
      ],
      "ease": "linear"
     },
     {
      "t": 5.1,
      "pos": [
-      3.946,
+      1.993,
       2.18,
-      4.405
+      2.42
      ],
      "ease": "linear"
     },
     {
      "t": 5.15,
      "pos": [
-      3.98,
+      1.997,
       2.18,
-      4.149
+      2.156
      ],
      "ease": "linear"
     },
     {
      "t": 5.2,
      "pos": [
-      3.993,
+      2.597,
       2.18,
-      4.055
+      2.057
      ],
      "ease": "linear"
     },
     {
      "t": 5.25,
      "pos": [
-      4.613,
+      2.851,
       2.18,
-      4.02
+      2.021
      ],
      "ease": "linear"
     },
     {
      "t": 5.3,
      "pos": [
-      4.858,
+      2.945,
       2.18,
-      4.007
+      2.008
      ],
      "ease": "linear"
     },
     {
-     "t": 5.35,
+     "t": 5.55,
      "pos": [
-      4.948,
+      3.0,
       2.18,
-      4.003
-     ],
-     "ease": "linear"
-    },
-    {
-     "t": 5.6,
-     "pos": [
-      5.0,
-      2.18,
-      4.0
+      2.0
      ],
      "ease": "linear"
     },
@@ -384,90 +596,90 @@
     {
      "t": 10.4,
      "pos": [
-      5.0,
+      3.0,
       2.18,
-      4.0
+      2.0
      ],
      "ease": "linear"
     },
     {
      "t": 10.45,
      "pos": [
-      5.0,
-      2.81,
-      4.0
+      3.0,
+      2.805,
+      2.0
      ],
      "ease": "linear"
     },
     {
      "t": 10.5,
      "pos": [
-      5.0,
-      3.044,
-      4.0
+      3.0,
+      3.036,
+      2.0
      ],
      "ease": "linear"
     },
     {
      "t": 10.55,
      "pos": [
-      5.0,
+      3.0,
       3.13,
-      4.0
+      2.0
      ],
      "ease": "linear"
     },
     {
      "t": 10.8,
      "pos": [
-      5.0,
+      3.0,
       3.18,
-      4.0
+      2.0
      ],
      "ease": "linear"
     },
     {
      "t": 11.7,
      "pos": [
-      5.0,
+      3.0,
       3.18,
-      4.0
+      2.0
      ],
      "ease": "linear"
     },
     {
      "t": 11.75,
      "pos": [
-      5.0,
-      2.547,
-      4.0
+      3.0,
+      2.527,
+      2.0
      ],
      "ease": "linear"
     },
     {
      "t": 11.8,
      "pos": [
-      5.0,
-      2.316,
-      4.0
+      3.0,
+      2.31,
+      2.0
      ],
      "ease": "linear"
     },
     {
      "t": 11.85,
      "pos": [
-      5.0,
-      2.23,
-      4.0
+      3.0,
+      2.228,
+      2.0
      ],
      "ease": "linear"
     },
     {
      "t": 12.1,
      "pos": [
-      5.0,
+      3.0,
       2.18,
-      4.0
+      2.0
      ],
      "ease": "linear"
     },
@@ -479,45 +691,45 @@
     {
      "t": 14.55,
      "pos": [
-      5.0,
+      3.0,
       2.18,
-      4.0
+      2.0
      ],
      "ease": "linear"
     },
     {
      "t": 14.6,
      "pos": [
-      5.0,
-      2.134,
-      4.0
+      3.0,
+      2.115,
+      2.0
      ],
      "ease": "linear"
     },
     {
      "t": 14.65,
      "pos": [
-      5.0,
-      2.032,
-      4.0
+      3.0,
+      2.016,
+      2.0
      ],
      "ease": "linear"
     },
     {
      "t": 14.7,
      "pos": [
-      5.0,
-      1.968,
-      4.0
+      3.0,
+      1.963,
+      2.0
      ],
      "ease": "linear"
     },
     {
      "t": 15.3,
      "pos": [
-      5.0,
+      3.0,
       2.0,
-      4.0
+      2.0
      ],
      "ease": "linear"
     },
@@ -546,7 +758,7 @@
    {
     "t": 0,
     "screen": [
-     0.7,
+     0.62,
      0.62
     ],
     "alpha": 0
@@ -577,97 +789,79 @@
     "at": [
      3.5,
      2.0,
-     8.5
+     7.5
     ],
     "ease": "inOut"
    },
    {
-    "t": 4.3,
+    "t": 4.35,
     "at": [
-     3.574,
+     3.588,
      2.0,
-     8.463
+     7.441
     ],
     "ease": "linear"
    },
    {
-    "t": 4.5,
+    "t": 4.55,
     "at": [
-     3.843,
+     3.842,
      2.0,
-     8.329
+     7.272
     ],
     "ease": "linear"
    },
    {
-    "t": 4.65,
+    "t": 4.7,
     "at": [
-     4.253,
+     4.206,
      2.0,
-     8.123
-    ],
-    "ease": "linear"
-   },
-   {
-    "t": 4.75,
-    "at": [
-     4.657,
-     2.0,
-     7.921
+     7.029
     ],
     "ease": "linear"
    },
    {
     "t": 4.85,
     "at": [
-     5.185,
+     4.764,
      2.0,
-     7.658
+     6.658
     ],
     "ease": "linear"
    },
    {
     "t": 5.0,
     "at": [
-     6.095,
+     5.447,
      2.0,
-     7.202
+     6.202
     ],
     "ease": "linear"
    },
    {
     "t": 5.15,
     "at": [
-     6.747,
+     5.935,
      2.0,
-     6.877
+     5.877
     ],
     "ease": "linear"
    },
    {
-    "t": 5.3,
+    "t": 5.35,
     "at": [
-     7.157,
+     6.313,
      2.0,
-     6.671
-    ],
-    "ease": "linear"
-   },
-   {
-    "t": 5.55,
-    "at": [
-     7.457,
-     2.0,
-     6.521
+     5.625
     ],
     "ease": "linear"
    },
    {
     "t": 5.75,
     "at": [
-     7.5,
+     6.5,
      2.0,
-     6.5
+     5.5
     ],
     "ease": "linear"
    },
@@ -687,7 +881,7 @@
    {
     "t": 19.3,
     "screen": [
-     0.7,
+     0.62,
      0.62
     ],
     "alpha": 0,
@@ -705,7 +899,7 @@
   {
    "t0": 6.0,
    "t1": 9.8,
-   "text": "Scroll to turn it a quarter at a time.",
+   "text": "Scroll to turn it a quarter at a time, until the door is where you want it.",
    "title": "2  Turn it"
   },
   {
@@ -724,20 +918,8 @@
  "chips": [
   {
    "t0": 3.5,
-   "t1": 19.3,
+   "t1": 6.0,
    "rows": [
-    [
-     "Scroll",
-     "Turn"
-    ],
-    [
-     "Shift+Scroll",
-     "Up / down"
-    ],
-    [
-     "M",
-     "Mirror"
-    ],
     [
      "Click",
      "Lock in place"
@@ -745,10 +927,16 @@
     [
      "V",
      "Cancel"
-    ],
+    ]
+   ]
+  },
+  {
+   "t0": 6.0,
+   "t1": 9.8,
+   "rows": [
     [
-     "J",
-     "How it works"
+     "Scroll",
+     "Turn"
     ]
    ],
    "lit": [
@@ -761,24 +949,52 @@
      0,
      8.3,
      9.0
+    ]
+   ]
+  },
+  {
+   "t0": 9.8,
+   "t1": 13.7,
+   "rows": [
+    [
+     "Shift+Scroll",
+     "Up / down"
     ],
     [
-     1,
+     "M",
+     "Mirror"
+    ]
+   ],
+   "lit": [
+    [
+     0,
      10.4,
      11.0
     ],
     [
-     1,
+     0,
      11.7,
      12.3
     ],
     [
-     2,
+     1,
      13.0,
      13.6
-    ],
+    ]
+   ]
+  },
+  {
+   "t0": 13.7,
+   "t1": 19.3,
+   "rows": [
     [
-     3,
+     "Click",
+     "Lock in place"
+    ]
+   ],
+   "lit": [
+    [
+     0,
      14.5,
      15.1
     ]
@@ -791,14 +1007,14 @@
    "t0": 10.35,
    "t1": 12.6,
    "a": [
-    6.7,
+    -0.4,
     2.0,
-    11.7
+    3.6
    ],
    "b": [
-    6.7,
+    -0.4,
     2.0,
-    11.7
+    3.6
    ],
    "text": "+1",
    "color": "gold",
@@ -806,140 +1022,140 @@
     {
      "t": 10.4,
      "a": [
-      10.7,
+      2.6,
       2.0,
-      9.7
+      1.6
      ],
      "b": [
-      10.7,
+      2.6,
       2.18,
-      9.7
+      1.6
      ],
      "ease": "linear"
     },
     {
      "t": 10.45,
      "a": [
-      10.7,
+      2.6,
       2.0,
-      9.7
+      1.6
      ],
      "b": [
-      10.7,
-      2.81,
-      9.7
+      2.6,
+      2.805,
+      1.6
      ],
      "ease": "linear"
     },
     {
      "t": 10.5,
      "a": [
-      10.7,
+      2.6,
       2.0,
-      9.7
+      1.6
      ],
      "b": [
-      10.7,
-      3.044,
-      9.7
+      2.6,
+      3.036,
+      1.6
      ],
      "ease": "linear"
     },
     {
      "t": 10.55,
      "a": [
-      10.7,
+      2.6,
       2.0,
-      9.7
+      1.6
      ],
      "b": [
-      10.7,
+      2.6,
       3.13,
-      9.7
+      1.6
      ],
      "ease": "linear"
     },
     {
      "t": 10.8,
      "a": [
-      10.7,
+      2.6,
       2.0,
-      9.7
+      1.6
      ],
      "b": [
-      10.7,
+      2.6,
       3.18,
-      9.7
+      1.6
      ],
      "ease": "linear"
     },
     {
      "t": 11.7,
      "a": [
-      10.7,
+      2.6,
       2.0,
-      9.7
+      1.6
      ],
      "b": [
-      10.7,
+      2.6,
       3.18,
-      9.7
+      1.6
      ],
      "ease": "linear"
     },
     {
      "t": 11.75,
      "a": [
-      10.7,
+      2.6,
       2.0,
-      9.7
+      1.6
      ],
      "b": [
-      10.7,
-      2.547,
-      9.7
+      2.6,
+      2.527,
+      1.6
      ],
      "ease": "linear"
     },
     {
      "t": 11.8,
      "a": [
-      10.7,
+      2.6,
       2.0,
-      9.7
+      1.6
      ],
      "b": [
-      10.7,
-      2.316,
-      9.7
+      2.6,
+      2.31,
+      1.6
      ],
      "ease": "linear"
     },
     {
      "t": 11.85,
      "a": [
-      10.7,
+      2.6,
       2.0,
-      9.7
+      1.6
      ],
      "b": [
-      10.7,
-      2.23,
-      9.7
+      2.6,
+      2.228,
+      1.6
      ],
      "ease": "linear"
     },
     {
      "t": 12.1,
      "a": [
-      10.7,
+      2.6,
       2.0,
-      9.7
+      1.6
      ],
      "b": [
-      10.7,
+      2.6,
       2.18,
-      9.7
+      1.6
      ],
      "ease": "linear"
     }
@@ -947,12 +1163,12 @@
   },
   {
    "type": "label",
-   "t0": 15.4,
+   "t0": 15.1,
    "t1": 18.3,
    "at": [
-    7.5,
-    8.6,
-    6.5
+    6.5,
+    12.4,
+    5.5
    ],
    "text": "Locked",
    "color": "green"
@@ -966,7 +1182,13 @@
    "cards": [
     "Cottage",
     "Barn",
-    "Windmill"
+    "Watchtower"
+   ],
+   "rect": [
+    0.03,
+    0.06,
+    0.34,
+    0.88
    ],
    "keys": [
     {

@@ -29,7 +29,9 @@ import org.jspecify.annotations.Nullable;
 public final class PonderScreen extends BaseScreen {
     public enum Mode { FIRST_USE, REPLAY }
 
-    private static final int PAD = 10, CTL_H = 18, CHIP_ROW = Chips.ROW_H + 1;
+    /** Dev scenes only: a lesson filmed frame by frame does not say it is paused. */
+    public static boolean filming;
+    private static final int PAD = 10, CTL_H = 18, SKIP_W = 56, TRY_W = 64;
 
     private final Scene scene;
     private final Player player;
@@ -116,33 +118,32 @@ public final class PonderScreen extends BaseScreen {
 
     // ---- layout
 
-    private record Lay(int px, int py, int pw, int ph, int vx, int vy, int vw, int vh, int titleY, int capY, int capH, int chipY, int chipRows, int ctlY, int btnY, boolean compact) {
+    private record Lay(int px, int py, int pw, int ph, int vx, int vy, int vw, int vh, int titleY, int capY, int capH, int ctlY, int btnY, boolean compact, boolean oneRow) {
     }
 
     private Lay layout() {
         boolean compact = height < 250;
         int availH = height - 8;
         // the panel is always as wide as the screen allows, so the words wrap the same whatever the picture's size
-        int pw = Math.max(232, Math.min(width - 16, 440));
+        int pw = Math.max(232, Math.min(width - 16, 560));
         int textW = pw - 2 * PAD;
-        int chipRows = compact ? 0 : chipRows(textW);
-        int chipsH = chipRows * CHIP_ROW;
         // the caption area holds the longest caption of the lesson (a title line, and up to three of words)
         int capH = (compact ? 0 : 11) + captionLines(textW) * 10 + 1;
-        int fixed = (compact ? 8 : 26) + 6 + capH + (chipsH > 0 ? 2 + chipsH : 0) + 4 + CTL_H + 6 + Ui.FOOT;
+        // on a wide panel the buttons share the row of the player's controls, and the picture gets the room
+        boolean oneRow = !compact && pw >= 380;
+        int fixed = (compact ? 8 : 24) + 6 + capH + 4 + (oneRow ? 0 : CTL_H + 6) + Ui.FOOT;
         int vh = Math.max(40, Math.min(textW * 9 / 16, availH - fixed));
         int vw = textW;
         int top = (height - (fixed + vh)) / 2;
         int px = (width - pw) / 2;
         int vx0 = (width - vw) / 2;
-        int titleY = top + 6;
-        int vy = top + (compact ? 8 : 26);
+        int titleY = top + 5;
+        int vy = top + (compact ? 8 : 24);
         int capY = vy + vh + 6;
-        int chipY = capY + capH + 2;
-        int ctlY = chipY + chipsH + 4;
-        int btnY = ctlY + CTL_H + 6;
+        int ctlY = capY + capH + 4;
+        int btnY = oneRow ? ctlY : ctlY + CTL_H + 6;
         int ph = btnY + Ui.FOOT - top;
-        return new Lay(px, top, pw, ph, vx0, vy, vw, vh, titleY, capY, capH, chipY, chipRows, ctlY, btnY, compact);
+        return new Lay(px, top, pw, ph, vx0, vy, vw, vh, titleY, capY, capH, ctlY, btnY, compact, oneRow);
     }
 
     private int capLinesWidth = -1, capLines;
@@ -156,18 +157,6 @@ public final class PonderScreen extends BaseScreen {
             capLines = Math.max(2, most);
         }
         return capLines;
-    }
-
-    /** One row of chips, or two when the widest set of the lesson does not fit on one. */
-    private int chipRows(int avail) {
-        int widest = 0;
-        for (Scene.Chips c : scene.chips) {
-            int total = 0;
-            for (List<String> row : c.rows()) total += Chips.width(row.get(0), row.get(1)) + 4;
-            widest = Math.max(widest, total);
-        }
-        if (widest == 0) return 0;
-        return widest <= avail ? 1 : 2;
     }
 
     // ---- drawing
@@ -191,26 +180,28 @@ public final class PonderScreen extends BaseScreen {
         // title and step counter
         if (!l.compact) {
             Ui.title(g, LessonActions.icon(scene.action), Ui.fit(scene.title, l.pw - 120), l.px + PAD, l.titleY, inner);
-            String steps = "Step " + (snap.step + 1) + " of " + snap.steps;
+            String steps = (player.playing() || scrubbing || filming ? "" : "Paused   ") + "Step " + (snap.step + 1) + " of " + snap.steps;
             Ui.right(g, steps, l.px + l.pw - PAD, l.titleY + 4, Ui.withAlpha(Ui.DIM, inner));
+            if (l.oneRow) drawAside(g, l, l.px + PAD + 28 + Ui.font().width(scene.title), l.px + l.pw - PAD - Ui.font().width(steps) - 12, mx, my, inner);
         }
         // the picture
         Ui.inset(g, l.vx - 1, l.vy - 1, l.vw + 2, l.vh + 2);
         rects.put("view", new int[]{l.vx, l.vy, l.vw, l.vh});
-        view.draw(g, scene, snap, l.vx, l.vy, l.vw, l.vh);
+        view.draw(g, scene, snap, player.playing() || scrubbing, l.vx, l.vy, l.vw, l.vh);
         g.enableScissor(l.vx, l.vy, l.vx + l.vw, l.vy + l.vh);
         Snapshot shown = view.shownSnapshot();
-        PonderPanels.draw(g, snap.panels, l.vx, l.vy, l.vw, l.vh);
+        PonderPanels.draw(g, view, scene, snap.panels, l.vx, l.vy, l.vw, l.vh);
         drawLabels(g, l);
         if (shown != null && shown.cursor != null) drawCursor(g, l, shown.cursor);
-        if (l.compact && !snap.chips.isEmpty()) drawChips(g, l.vx + 4, l.vy + l.vh - Chips.ROW_H - 4, l.vw - 8, 1, inner, true);
+        // the keys of the moment stand in the picture's corner, as the game's own hints stand over the world
+        int chipPad = l.compact ? 4 : 8;
+        drawChips(g, l.vx + chipPad, l.vy + l.vh - Chips.ROW_H - chipPad, inner);
         g.disableScissor();
-        // a paused lesson says so
-        if (!player.playing() && !scrubbing) {
+        // a paused lesson says so (beside the step when there is a title row)
+        if (l.compact && !player.playing() && !scrubbing && !filming) {
             Ui.notice(g, "Paused", l.vx + 6 + (Ui.font().width("Paused") + 14) / 2, l.vy + 6, Ui.DIM, inner);
         }
         drawCaption(g, l, inner);
-        if (!l.compact) drawChips(g, l.px + PAD, l.chipY, l.pw - 2 * PAD, l.chipRows, inner, false);
         drawControls(g, l, mx, my, inner);
         drawButtons(g, l, mx, my, inner);
     }
@@ -234,18 +225,12 @@ public final class PonderScreen extends BaseScreen {
         }
     }
 
-    private void drawChips(GuiGraphicsExtractor g, int x, int y, int width, int rows, float alpha, boolean over) {
-        if (snap.chips.isEmpty()) return;
-        int cx = x, cy = y;
+    /** One under the other from the bottom up, so they stay clear of the stage in the middle. */
+    private void drawChips(GuiGraphicsExtractor g, int x, int bottom, float alpha) {
+        int y = bottom - (snap.chips.size() - 1) * (Chips.ROW_H + 2);
         for (Snapshot.ChipRow row : snap.chips) {
-            int cw = Chips.width(row.key(), row.action());
-            if (cx + cw > x + width && cx > x) {
-                cx = x;
-                cy += CHIP_ROW;
-                if (cy >= y + rows * CHIP_ROW) break;
-            }
-            Chips.draw(g, row.key(), row.action(), cx, cy, alpha, row.lit(), row.lit() ? Ui.WHITE : Ui.LINE);
-            cx += cw + 4;
+            Chips.draw(g, row.key(), row.action(), x, y, alpha, row.lit(), row.lit() ? Ui.WHITE : Ui.LINE);
+            y += Chips.ROW_H + 2;
         }
     }
 
@@ -306,13 +291,15 @@ public final class PonderScreen extends BaseScreen {
     }
 
     private void drawControls(GuiGraphicsExtractor g, Lay l, int mx, int my, float inner) {
-        int y = l.ctlY, x = l.px + PAD;
+        // beside the buttons (which are a little taller) the controls stand on the same middle line
+        int y = l.oneRow ? l.ctlY + (Ui.FOOT_H - CTL_H) / 2 : l.ctlY, x = l.px + PAD + (l.oneRow ? SKIP_W + 8 : 0);
+        int right = l.px + l.pw - PAD - (l.oneRow ? TRY_W + 8 : 0);
         x = ctl(g, "restart", "restart", x, y, 20, mx, my, inner);
         x = ctl(g, "prev", "step_prev", x, y, 20, mx, my, inner);
         x = ctl(g, "play", player.playing() ? "pause" : "play", x, y, 20, mx, my, inner);
         x = ctl(g, "next", "step_next", x, y, 20, mx, my, inner);
         int speedW = 32;
-        int sx = x + 4, sw = l.px + l.pw - PAD - speedW - 4 - sx;
+        int sx = x + 4, sw = right - speedW - 4 - sx;
         boolean overScrub = Ui.inside(mx, my, sx, y, sw, CTL_H);
         rects.put("scrub", new int[]{sx, y, sw, CTL_H});
         Ui.slider(g, "pnd#scrub", sx, y + 4, sw, 8, player.time() / scene.duration, overScrub, scrubbing, snap.t);
@@ -321,7 +308,7 @@ public final class PonderScreen extends BaseScreen {
             int tx = sx + 3 + (int) Math.round((sw - 7) * scene.stepStart(i) / scene.duration);
             g.fill(tx, y + 14, tx + 1, y + 17, Ui.withAlpha(Ui.DIM, inner));
         }
-        int bx = l.px + l.pw - PAD - speedW;
+        int bx = right - speedW;
         rects.put("speed", new int[]{bx, y, speedW, CTL_H});
         Ui.button(g, "pnd#speed", bx, y, speedW, CTL_H, player.speed() > 0.75 ? "1x" : "0.5x", null, mx, my, down.equals("speed"), true);
     }
@@ -335,13 +322,14 @@ public final class PonderScreen extends BaseScreen {
     private void drawButtons(GuiGraphicsExtractor g, Lay l, int mx, int my, float inner) {
         int y = l.btnY;
         boolean first = mode == Mode.FIRST_USE;
-        int skipW = 56, tryW = 64;
+        int skipW = SKIP_W, tryW = TRY_W;
         int sx = l.px + PAD, tx = l.px + l.pw - PAD - tryW;
         rects.put("skip", new int[]{sx, y, skipW, Ui.FOOT_H});
         Ui.button(g, "pnd#skip", sx, y, skipW, Ui.FOOT_H, first ? "Skip" : "Close", null, mx, my, down.equals("skip"), true);
         boolean can = why.isEmpty();
         rects.put("try", new int[]{tx, y, tryW, Ui.FOOT_H});
         Ui.mainButton(g, "pnd#try", tx, y, tryW, Ui.FOOT_H, "Try it", null, mx, my, down.equals("try"), can);
+        if (l.oneRow) return;
         // between them: why Try it waits, or the switch that stops the lessons
         int mid0 = sx + skipW + 8, mid1 = tx - 8;
         if (!can) {
@@ -357,6 +345,21 @@ public final class PonderScreen extends BaseScreen {
             rects.put("never", new int[]{mid0, y, mid1 - mid0, Ui.FOOT_H});
             Ui.checkbox(g, "pnd#never", mid0, y + 5, on, over);
             Ui.text(g, Ui.fit("Don't show lessons again", mid1 - mid0 - 15), mid0 + 15, y + 6, Ui.withAlpha(over ? Ui.WHITE : Ui.DIM, inner));
+        }
+    }
+
+    /** On the wide panel, between the title and the step: why Try it waits, or the switch that stops the lessons. */
+    private void drawAside(GuiGraphicsExtractor g, Lay l, int x0, int x1, int mx, int my, float inner) {
+        if (!why.isEmpty()) {
+            String line = Ui.fit(why, x1 - x0);
+            Ui.right(g, line, x1, l.titleY + 4, Ui.withAlpha(Ui.WARN, inner));
+        } else if (mode == Mode.FIRST_USE) {
+            int w = Ui.font().width("Don't show lessons again") + 15, x = x1 - w;
+            if (x < x0) return;
+            boolean over = Ui.inside(mx, my, x, l.titleY, w, 16);
+            rects.put("never", new int[]{x, l.titleY, w, 16});
+            Ui.checkbox(g, "pnd#never", x, l.titleY + 3, !Settings.get().lessons, over);
+            Ui.text(g, "Don't show lessons again", x + 15, l.titleY + 4, Ui.withAlpha(over ? Ui.WHITE : Ui.DIM, inner));
         }
     }
 

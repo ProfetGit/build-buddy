@@ -16,31 +16,47 @@
  "stage": {
   "size": [
    11,
-   9,
+   10,
    11
   ],
   "focus": [
    5.5,
-   3.6,
+   2.5,
    5.5
+  ],
+  "frame": [
+   0.0,
+   0.12,
+   1.0,
+   1.0
   ]
  },
  "palette": {
-  "G": "minecraft:grass_block",
-  "D": "minecraft:dirt",
-  "c": "minecraft:cobblestone",
-  "m": "minecraft:mossy_cobblestone",
-  "p": "minecraft:oak_planks",
-  "l": "minecraft:oak_log",
-  "g": "minecraft:glass_pane[north=true,south=true]",
-  "h": "minecraft:glass_pane[east=true,west=true]",
-  "w": "minecraft:cobblestone_wall[up=true]",
-  "n": "minecraft:brick_stairs[facing=south]",
-  "s": "minecraft:brick_stairs[facing=north]",
-  "t": "minecraft:brick_slab[type=bottom]",
-  "u": "minecraft:bricks",
-  "b": "minecraft:oak_door[facing=south,half=lower]",
-  "B": "minecraft:oak_door[facing=south,half=upper]"
+  "a": "minecraft:grass_block",
+  "b": "minecraft:dirt_path",
+  "c": "minecraft:short_grass",
+  "d": "minecraft:oxeye_daisy",
+  "e": "minecraft:poppy",
+  "f": "minecraft:dandelion",
+  "g": "minecraft:cornflower",
+  "h": "minecraft:azure_bluet",
+  "i": "minecraft:stripped_spruce_log[axis=y]",
+  "j": "minecraft:stone_bricks",
+  "k": "minecraft:azalea_leaves[persistent=true]",
+  "l": "minecraft:flowering_azalea_leaves[persistent=true]",
+  "m": "minecraft:stone_brick_stairs[facing=north,half=bottom,shape=straight]",
+  "n": "minecraft:calcite",
+  "o": "minecraft:glass_pane[north=true,south=true]",
+  "p": "minecraft:warped_door[facing=north,half=lower,hinge=right]",
+  "q": "minecraft:glass_pane[east=true,west=true]",
+  "r": "minecraft:warped_door[facing=north,half=upper,hinge=right]",
+  "s": "minecraft:wall_torch[facing=south]",
+  "t": "minecraft:mangrove_stairs[facing=east,half=bottom,shape=straight]",
+  "u": "minecraft:mangrove_stairs[facing=west,half=bottom,shape=straight]",
+  "v": "minecraft:stripped_spruce_log[axis=x]",
+  "w": "minecraft:bricks",
+  "x": "minecraft:mangrove_slab[type=bottom]",
+  "y": "minecraft:brick_wall[up=true]"
  },
  "groups": [
   {
@@ -48,35 +64,47 @@
    "mode": "solid",
    "pos": [
     0,
-    0,
+    1,
     0
    ],
    "layers": [
     [
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD"
-    ],
+     "aaaaaaaaaaa",
+     "aaaaaaaaaaa",
+     "aaaaaaaaaaa",
+     "aaaaaaaaaaa",
+     "aaaaaaaaaaa",
+     "aaaaaaaaaaa",
+     "aaaaaaaaaaa",
+     "aaaaaaaaaaa",
+     "aaaaaaaaaaa",
+     "aaaaabaaaaa",
+     "aaaaabaaaaa"
+    ]
+   ],
+   "start": "full"
+  },
+  {
+   "id": "plants",
+   "mode": "solid",
+   "pos": [
+    0,
+    2,
+    0
+   ],
+   "layers": [
     [
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG"
+     ".c.......d.",
+     "e..........",
+     "..........c",
+     "...........",
+     "c..........",
+     "..........f",
+     "...........",
+     "...........",
+     "...........",
+     "g.........h",
+     ".c.....c.e."
     ]
    ],
    "start": "full"
@@ -85,52 +113,82 @@
    "id": "cottage",
    "mode": "solid",
    "pos": [
-    3,
     2,
-    3
+    2,
+    2
    ],
    "layers": [
     [
-     "cmccc",
-     "ccccm",
-     "mcccc",
-     "ccmcc",
-     "cccmc"
+     ".......",
+     ".ijjjik",
+     ".jjjjj.",
+     ".jjjjj.",
+     ".jjjjj.",
+     ".ijjji.",
+     ".l.m.k."
     ],
     [
-     "lpppl",
-     "p...p",
-     "g...g",
-     "p...p",
-     "lpbpl"
+     ".......",
+     ".innni.",
+     ".n...n.",
+     ".o...o.",
+     ".n...n.",
+     ".inpni.",
+     "......."
     ],
     [
-     "lphpl",
-     "p...p",
-     "p...p",
-     "p...p",
-     "lpBpl"
+     ".......",
+     ".inqni.",
+     ".n...n.",
+     ".o...o.",
+     ".n...n.",
+     ".iqrni.",
+     "....s.."
     ],
     [
-     "nnnnn",
-     "uuuuu",
-     "uuuuu",
-     "uuuuu",
-     "sssss"
+     "t.....u",
+     "tvvvvvu",
+     "tnnnnnu",
+     "tnnnnnu",
+     "tnnnnnu",
+     "tvvvvvu",
+     "......."
     ],
     [
-     ".....",
-     "nnnnc",
-     "uuuuu",
-     "sssss",
-     "....."
+     ".t...u.",
+     ".tnnnu.",
+     ".t...w.",
+     ".t...u.",
+     ".t...u.",
+     ".tnqnu.",
+     "......."
     ],
     [
-     ".....",
-     "....w",
-     "ttttt",
-     ".....",
-     "....."
+     "..t.u..",
+     "..tnu..",
+     "..t.uw.",
+     "..t.u..",
+     "..t.u..",
+     "..tnu..",
+     "......."
+    ],
+    [
+     "...x...",
+     "...x...",
+     "...x.w.",
+     "...x...",
+     "...x...",
+     "...x...",
+     "......."
+    ],
+    [
+     ".......",
+     ".......",
+     ".....y.",
+     ".......",
+     ".......",
+     ".......",
+     "......."
     ]
    ],
    "start": "full"
@@ -140,23 +198,32 @@
   "camera": [
    {
     "t": 0,
-    "yaw": 0.785,
-    "pitch": 0.55,
-    "zoom": 1.4,
+    "yaw": 0.7853981633974483,
+    "pitch": 0.5,
+    "zoom": 3.0,
+    "close": 0,
     "focus": [
      5.5,
-     3.8,
+     4.6,
      5.5
     ]
    },
    {
     "t": 8.5,
-    "yaw": 0.93,
+    "yaw": 0.9153981633974483,
     "ease": "inOut"
    },
    {
-    "t": 17,
-    "yaw": 0.785,
+    "t": 17.0,
+    "yaw": 0.7853981633974483,
+    "zoom": 3.0,
+    "close": 0,
+    "focus": [
+     5.5,
+     4.6,
+     5.5
+    ],
+    "pitch": 0.5,
     "ease": "inOut"
    }
   ],
@@ -164,7 +231,7 @@
    {
     "t": 0,
     "screen": [
-     0.85,
+     0.8,
      0.7
     ],
     "alpha": 0
@@ -175,101 +242,93 @@
     "ease": "out"
    },
    {
-    "t": 1.8,
+    "t": 1.6,
     "at": [
-     2.5,
+     1.5,
      2.0,
-     2.5
+     9.5
     ],
     "ease": "inOut"
    },
    {
-    "t": 2.2,
+    "t": 1.9,
     "down": true
    },
    {
-    "t": 2.38,
+    "t": 2.08,
     "down": false
    },
    {
-    "t": 4.6,
+    "t": 4.2,
     "at": [
-     8.5,
+     9.5,
      2.0,
-     8.5
+     1.5
     ],
     "ease": "inOut"
    },
    {
-    "t": 5.0,
+    "t": 4.5,
     "down": true
    },
    {
-    "t": 5.18,
+    "t": 4.68,
     "down": false
    },
    {
-    "t": 8.6,
-    "screen": [
-     0.85,
-     0.7
-    ],
-    "ease": "inOut"
-   },
-   {
-    "t": 9.4,
+    "t": 8.95,
     "at": [
-     1.1,
-     5.0,
+     0.0,
+     6.0,
      5.5
     ],
     "ease": "inOut"
    },
    {
-    "t": 9.6,
+    "t": 9.1,
     "down": true
    },
    {
-    "t": 10.5,
+    "t": 9.9,
+    "down": false
+   },
+   {
+    "t": 9.9,
     "at": [
-     2.1,
-     5.0,
+     1.0,
+     6.0,
      5.5
     ],
     "ease": "inOut"
    },
    {
-    "t": 10.6,
-    "down": false
-   },
-   {
-    "t": 10.9,
+    "t": 10.65,
     "at": [
      5.5,
-     5.0,
-     1.1
+     6.0,
+     11.0
     ],
     "ease": "inOut"
    },
    {
-    "t": 11.0,
+    "t": 10.8,
     "down": true
    },
    {
-    "t": 11.9,
+    "t": 11.6,
+    "down": false
+   },
+   {
+    "t": 11.6,
     "at": [
      5.5,
-     5.0,
-     2.1
+     6.0,
+     10.0
     ],
     "ease": "inOut"
    },
    {
-    "t": 11.95,
-    "down": false
-   },
-   {
-    "t": 12.6,
+    "t": 12.4,
     "alpha": 0,
     "ease": "inOut"
    }
@@ -278,24 +337,24 @@
  "captions": [
   {
    "t0": 0.0,
-   "t1": 4.2,
+   "t1": 2.9,
    "text": "Open Save and choose Select a box. Click one corner.",
    "title": "1  First corner"
   },
   {
-   "t0": 4.2,
-   "t1": 8.8,
+   "t0": 2.9,
+   "t1": 8.4,
    "text": "Click the opposite corner. Scroll raises or lowers the box.",
    "title": "2  Second corner"
   },
   {
-   "t0": 8.8,
-   "t1": 14.4,
+   "t0": 8.4,
+   "t1": 14.2,
    "text": "Drag a side in, or scroll to shrink the side you face, until the box holds just your build.",
    "title": "3  Fit it"
   },
   {
-   "t0": 14.4,
+   "t0": 14.2,
    "t1": 17.0,
    "text": "Right click to save it.",
    "title": "4  Save"
@@ -304,7 +363,7 @@
  "chips": [
   {
    "t0": 0.4,
-   "t1": 4.2,
+   "t1": 2.9,
    "rows": [
     [
      "Click",
@@ -313,23 +372,19 @@
     [
      "V",
      "Cancel"
-    ],
-    [
-     "J",
-     "How it works"
     ]
    ],
    "lit": [
     [
      0,
-     2.2,
-     2.6
+     1.9,
+     2.3
     ]
    ]
   },
   {
-   "t0": 4.2,
-   "t1": 8.8,
+   "t0": 2.9,
+   "t1": 8.4,
    "rows": [
     [
      "Click",
@@ -338,282 +393,446 @@
     [
      "Scroll",
      "Raise / lower it"
-    ],
-    [
-     "Right click",
-     "Back"
-    ],
-    [
-     "V",
-     "Cancel"
-    ],
-    [
-     "J",
-     "How it works"
     ]
    ],
    "lit": [
     [
      0,
-     5.0,
-     5.4
+     4.5,
+     4.9
     ],
     [
      1,
-     6.0,
-     7.4
+     5.4,
+     7.2
     ]
    ]
   },
   {
-   "t0": 8.8,
-   "t1": 14.4,
+   "t0": 8.4,
+   "t1": 14.2,
    "rows": [
     [
      "Drag",
-     "Move the west side"
+     "Move this side"
     ],
     [
      "Scroll",
      "Grow / shrink the box"
-    ],
-    [
-     "Right click",
-     "Save it..."
-    ],
-    [
-     "V",
-     "Cancel"
-    ],
-    [
-     "J",
-     "How it works"
     ]
    ],
    "lit": [
     [
      0,
-     9.6,
-     10.6
+     9.1,
+     10.0
     ],
     [
      0,
-     11.0,
-     12.0
+     10.8,
+     11.7
     ],
     [
      1,
-     12.5,
-     13.2
+     12.3,
+     13.1
+    ]
+   ]
+  },
+  {
+   "t0": 14.2,
+   "t1": 17.0,
+   "rows": [
+    [
+     "Right click",
+     "Save it..."
+    ]
+   ],
+   "lit": [
+    [
+     0,
+     14.4,
+     15.0
     ]
    ]
   }
  ],
  "overlays": [
   {
-   "type": "marker",
-   "t0": 2.2,
-   "t1": 5.0,
-   "at": [
-    2,
-    2,
-    2
-   ],
-   "beam": false,
-   "color": "cyan",
-   "fade": 0.1
-  },
-  {
    "type": "box",
-   "t0": 5.1,
+   "t0": 1.95,
    "t1": 14.6,
    "from": [
+    1,
     2,
-    2,
-    2
-   ],
-   "to": [
-    9,
-    3,
     9
    ],
-   "fade": 0.2,
+   "to": [
+    2,
+    3,
+    10
+   ],
+   "fade": 0.15,
    "keys": [
     {
-     "t": 5.1,
+     "t": 1.95,
      "from": [
+      1,
       2,
-      2,
-      2
-     ],
-     "to": [
-      9,
-      3,
       9
      ],
-     "ease": "step"
+     "to": [
+      2,
+      3,
+      10
+     ]
     },
     {
-     "t": 6.0,
+     "t": 2.4,
      "from": [
+      1,
       2,
-      2,
-      2
+      9
      ],
      "to": [
-      9,
+      2,
+      3,
+      10
+     ]
+    },
+    {
+     "t": 4.2,
+     "from": [
+      1,
+      2,
+      1
+     ],
+     "to": [
+      10,
+      3,
+      10
+     ],
+     "ease": "inOut"
+    },
+    {
+     "t": 5.4,
+     "from": [
+      1,
+      2,
+      1
+     ],
+     "to": [
+      10,
+      3,
+      10
+     ]
+    },
+    {
+     "t": 5.54,
+     "from": [
+      1,
+      2,
+      1
+     ],
+     "to": [
+      10,
       4,
-      9
+      10
      ],
-     "ease": "step"
+     "ease": "out"
     },
     {
-     "t": 6.3,
+     "t": 5.67,
      "from": [
+      1,
       2,
-      2,
-      2
+      1
      ],
      "to": [
-      9,
+      10,
+      4,
+      10
+     ]
+    },
+    {
+     "t": 5.81,
+     "from": [
+      1,
+      2,
+      1
+     ],
+     "to": [
+      10,
       5,
-      9
+      10
      ],
-     "ease": "step"
+     "ease": "out"
     },
     {
-     "t": 6.6,
+     "t": 5.94,
      "from": [
+      1,
       2,
-      2,
-      2
+      1
      ],
      "to": [
-      9,
+      10,
+      5,
+      10
+     ]
+    },
+    {
+     "t": 6.08,
+     "from": [
+      1,
+      2,
+      1
+     ],
+     "to": [
+      10,
       6,
-      9
+      10
      ],
-     "ease": "step"
+     "ease": "out"
     },
     {
-     "t": 6.9,
+     "t": 6.210000000000001,
      "from": [
+      1,
       2,
-      2,
-      2
+      1
      ],
      "to": [
-      9,
+      10,
+      6,
+      10
+     ]
+    },
+    {
+     "t": 6.3500000000000005,
+     "from": [
+      1,
+      2,
+      1
+     ],
+     "to": [
+      10,
       7,
-      9
+      10
      ],
-     "ease": "step"
+     "ease": "out"
     },
     {
-     "t": 7.2,
+     "t": 6.48,
      "from": [
+      1,
       2,
-      2,
-      2
+      1
      ],
      "to": [
-      9,
-      8,
-      9
-     ],
-     "ease": "step"
-    },
-    {
-     "t": 9.6,
-     "from": [
-      2,
-      2,
-      2
-     ],
-     "to": [
-      9,
-      8,
-      9
+      10,
+      7,
+      10
      ]
     },
     {
-     "t": 10.5,
+     "t": 6.62,
      "from": [
-      3,
+      1,
       2,
-      2
+      1
      ],
      "to": [
-      9,
+      10,
       8,
+      10
+     ],
+     "ease": "out"
+    },
+    {
+     "t": 6.75,
+     "from": [
+      1,
+      2,
+      1
+     ],
+     "to": [
+      10,
+      8,
+      10
+     ]
+    },
+    {
+     "t": 6.89,
+     "from": [
+      1,
+      2,
+      1
+     ],
+     "to": [
+      10,
+      9,
+      10
+     ],
+     "ease": "out"
+    },
+    {
+     "t": 7.0200000000000005,
+     "from": [
+      1,
+      2,
+      1
+     ],
+     "to": [
+      10,
+      9,
+      10
+     ]
+    },
+    {
+     "t": 7.16,
+     "from": [
+      1,
+      2,
+      1
+     ],
+     "to": [
+      10,
+      10,
+      10
+     ],
+     "ease": "out"
+    },
+    {
+     "t": 9.1,
+     "from": [
+      1,
+      2,
+      1
+     ],
+     "to": [
+      10,
+      10,
+      10
+     ]
+    },
+    {
+     "t": 9.9,
+     "from": [
+      2,
+      2,
+      1
+     ],
+     "to": [
+      10,
+      10,
+      10
+     ],
+     "ease": "inOut"
+    },
+    {
+     "t": 10.8,
+     "from": [
+      2,
+      2,
+      1
+     ],
+     "to": [
+      10,
+      10,
+      10
+     ]
+    },
+    {
+     "t": 11.6,
+     "from": [
+      2,
+      2,
+      1
+     ],
+     "to": [
+      10,
+      10,
       9
      ],
      "ease": "inOut"
     },
     {
-     "t": 11.0,
+     "t": 12.3,
      "from": [
-      3,
+      2,
+      2,
+      1
+     ],
+     "to": [
+      10,
+      10,
+      9
+     ]
+    },
+    {
+     "t": 12.45,
+     "from": [
+      2,
+      2,
+      1
+     ],
+     "to": [
+      9,
+      10,
+      9
+     ],
+     "ease": "out"
+    },
+    {
+     "t": 12.8,
+     "from": [
+      2,
+      2,
+      1
+     ],
+     "to": [
+      9,
+      10,
+      9
+     ]
+    },
+    {
+     "t": 12.95,
+     "from": [
+      2,
       2,
       2
      ],
      "to": [
       9,
-      8,
-      9
-     ]
-    },
-    {
-     "t": 11.9,
-     "from": [
-      3,
-      2,
-      3
-     ],
-     "to": [
-      9,
-      8,
+      10,
       9
      ],
-     "ease": "inOut"
-    },
-    {
-     "t": 12.5,
-     "from": [
-      3,
-      2,
-      3
-     ],
-     "to": [
-      8,
-      8,
-      9
-     ],
-     "ease": "step"
-    },
-    {
-     "t": 13.0,
-     "from": [
-      3,
-      2,
-      3
-     ],
-     "to": [
-      8,
-      8,
-      8
-     ],
-     "ease": "step"
+     "ease": "out"
     }
    ]
   },
   {
-   "type": "arrow",
-   "t0": 9.0,
-   "t1": 10.9,
+   "type": "label",
+   "t0": 7.4,
+   "t1": 8.6,
    "at": [
-    2,
-    5,
+    5.5,
+    10.9,
+    5.5
+   ],
+   "text": "8 layers tall",
+   "color": "cyan",
+   "fade": 0.2
+  },
+  {
+   "type": "arrow",
+   "t0": 8.6,
+   "t1": 10.3,
+   "at": [
+    1,
+    6,
     5.5
    ],
    "dir": "-x",
@@ -621,107 +840,96 @@
    "fade": 0.2,
    "keys": [
     {
-     "t": 9.0,
+     "t": 8.6,
      "at": [
-      2,
-      5,
+      1,
+      6,
       5.5
-     ]
+     ],
+     "hot": 0
     },
     {
-     "t": 9.6,
+     "t": 9.1,
      "at": [
-      2,
-      5,
+      1,
+      6,
       5.5
      ],
      "hot": 1
     },
     {
-     "t": 10.5,
+     "t": 9.9,
      "ease": "inOut",
      "at": [
-      3,
-      5,
+      2,
+      6,
       5.5
-     ]
+     ],
+     "hot": 1
     },
     {
-     "t": 10.8,
+     "t": 10.15,
      "hot": 0
     }
    ]
   },
   {
    "type": "arrow",
-   "t0": 10.9,
-   "t1": 12.2,
+   "t0": 10.3,
+   "t1": 12.1,
    "at": [
     5.5,
-    5,
-    2
+    6,
+    10
    ],
-   "dir": "-z",
+   "dir": "+z",
    "len": 1.9,
    "fade": 0.2,
    "keys": [
     {
-     "t": 10.9,
+     "t": 10.3,
      "at": [
       5.5,
-      5,
-      2
-     ]
+      6,
+      10
+     ],
+     "hot": 0
     },
     {
-     "t": 11.0,
+     "t": 10.8,
      "at": [
       5.5,
-      5,
-      2
+      6,
+      10
      ],
      "hot": 1
     },
     {
-     "t": 11.9,
+     "t": 11.6,
      "ease": "inOut",
      "at": [
       5.5,
-      5,
-      3
-     ]
+      6,
+      9
+     ],
+     "hot": 1
     },
     {
-     "t": 12.1,
+     "t": 11.85,
      "hot": 0
     }
    ]
   },
   {
    "type": "label",
-   "t0": 7.4,
-   "t1": 9.2,
-   "at": [
-    9,
-    5,
-    2
-   ],
-   "anchor": "right",
-   "text": "6 layers tall",
-   "color": "cyan",
-   "fade": 0.2
-  },
-  {
-   "type": "label",
-   "t0": 13.2,
+   "t0": 13.1,
    "t1": 14.6,
    "at": [
-    8,
-    5,
-    3
+    5.5,
+    10.9,
+    5.5
    ],
-   "anchor": "right",
-   "text": "5 x 6 x 5",
+   "text": "7 x 8 x 7",
    "color": "cyan",
    "fade": 0.2
   }
@@ -729,54 +937,105 @@
  "panels": [
   {
    "type": "save",
-   "t0": 14.8,
-   "t1": 16.6,
+   "t0": 14.7,
+   "t1": 16.7,
    "name": "My cottage",
    "typed": 10,
    "hot": 0,
    "tags": "house, wood",
-   "fade": 0.4
+   "rect": [
+    0.38,
+    0.08,
+    0.58,
+    0.84
+   ],
+   "fade": 0.3
   }
  ],
  "sounds": [
   {
-   "t": 2.2,
+   "t": 1.9,
    "name": "ui_press",
    "volume": 0.8
   },
   {
-   "t": 2.38,
+   "t": 2.08,
    "name": "ui_release",
    "volume": 0.7
   },
   {
-   "t": 5.0,
+   "t": 4.5,
    "name": "ui_press",
    "volume": 0.8
   },
   {
-   "t": 5.18,
+   "t": 4.68,
    "name": "ui_release",
    "volume": 0.7
   },
   {
-   "t": 9.6,
+   "t": 5.4,
+   "name": "wheel_tick",
+   "volume": 0.7
+  },
+  {
+   "t": 5.67,
+   "name": "wheel_tick",
+   "volume": 0.7
+  },
+  {
+   "t": 5.94,
+   "name": "wheel_tick",
+   "volume": 0.7
+  },
+  {
+   "t": 6.21,
+   "name": "wheel_tick",
+   "volume": 0.7
+  },
+  {
+   "t": 6.48,
+   "name": "wheel_tick",
+   "volume": 0.7
+  },
+  {
+   "t": 6.75,
+   "name": "wheel_tick",
+   "volume": 0.7
+  },
+  {
+   "t": 7.02,
+   "name": "wheel_tick",
+   "volume": 0.7
+  },
+  {
+   "t": 9.1,
    "name": "ui_press",
    "volume": 0.8
   },
   {
-   "t": 10.6,
+   "t": 9.9,
    "name": "ui_release",
    "volume": 0.7
   },
   {
-   "t": 11.0,
+   "t": 10.8,
    "name": "ui_press",
    "volume": 0.8
   },
   {
-   "t": 11.95,
+   "t": 11.6,
    "name": "ui_release",
+   "volume": 0.7
+  },
+  {
+   "t": 12.3,
+   "name": "wheel_tick",
+   "volume": 0.7
+  },
+  {
+   "t": 12.8,
+   "name": "wheel_tick",
    "volume": 0.7
   }
  ]

@@ -27,6 +27,14 @@ public final class PonderView {
     private record Shown(int[] abgr, int tw, int th, int ss, int res, Snapshot snap, StageRaster.Camera cam, List<StageRaster.TextMark> marks, Scene scene) {
     }
 
+    /** A smoothed picture that takes longer than this while the lesson plays is drawn without the smoothing. */
+    private static final double SLOW_MS = 30;
+    /** What a sample costs on this computer, measured as pictures are made; the first ones, before the code is warm, do not count. */
+    private static volatile double nsPerSample;
+    private static final java.util.concurrent.atomic.AtomicInteger MEASURED = new java.util.concurrent.atomic.AtomicInteger();
+    private static final int WARM = 30;
+
+    private boolean coarse;
     private final Minecraft mc;
     private final StageRaster raster = new StageRaster();
     private final AtomicBoolean busy = new AtomicBoolean();
@@ -49,20 +57,64 @@ public final class PonderView {
 
     /**
      * Draws the picture of a snapshot into a rectangle (GUI units). Asks the worker for a new picture when the snapshot or the size
-     * changed; draws the newest one that is ready meanwhile.
+     * changed; draws the newest one that is ready meanwhile. While the lesson is moving on a slow computer the edges go without
+     * smoothing, so it still runs smoothly; a still picture always gets it.
      */
-    public void draw(GuiGraphicsExtractor g, Scene scene, Snapshot snap, int x, int y, int w, int h) {
+    public void draw(GuiGraphicsExtractor g, Scene scene, Snapshot snap, boolean moving, int x, int y, int w, int h) {
+        warm(scene);
         int res = (int) Math.max(1, Math.round(mc.getWindow().getGuiScale()));
         int tw = Math.max(8, w * res), th = Math.max(8, h * res);
-        int ss = (long) tw * th * 4 > MAX_SAMPLES ? 1 : 2;
+        long samples = (long) tw * th * 4;
+        double ms = nsPerSample * samples / 1e6;
+        coarse = coarse ? ms > SLOW_MS * 0.6 : ms > SLOW_MS;
+        int ss = samples > MAX_SAMPLES || moving && coarse ? 1 : 2;
         Request req = new Request(scene, snap, tw, th, ss, res);
         Request prev = last;
-        if (prev == null || prev.scene != scene || prev.snap.t != snap.t || prev.tw != tw || prev.th != th || prev.res != res) request(req);
+        if (prev == null || prev.scene != scene || prev.snap.t != snap.t || prev.tw != tw || prev.th != th || prev.res != res || prev.ss != ss) request(req);
         Shown sh = shown;
         drawnFrames++;
         if (sh == null) return;
         if (seq != uploadedSeq) upload(sh);
         if (texture != null) texture.draw(g, x, y, w, h, texW, texH);
+    }
+
+    /** A small picture of one group of the lesson: the samples when the worker is done, then its texture. */
+    private static final class Portrait {
+        volatile int @Nullable [] abgr;
+        @Nullable GuiTex tex;
+    }
+
+    private static final int PORTRAIT = 128;
+    private final java.util.Map<String, Portrait> portraits = new java.util.HashMap<>();
+
+    /** Draws the picture of a group ("ghost", "card1"...) in a square; false while it is not made yet, or when the lesson has no such group. */
+    boolean portrait(GuiGraphicsExtractor g, Scene scene, String group, int x, int y, int size) {
+        Scene.Group gr = scene.group(group);
+        if (gr == null) return false;
+        Portrait p = portraits.get(group);
+        if (p == null) {
+            Portrait made = new Portrait();
+            portraits.put(group, made);
+            Util.backgroundExecutor().execute(() -> {
+                try {
+                    int[] px = new StageRaster().portrait(scene, gr, PonderLooks.INSTANCE, PORTRAIT * 3);
+                    made.abgr = resolve(new PreviewRaster.Frame(PORTRAIT * 3, PORTRAIT * 3, px, new int[0]), 3, PORTRAIT, PORTRAIT);
+                } catch (RuntimeException e) {
+                    BuildBuddy.LOG.error("A lesson's small picture could not be drawn", e);
+                }
+            });
+            return false;
+        }
+        if (p.tex == null) {
+            int[] px = p.abgr;
+            if (px == null) return false;
+            NativeImage img = new NativeImage(PORTRAIT, PORTRAIT, true);
+            p.tex = new GuiTex(Identifier.fromNamespaceAndPath(BuildBuddy.MOD_ID, "ponder/card" + System.nanoTime()), "Build Buddy lesson card", img, true, false);
+            GuiTex.fill(img, px, PORTRAIT, PORTRAIT);
+            p.tex.upload();
+        }
+        p.tex.draw(g, x, y, size, size, PORTRAIT, PORTRAIT);
+        return true;
     }
 
     /** The snapshot the picture on screen was made from (null before the first one is ready). */
@@ -108,6 +160,26 @@ public final class PonderView {
 
     // ---- the worker
 
+    private static final java.util.Set<String> WARMED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /**
+     * The first time a lesson opens, tiny pictures from all over it are drawn beside the real ones and thrown away. Java makes code fast
+     * only after it has run a lot, and each kind of thing a lesson shows is code of its own, so without this the first seconds stutter.
+     */
+    private static void warm(Scene scene) {
+        if (!WARMED.add(scene.id)) return;
+        Util.backgroundExecutor().execute(() -> {
+            StageRaster r = new StageRaster();
+            for (int i = 0; i < 90; i++) {
+                try {
+                    r.render(scene, Evaluator.at(scene, scene.duration * (i * 7 % 90) / 90), PonderLooks.INSTANCE, 256, 144, 1);
+                } catch (RuntimeException e) {
+                    return;
+                }
+            }
+        });
+    }
+
     private void request(Request req) {
         wanted = req;
         last = req;
@@ -127,7 +199,12 @@ public final class PonderView {
                 shown = new Shown(out, r.tw, r.th, r.ss, r.res, r.snap, raster.lastCamera(), marks, r.scene);
                 seq++;
                 rendered++;
-                renderNs += System.nanoTime() - t0;
+                long took = System.nanoTime() - t0;
+                renderNs += took;
+                int n = MEASURED.incrementAndGet();
+                double per = took / (double) ((long) w * h);
+                if (n == WARM) nsPerSample = per;
+                else if (n > WARM) nsPerSample += (per - nsPerSample) * 0.06;
             } catch (RuntimeException e) {
                 BuildBuddy.LOG.error("A lesson picture could not be drawn", e);
             } finally {
@@ -169,5 +246,7 @@ public final class PonderView {
     public void close() {
         if (texture != null) texture.close();
         texture = null;
+        for (Portrait p : portraits.values()) if (p.tex != null) p.tex.close();
+        portraits.clear();
     }
 }

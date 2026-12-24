@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.99
+
+- The "How it works" lessons are made again from start to end, with a new cottage in all nine.
+- Their pictures have sunlight, soft shadows and a glow from the torch, and stand on blueprint paper.
+- The picture is larger: the buttons are in one row, and the key hints stand inside the picture.
+- Each step shows only the keys it is about. The camera goes in close where a block is wrong.
+- The Library and Save screens in the lessons show real pictures of the builds.
+
 ## 0.0.98
 
 - Now for Minecraft 26.4.1, 26.3, 1.21.1 and 1.20.1, on Fabric, NeoForge and Forge, and on Quilt up to 26.3. (NeoForge players on 1.20.1 use the Forge file. Quilt itself is not ready for 26.4.1 yet.)

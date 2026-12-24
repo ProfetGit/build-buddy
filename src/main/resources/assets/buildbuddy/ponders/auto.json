@@ -18,31 +18,41 @@
  "stage": {
   "size": [
    11,
-   9,
+   10,
    11
   ],
   "focus": [
    5.5,
-   3.4,
+   2.5,
    5.5
   ]
  },
  "palette": {
-  "G": "minecraft:grass_block",
-  "D": "minecraft:dirt",
-  "c": "minecraft:cobblestone",
-  "m": "minecraft:mossy_cobblestone",
-  "p": "minecraft:oak_planks",
-  "l": "minecraft:oak_log",
-  "g": "minecraft:glass_pane[north=true,south=true]",
-  "h": "minecraft:glass_pane[east=true,west=true]",
-  "w": "minecraft:cobblestone_wall[up=true]",
-  "n": "minecraft:brick_stairs[facing=south]",
-  "s": "minecraft:brick_stairs[facing=north]",
-  "t": "minecraft:brick_slab[type=bottom]",
-  "u": "minecraft:bricks",
-  "b": "minecraft:oak_door[facing=south,half=lower]",
-  "B": "minecraft:oak_door[facing=south,half=upper]"
+  "a": "minecraft:grass_block",
+  "b": "minecraft:dirt_path",
+  "c": "minecraft:short_grass",
+  "d": "minecraft:oxeye_daisy",
+  "e": "minecraft:poppy",
+  "f": "minecraft:dandelion",
+  "g": "minecraft:cornflower",
+  "h": "minecraft:azure_bluet",
+  "i": "minecraft:stripped_spruce_log[axis=y]",
+  "j": "minecraft:stone_bricks",
+  "k": "minecraft:azalea_leaves[persistent=true]",
+  "l": "minecraft:flowering_azalea_leaves[persistent=true]",
+  "m": "minecraft:stone_brick_stairs[facing=north,half=bottom,shape=straight]",
+  "n": "minecraft:calcite",
+  "o": "minecraft:glass_pane[north=true,south=true]",
+  "p": "minecraft:warped_door[facing=north,half=lower,hinge=right]",
+  "q": "minecraft:glass_pane[east=true,west=true]",
+  "r": "minecraft:warped_door[facing=north,half=upper,hinge=right]",
+  "s": "minecraft:wall_torch[facing=south]",
+  "t": "minecraft:mangrove_stairs[facing=east,half=bottom,shape=straight]",
+  "u": "minecraft:mangrove_stairs[facing=west,half=bottom,shape=straight]",
+  "v": "minecraft:stripped_spruce_log[axis=x]",
+  "w": "minecraft:bricks",
+  "x": "minecraft:mangrove_slab[type=bottom]",
+  "y": "minecraft:brick_wall[up=true]"
  },
  "groups": [
   {
@@ -50,35 +60,47 @@
    "mode": "solid",
    "pos": [
     0,
-    0,
+    1,
     0
    ],
    "layers": [
     [
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD",
-     "DDDDDDDDDDD"
-    ],
+     "aaaaaaaaaaa",
+     "aaaaaaaaaaa",
+     "aaaaaaaaaaa",
+     "aaaaaaaaaaa",
+     "aaaaaaaaaaa",
+     "aaaaaaaaaaa",
+     "aaaaaaaaaaa",
+     "aaaaaaaaaaa",
+     "aaaaaaaaaaa",
+     "aaaaabaaaaa",
+     "aaaaabaaaaa"
+    ]
+   ],
+   "start": "full"
+  },
+  {
+   "id": "plants",
+   "mode": "solid",
+   "pos": [
+    0,
+    2,
+    0
+   ],
+   "layers": [
     [
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG",
-     "GGGGGGGGGGG"
+     ".c.......d.",
+     "e..........",
+     "..........c",
+     "...........",
+     "c..........",
+     "..........f",
+     "...........",
+     "...........",
+     "...........",
+     "g.........h",
+     ".c.....c.e."
     ]
    ],
    "start": "full"
@@ -87,52 +109,82 @@
    "id": "ghost",
    "mode": "ghost",
    "pos": [
-    3,
     2,
-    3
+    2,
+    2
    ],
    "layers": [
     [
-     "cmccc",
-     "ccccm",
-     "mcccc",
-     "ccmcc",
-     "cccmc"
+     ".......",
+     ".ijjjik",
+     ".jjjjj.",
+     ".jjjjj.",
+     ".jjjjj.",
+     ".ijjji.",
+     ".l.m.k."
     ],
     [
-     "lpppl",
-     "p...p",
-     "g...g",
-     "p...p",
-     "lpbpl"
+     ".......",
+     ".innni.",
+     ".n...n.",
+     ".o...o.",
+     ".n...n.",
+     ".inpni.",
+     "......."
     ],
     [
-     "lphpl",
-     "p...p",
-     "p...p",
-     "p...p",
-     "lpBpl"
+     ".......",
+     ".inqni.",
+     ".n...n.",
+     ".o...o.",
+     ".n...n.",
+     ".iqrni.",
+     "....s.."
     ],
     [
-     "nnnnn",
-     "uuuuu",
-     "uuuuu",
-     "uuuuu",
-     "sssss"
+     "t.....u",
+     "tvvvvvu",
+     "tnnnnnu",
+     "tnnnnnu",
+     "tnnnnnu",
+     "tvvvvvu",
+     "......."
     ],
     [
-     ".....",
-     "nnnnc",
-     "uuuuu",
-     "sssss",
-     "....."
+     ".t...u.",
+     ".tnnnu.",
+     ".t...w.",
+     ".t...u.",
+     ".t...u.",
+     ".tnqnu.",
+     "......."
     ],
     [
-     ".....",
-     "....w",
-     "ttttt",
-     ".....",
-     "....."
+     "..t.u..",
+     "..tnu..",
+     "..t.uw.",
+     "..t.u..",
+     "..t.u..",
+     "..tnu..",
+     "......."
+    ],
+    [
+     "...x...",
+     "...x...",
+     "...x.w.",
+     "...x...",
+     "...x...",
+     "...x...",
+     "......."
+    ],
+    [
+     ".......",
+     ".......",
+     ".....y.",
+     ".......",
+     ".......",
+     ".......",
+     "......."
     ]
    ],
    "start": "full",
@@ -144,52 +196,82 @@
    "id": "real",
    "mode": "solid",
    "pos": [
-    3,
     2,
-    3
+    2,
+    2
    ],
    "layers": [
     [
-     "cmccc",
-     "ccccm",
-     "mcccc",
-     "ccmcc",
-     "cccmc"
+     ".......",
+     ".ijjjik",
+     ".jjjjj.",
+     ".jjjjj.",
+     ".jjjjj.",
+     ".ijjji.",
+     ".l.m.k."
     ],
     [
-     "lpppl",
-     "p...p",
-     "g...g",
-     "p...p",
-     "lpbpl"
+     ".......",
+     ".innni.",
+     ".n...n.",
+     ".o...o.",
+     ".n...n.",
+     ".inpni.",
+     "......."
     ],
     [
-     "lphpl",
-     "p...p",
-     "p...p",
-     "p...p",
-     "lpBpl"
+     ".......",
+     ".inqni.",
+     ".n...n.",
+     ".o...o.",
+     ".n...n.",
+     ".iqrni.",
+     "....s.."
     ],
     [
-     "nnnnn",
-     "uuuuu",
-     "uuuuu",
-     "uuuuu",
-     "sssss"
+     "t.....u",
+     "tvvvvvu",
+     "tnnnnnu",
+     "tnnnnnu",
+     "tnnnnnu",
+     "tvvvvvu",
+     "......."
     ],
     [
-     ".....",
-     "nnnnc",
-     "uuuuu",
-     "sssss",
-     "....."
+     ".t...u.",
+     ".tnnnu.",
+     ".t...w.",
+     ".t...u.",
+     ".t...u.",
+     ".tnqnu.",
+     "......."
     ],
     [
-     ".....",
-     "....w",
-     "ttttt",
-     ".....",
-     "....."
+     "..t.u..",
+     "..tnu..",
+     "..t.uw.",
+     "..t.u..",
+     "..t.u..",
+     "..tnu..",
+     "......."
+    ],
+    [
+     "...x...",
+     "...x...",
+     "...x.w.",
+     "...x...",
+     "...x...",
+     "...x...",
+     "......."
+    ],
+    [
+     ".......",
+     ".......",
+     ".....y.",
+     ".......",
+     ".......",
+     ".......",
+     "......."
     ]
    ],
    "start": "empty"
@@ -197,93 +279,1338 @@
  ],
  "ops": [
   {
-   "t": 1.6,
+   "t": 1.5,
    "group": "real",
    "do": "reveal",
    "anim": "pop",
    "cells": [
     [
-     0,
-     0,
-     0
-    ],
-    [
      1,
      0,
-     0
+     5
     ],
     [
      2,
      0,
-     0
+     5
     ],
     [
      3,
      0,
-     0
+     5
     ],
     [
      4,
      0,
-     0
+     5
+    ],
+    [
+     5,
+     0,
+     5
+    ],
+    [
+     5,
+     0,
+     4
     ],
     [
      4,
      0,
-     1
+     4
     ],
     [
      3,
      0,
-     1
+     4
     ],
     [
      2,
      0,
-     1
+     4
     ],
     [
      1,
      0,
-     1
-    ],
-    [
-     0,
-     0,
-     1
-    ],
-    [
-     0,
-     0,
-     2
+     4
     ],
     [
      1,
      0,
-     2
+     3
     ],
     [
      2,
      0,
-     2
+     3
     ],
     [
      3,
      0,
-     2
+     3
     ],
+    [
+     4,
+     0,
+     3
+    ],
+    [
+     5,
+     0,
+     3
+    ]
+   ],
+   "dur": 0.2,
+   "stagger": 0.19,
+   "order": "given"
+  },
+  {
+   "t": 5.9,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     6,
+     0,
+     1
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 5.9536,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     5,
+     0,
+     1
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 6.0072,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     5,
+     0,
+     2
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 6.0608,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     4,
+     0,
+     1
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 6.1144,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
     [
      4,
      0,
      2
     ]
    ],
-   "dur": 0.15,
-   "stagger": 0.2,
+   "dur": 0.3,
    "order": "given"
   },
   {
-   "t": 7.0,
+   "t": 6.168,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     3,
+     0,
+     1
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 6.2216,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     3,
+     0,
+     2
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 6.2752,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     5,
+     1,
+     1
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 6.3288,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     5,
+     1,
+     2
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 6.3824,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     5,
+     1,
+     3
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 6.436,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     5,
+     0,
+     6
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 6.4896,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     5,
+     1,
+     4
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 6.5432,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     4,
+     1,
+     1
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 6.5968,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     5,
+     1,
+     5
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 6.6504,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     4,
+     1,
+     5
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 6.704,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     3,
+     1,
+     1
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 6.7576,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     5,
+     2,
+     3
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 6.8112,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     3,
+     1,
+     5
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 6.8648,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     5,
+     2,
+     2
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 6.9184,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     5,
+     2,
+     4
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 6.972,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     5,
+     2,
+     5
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 7.0256,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     5,
+     2,
+     1
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 7.0792,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     4,
+     2,
+     5
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 7.1328,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     3,
+     0,
+     6
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 7.1864,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     4,
+     2,
+     6
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 7.24,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     3,
+     2,
+     5
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 7.2936,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     4,
+     2,
+     1
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 7.3472,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     6,
+     3,
+     4
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 7.4008,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     6,
+     3,
+     5
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 7.4544,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     6,
+     3,
+     3
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 7.508,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     5,
+     3,
+     5
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 7.5616,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     5,
+     3,
+     4
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 7.6152,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     5,
+     3,
+     3
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 7.6688,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     4,
+     3,
+     5
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 7.7224,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     4,
+     3,
+     4
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 7.776,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     6,
+     3,
+     2
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 7.8296,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     4,
+     3,
+     3
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 7.8832,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     3,
+     3,
+     5
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 7.9368,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     5,
+     3,
+     2
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 7.9904,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     3,
+     3,
+     4
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 8.044,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     5,
+     4,
+     5
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 8.0976,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     5,
+     4,
+     4
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 8.1512,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     4,
+     4,
+     5
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 8.2048,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     5,
+     4,
+     3
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 8.2584,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     3,
+     4,
+     5
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 8.312,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     4,
+     5,
+     5
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 8.3656,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     4,
+     5,
+     4
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 8.4192,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     3,
+     5,
+     5
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 8.4728,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     3,
+     6,
+     5
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 8.6872,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     3,
+     6,
+     4
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 8.7944,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     2,
+     1,
+     5
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 8.848,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     2,
+     2,
+     5
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 8.9016,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     2,
+     3,
+     5
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 8.9552,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     1,
+     0,
+     6
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 9.0088,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     2,
+     3,
+     4
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 9.0624,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     2,
+     4,
+     5
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 9.116,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     1,
+     1,
+     5
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 9.1696,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     1,
+     2,
+     5
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 9.2232,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     1,
+     3,
+     5
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 9.2768,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     3,
+     3,
+     3
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 9.3304,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     1,
+     4,
+     5
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 9.384,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     1,
+     1,
+     4
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 9.4376,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     1,
+     2,
+     4
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 9.4912,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     1,
+     3,
+     4
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 9.5448,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     0,
+     3,
+     5
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 9.5984,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     2,
+     3,
+     3
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 9.652,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     1,
+     4,
+     4
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 9.7056,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     0,
+     3,
+     4
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 9.7592,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     2,
+     5,
+     5
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 9.8128,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     1,
+     1,
+     3
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 9.8664,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 9.92,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     1,
+     3,
+     3
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 9.9736,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     1,
+     4,
+     3
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 10.0272,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     2,
+     5,
+     4
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 10.0808,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     2,
+     5,
+     3
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 10.1344,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     0,
+     3,
+     3
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 10.188,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     4,
+     5,
+     3
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 10.2416,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     3,
+     6,
+     3
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 11.5816,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     0,
+     3,
+     2
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 11.7424,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     1,
+     0,
+     2
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 11.796,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     1,
+     1,
+     2
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 11.8496,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     1,
+     2,
+     2
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 11.9032,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     1,
+     3,
+     2
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 11.9568,
    "group": "real",
    "do": "reveal",
    "anim": "drop",
@@ -291,204 +1618,104 @@
     [
      2,
      0,
-     4
-    ],
-    [
-     1,
-     0,
-     4
-    ],
-    [
-     3,
-     0,
-     4
-    ],
-    [
-     0,
-     0,
-     4
-    ],
-    [
-     4,
-     0,
-     4
-    ],
-    [
-     2,
-     0,
-     3
-    ],
-    [
-     1,
-     0,
-     3
-    ],
-    [
-     3,
-     0,
-     3
-    ],
-    [
-     0,
-     0,
-     3
-    ],
-    [
-     4,
-     0,
-     3
-    ],
-    [
-     2,
-     1,
-     4
-    ],
-    [
-     1,
-     1,
-     4
-    ],
-    [
-     3,
-     1,
-     4
-    ],
-    [
-     0,
-     1,
-     4
-    ],
-    [
-     4,
-     1,
-     4
-    ],
-    [
-     0,
-     1,
-     3
-    ],
-    [
-     4,
-     1,
-     3
-    ],
-    [
-     2,
-     2,
-     4
-    ],
-    [
-     1,
-     2,
-     4
-    ],
-    [
-     3,
-     2,
-     4
-    ],
-    [
-     0,
-     2,
-     4
-    ],
-    [
-     4,
-     2,
-     4
-    ],
-    [
-     0,
-     2,
-     3
-    ],
-    [
-     4,
-     2,
-     3
-    ],
-    [
-     2,
-     3,
-     4
-    ],
-    [
-     1,
-     3,
-     4
-    ],
-    [
-     3,
-     3,
-     4
-    ],
-    [
-     0,
-     3,
-     4
-    ],
-    [
-     4,
-     3,
-     4
-    ],
-    [
-     2,
-     3,
-     3
-    ],
-    [
-     1,
-     3,
-     3
-    ],
-    [
-     3,
-     3,
-     3
-    ],
-    [
-     0,
-     3,
-     3
-    ],
-    [
-     4,
-     3,
-     3
-    ],
-    [
-     2,
-     4,
-     3
-    ],
-    [
-     1,
-     4,
-     3
-    ],
-    [
-     3,
-     4,
-     3
-    ],
-    [
-     0,
-     4,
-     3
-    ],
-    [
-     4,
-     4,
-     3
+     2
     ]
    ],
-   "stagger": 0.04,
+   "dur": 0.3,
    "order": "given"
   },
   {
-   "t": 11.6,
+   "t": 12.0104,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     1,
+     0,
+     1
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 12.064,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     1,
+     1,
+     1
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 12.1176,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     1,
+     2,
+     1
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 12.1712,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     0,
+     3,
+     1
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 12.2248,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     2,
+     3,
+     2
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 12.2784,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     2,
+     0,
+     1
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 12.332,
    "group": "real",
    "do": "reveal",
    "anim": "drop",
@@ -496,282 +1723,422 @@
     [
      2,
      1,
-     0
-    ],
-    [
-     1,
-     1,
-     0
-    ],
-    [
-     3,
-     1,
-     0
-    ],
-    [
-     0,
-     1,
-     0
-    ],
-    [
-     4,
-     1,
-     0
-    ],
-    [
-     0,
-     1,
      1
-    ],
-    [
-     4,
-     1,
-     1
-    ],
-    [
-     0,
-     1,
-     2
-    ],
-    [
-     4,
-     1,
-     2
-    ],
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 12.3856,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
     [
      2,
-     2,
-     0
-    ],
-    [
-     1,
-     2,
-     0
-    ],
-    [
-     3,
-     2,
-     0
-    ],
-    [
-     0,
-     2,
-     0
-    ],
-    [
-     4,
-     2,
-     0
-    ],
-    [
-     0,
      2,
      1
-    ],
-    [
-     4,
-     2,
-     1
-    ],
-    [
-     0,
-     2,
-     2
-    ],
-    [
-     4,
-     2,
-     2
-    ],
-    [
-     2,
-     3,
-     0
-    ],
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 12.4392,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
     [
      1,
      3,
-     0
-    ],
-    [
-     3,
-     3,
-     0
-    ],
+     1
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 12.4928,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
     [
      0,
      3,
      0
-    ],
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 12.5464,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
     [
-     4,
+     2,
      3,
+     1
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 12.6,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     3,
+     3,
+     2
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 12.6536,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     3,
+     2,
+     1
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 12.7072,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     3,
+     3,
+     1
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 12.7608,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     1,
+     4,
+     2
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 12.8144,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     1,
+     4,
+     1
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 12.868,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     1,
+     4,
      0
-    ],
-    [
-     2,
-     3,
-     1
-    ],
-    [
-     1,
-     3,
-     1
-    ],
-    [
-     3,
-     3,
-     1
-    ],
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     4,
-     3,
-     1
-    ],
-    [
-     2,
-     3,
-     2
-    ],
-    [
-     1,
-     3,
-     2
-    ],
-    [
-     3,
-     3,
-     2
-    ],
-    [
-     0,
-     3,
-     2
-    ],
-    [
-     4,
-     3,
-     2
-    ],
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 12.9216,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
     [
      2,
      4,
      1
-    ],
-    [
-     1,
-     4,
-     1
-    ],
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 12.9752,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
     [
      3,
      4,
      1
-    ],
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     4,
-     4,
-     1
-    ],
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 13.0288,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
     [
      2,
-     4,
-     2
-    ],
-    [
-     1,
-     4,
-     2
-    ],
-    [
-     3,
-     4,
-     2
-    ],
-    [
-     0,
-     4,
-     2
-    ],
-    [
-     4,
-     4,
-     2
-    ],
-    [
-     4,
-     5,
-     1
-    ],
-    [
-     2,
-     5,
-     2
-    ],
-    [
-     1,
-     5,
-     2
-    ],
-    [
-     3,
-     5,
-     2
-    ],
-    [
-     0,
-     5,
-     2
-    ],
-    [
-     4,
      5,
      2
     ]
    ],
-   "stagger": 0.04,
+   "dur": 0.3,
    "order": "given"
   },
   {
-   "t": 20.3,
+   "t": 13.0824,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     2,
+     5,
+     1
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 13.136,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     2,
+     5,
+     0
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 13.1896,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     3,
+     5,
+     1
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 13.2432,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     3,
+     6,
+     2
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 13.2968,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     3,
+     6,
+     1
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 13.3504,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     3,
+     6,
+     0
+    ]
+   ],
+   "dur": 0.3,
+   "order": "given"
+  },
+  {
+   "t": 13.6184,
+   "group": "real",
+   "do": "reveal",
+   "anim": "drop",
+   "cells": [
+    [
+     4,
+     3,
+     2
+    ],
+    [
+     4,
+     3,
+     1
+    ],
+    [
+     5,
+     3,
+     1
+    ],
+    [
+     6,
+     3,
+     1
+    ],
+    [
+     6,
+     3,
+     0
+    ],
+    [
+     5,
+     4,
+     2
+    ],
+    [
+     4,
+     4,
+     1
+    ],
+    [
+     5,
+     4,
+     1
+    ],
+    [
+     5,
+     4,
+     0
+    ],
+    [
+     4,
+     5,
+     2
+    ],
+    [
+     5,
+     5,
+     2
+    ],
+    [
+     4,
+     5,
+     1
+    ],
+    [
+     4,
+     5,
+     0
+    ],
+    [
+     5,
+     6,
+     2
+    ],
+    [
+     5,
+     7,
+     2
+    ]
+   ],
+   "dur": 0.36,
+   "stagger": 0.02,
+   "order": "given"
+  },
+  {
+   "t": 20.2,
    "group": "real",
    "do": "clear",
    "anim": "fade",
    "all": true,
-   "dur": 0.6
+   "dur": 0.5
   }
  ],
  "tracks": {
   "camera": [
    {
     "t": 0,
-    "yaw": 0.785,
-    "pitch": 0.55,
-    "zoom": 1.65,
+    "yaw": 0.7853981633974483,
+    "pitch": 0.5,
+    "zoom": 3.0,
+    "close": 0,
     "focus": [
      5.5,
-     3.4,
+     4.6,
      5.5
     ]
    },
    {
-    "t": 10,
-    "yaw": 0.95,
+    "t": 10.5,
+    "yaw": 0.9153981633974483,
     "ease": "inOut"
    },
    {
-    "t": 21,
-    "yaw": 0.785,
+    "t": 21.0,
+    "yaw": 0.7853981633974483,
+    "zoom": 3.0,
+    "close": 0,
+    "focus": [
+     5.5,
+     4.6,
+     5.5
+    ],
+    "pitch": 0.5,
     "ease": "inOut"
    }
   ],
@@ -779,7 +2146,7 @@
    {
     "t": 0,
     "screen": [
-     0.8,
+     0.72,
      0.6
     ],
     "alpha": 0
@@ -790,98 +2157,109 @@
     "ease": "out"
    },
    {
-    "t": 1.6,
+    "t": 1.5,
     "at": [
      3.5,
      3.0,
-     3.5
+     7.5
     ],
     "down": true,
     "ease": "inOut"
    },
    {
-    "t": 1.8,
+    "t": 1.69,
     "at": [
      4.5,
      3.0,
-     3.5
+     7.5
     ],
     "down": true,
     "alpha": 1,
     "ease": "linear"
    },
    {
-    "t": 2.0,
+    "t": 1.88,
     "at": [
      5.5,
      3.0,
-     3.5
+     7.5
     ],
     "down": true,
     "alpha": 1,
     "ease": "linear"
    },
    {
-    "t": 2.2,
+    "t": 2.07,
     "at": [
      6.5,
      3.0,
-     3.5
+     7.5
     ],
     "down": true,
     "alpha": 1,
     "ease": "linear"
    },
    {
-    "t": 2.4,
+    "t": 2.26,
     "at": [
      7.5,
      3.0,
-     3.5
+     7.5
     ],
     "down": true,
     "alpha": 1,
     "ease": "linear"
    },
    {
-    "t": 2.6,
+    "t": 2.45,
     "at": [
      7.5,
      3.0,
-     4.5
+     6.5
     ],
     "down": true,
     "alpha": 1,
     "ease": "linear"
    },
    {
-    "t": 2.8,
+    "t": 2.64,
     "at": [
      6.5,
      3.0,
-     4.5
+     6.5
     ],
     "down": true,
     "alpha": 1,
     "ease": "linear"
    },
    {
-    "t": 3.0,
+    "t": 2.83,
     "at": [
      5.5,
      3.0,
-     4.5
+     6.5
     ],
     "down": true,
     "alpha": 1,
     "ease": "linear"
    },
    {
-    "t": 3.2,
+    "t": 3.02,
     "at": [
      4.5,
      3.0,
-     4.5
+     6.5
+    ],
+    "down": true,
+    "alpha": 1,
+    "ease": "linear"
+   },
+   {
+    "t": 3.21,
+    "at": [
+     3.5,
+     3.0,
+     6.5
     ],
     "down": true,
     "alpha": 1,
@@ -892,17 +2270,6 @@
     "at": [
      3.5,
      3.0,
-     4.5
-    ],
-    "down": true,
-    "alpha": 1,
-    "ease": "linear"
-   },
-   {
-    "t": 3.6,
-    "at": [
-     3.5,
-     3.0,
      5.5
     ],
     "down": true,
@@ -910,7 +2277,7 @@
     "ease": "linear"
    },
    {
-    "t": 3.8,
+    "t": 3.59,
     "at": [
      4.5,
      3.0,
@@ -921,7 +2288,7 @@
     "ease": "linear"
    },
    {
-    "t": 4.0,
+    "t": 3.78,
     "at": [
      5.5,
      3.0,
@@ -932,7 +2299,7 @@
     "ease": "linear"
    },
    {
-    "t": 4.2,
+    "t": 3.97,
     "at": [
      6.5,
      3.0,
@@ -943,7 +2310,7 @@
     "ease": "linear"
    },
    {
-    "t": 4.4,
+    "t": 4.16,
     "at": [
      7.5,
      3.0,
@@ -954,16 +2321,16 @@
     "ease": "linear"
    },
    {
-    "t": 4.6,
+    "t": 4.35,
     "down": false
    },
    {
-    "t": 5.2,
+    "t": 4.85,
     "alpha": 0,
     "ease": "inOut"
    },
    {
-    "t": 16.4,
+    "t": 16.9,
     "screen": [
      0.85,
      0.85
@@ -972,12 +2339,12 @@
     "ease": "inOut"
    },
    {
-    "t": 16.8,
+    "t": 17.3,
     "alpha": 1,
     "ease": "out"
    },
    {
-    "t": 17.5,
+    "t": 18.0,
     "panel": [
      "warning",
      1
@@ -985,15 +2352,15 @@
     "ease": "inOut"
    },
    {
-    "t": 17.7,
+    "t": 18.2,
     "down": true
    },
    {
-    "t": 17.95,
+    "t": 18.45,
     "down": false
    },
    {
-    "t": 18.6,
+    "t": 19.0,
     "alpha": 0,
     "ease": "inOut"
    }
@@ -1002,232 +2369,193 @@
  "captions": [
   {
    "t0": 0.0,
-   "t1": 5.4,
+   "t1": 5.2,
    "text": "In Build choose Place what I look at, then hold use on a ghost block: it goes down at once. Nothing else can be placed.",
    "title": "1  Assist"
   },
   {
-   "t0": 5.4,
-   "t1": 13.8,
+   "t0": 5.2,
+   "t1": 14.3,
    "text": "Place everything in reach builds what is near you, lowest layer first, while you walk. Sped up here: four blocks a second in the game.",
    "title": "2  Sweep"
   },
   {
-   "t0": 13.8,
+   "t0": 14.3,
    "t1": 21.0,
-   "text": "On a server it asks first. Enable stays dim for three seconds so the warning gets read.",
+   "text": "On a server it asks first, and gives you three seconds to read the warning.",
    "title": "3  Servers"
   }
  ],
  "chips": [
   {
-   "t0": 1.4,
+   "t0": 1.0,
    "t1": 5.2,
    "rows": [
     [
      "Hold use",
-     "Place cobblestone"
+     "Place what I look at"
     ]
    ],
    "lit": [
     [
      0,
-     1.6,
-     4.6
+     1.5,
+     4.35
     ]
    ]
   }
  ],
  "overlays": [
   {
-   "type": "path",
-   "t0": 5.6,
+   "type": "disc",
+   "t0": 5.4,
    "t1": 13.6,
-   "points": [
-    [
-     9.6,
-     2,
-     10.4
-    ],
-    [
-     5.5,
-     2,
-     10.4
-    ],
-    [
-     5.5,
-     2,
-     10.4
-    ],
-    [
-     9.4,
-     2,
-     6.0
-    ],
-    [
-     5.5,
-     2,
-     1.7
-    ]
-   ],
-   "color": "dim",
-   "fade": 0.3
-  },
-  {
-   "type": "avatar",
-   "t0": 5.6,
-   "t1": 13.6,
-   "at": [
-    9.6,
+   "center": [
+    9.9,
     2,
-    10.4
+    1.1
    ],
-   "yaw": 2,
+   "radius": 5.0,
    "fade": 0.3,
    "keys": [
     {
-     "t": 5.6,
-     "at": [
-      9.6,
+     "t": 5.4,
+     "ease": "linear",
+     "center": [
+      9.9,
       2,
-      10.4
-     ],
-     "yaw": 2
+      1.1
+     ]
     },
     {
-     "t": 5.6,
-     "walk": 1
-    },
-    {
-     "t": 6.5,
-     "walk": 1
-    },
-    {
-     "t": 6.8,
-     "at": [
-      5.5,
+     "t": 8.4,
+     "ease": "linear",
+     "center": [
+      9.9,
       2,
-      10.4
-     ],
-     "yaw": 2
-    },
-    {
-     "t": 6.9,
-     "walk": 0
-    },
-    {
-     "t": 9.7,
-     "walk": 0
-    },
-    {
-     "t": 9.8,
-     "at": [
-      5.5,
-      2,
-      10.4
-     ],
-     "yaw": 2
-    },
-    {
-     "t": 10.0,
-     "walk": 1
-    },
-    {
-     "t": 10.6,
-     "at": [
-      9.4,
-      2,
-      6.0
-     ],
-     "yaw": 3
-    },
-    {
-     "t": 11.2,
-     "walk": 1
+      9.9
+     ]
     },
     {
      "t": 11.4,
-     "at": [
-      5.5,
+     "ease": "linear",
+     "center": [
+      1.1,
       2,
-      1.7
-     ],
-     "yaw": 0
+      9.9
+     ]
     },
     {
-     "t": 11.6,
-     "walk": 0
-    },
-    {
-     "t": 13.2,
-     "at": [
-      5.5,
+     "t": 13.0,
+     "ease": "linear",
+     "center": [
+      1.1,
       2,
-      1.7
-     ],
-     "yaw": 0
+      4.6
+     ]
     }
    ]
   },
   {
-   "type": "disc",
-   "t0": 5.6,
+   "type": "avatar",
+   "t0": 5.4,
    "t1": 13.6,
-   "center": [
-    9.6,
+   "at": [
+    9.9,
     2,
-    10.4
+    1.1
    ],
-   "radius": 4.4,
+   "yaw": 0,
    "fade": 0.3,
    "keys": [
     {
-     "t": 5.6,
-     "center": [
-      9.6,
+     "t": 5.4,
+     "yaw": 0
+    },
+    {
+     "t": 5.4,
+     "at": [
+      9.9,
       2,
-      10.4
+      1.1
      ]
     },
     {
-     "t": 6.8,
-     "center": [
-      5.5,
+     "t": 5.4,
+     "walk": 1
+    },
+    {
+     "t": 8.4,
+     "yaw": 0
+    },
+    {
+     "t": 8.4,
+     "ease": "linear",
+     "at": [
+      9.9,
       2,
-      10.4
+      9.9
      ]
     },
     {
-     "t": 9.8,
-     "center": [
-      5.5,
+     "t": 8.4,
+     "at": [
+      9.9,
       2,
-      10.4
+      9.9
      ]
     },
     {
-     "t": 10.6,
-     "center": [
-      9.4,
+     "t": 8.620000000000001,
+     "yaw": 1,
+     "ease": "inOut"
+    },
+    {
+     "t": 11.4,
+     "yaw": 1
+    },
+    {
+     "t": 11.4,
+     "ease": "linear",
+     "at": [
+      1.1,
       2,
-      6.0
+      9.9
      ]
     },
     {
      "t": 11.4,
-     "center": [
-      5.5,
+     "at": [
+      1.1,
       2,
-      1.7
+      9.9
      ]
     },
     {
-     "t": 13.2,
-     "center": [
-      5.5,
+     "t": 11.620000000000001,
+     "yaw": 2,
+     "ease": "inOut"
+    },
+    {
+     "t": 12.9,
+     "walk": 1
+    },
+    {
+     "t": 13.0,
+     "yaw": 2
+    },
+    {
+     "t": 13.0,
+     "ease": "linear",
+     "at": [
+      1.1,
       2,
-      1.7
+      4.6
      ]
+    },
+    {
+     "t": 13.15,
+     "walk": 0
     }
    ]
   }
@@ -1235,11 +2563,12 @@
  "panels": [
   {
    "type": "badge",
-   "t0": 1.4,
-   "t1": 5.6,
-   "title": "AUTO: ON",
+   "t0": 1.2,
+   "t1": 5.2,
    "right": "Assist  20/s",
-   "status": "Placed 15",
+   "status": "Placed #",
+   "count": 0,
+   "title": "AUTO: ON",
    "color": "cyan",
    "rect": [
     0.72,
@@ -1247,15 +2576,96 @@
     0.26,
     0.085
    ],
-   "fade": 0.3
+   "fade": 0.3,
+   "keys": [
+    {
+     "t": 1.2,
+     "count": 0
+    },
+    {
+     "t": 1.62,
+     "ease": "step",
+     "count": 1
+    },
+    {
+     "t": 1.81,
+     "ease": "step",
+     "count": 2
+    },
+    {
+     "t": 2.0,
+     "ease": "step",
+     "count": 3
+    },
+    {
+     "t": 2.19,
+     "ease": "step",
+     "count": 4
+    },
+    {
+     "t": 2.38,
+     "ease": "step",
+     "count": 5
+    },
+    {
+     "t": 2.57,
+     "ease": "step",
+     "count": 6
+    },
+    {
+     "t": 2.76,
+     "ease": "step",
+     "count": 7
+    },
+    {
+     "t": 2.95,
+     "ease": "step",
+     "count": 8
+    },
+    {
+     "t": 3.14,
+     "ease": "step",
+     "count": 9
+    },
+    {
+     "t": 3.33,
+     "ease": "step",
+     "count": 10
+    },
+    {
+     "t": 3.52,
+     "ease": "step",
+     "count": 11
+    },
+    {
+     "t": 3.71,
+     "ease": "step",
+     "count": 12
+    },
+    {
+     "t": 3.9,
+     "ease": "step",
+     "count": 13
+    },
+    {
+     "t": 4.09,
+     "ease": "step",
+     "count": 14
+    },
+    {
+     "t": 4.28,
+     "ease": "step",
+     "count": 15
+    }
+   ]
   },
   {
    "type": "badge",
-   "t0": 5.6,
+   "t0": 5.2,
    "t1": 13.6,
-   "title": "AUTO: ON",
    "right": "Sweep  4/s",
    "status": "Building what is in reach",
+   "title": "AUTO: ON",
    "color": "cyan",
    "rect": [
     0.72,
@@ -1267,8 +2677,8 @@
   },
   {
    "type": "warning",
-   "t0": 13.9,
-   "t1": 19.0,
+   "t0": 14.4,
+   "t1": 19.4,
    "title": "Auto-placing on a server",
    "text": "Auto-placing may break this server's rules and can get you banned. Build Buddy can't know what this server allows. Check the rules or ask the staff first. You're responsible for how you use it.",
    "buttons": [
@@ -1279,15 +2689,15 @@
    "wait": 3,
    "lit": -1,
    "rect": [
-    0.12,
-    0.12,
-    0.76,
-    0.68
+    0.14,
+    0.06,
+    0.72,
+    0.88
    ],
    "fade": 0.35,
    "states": [
     {
-     "t": 17.7,
+     "t": 18.2,
      "lit": 1
     }
    ]
@@ -1295,12 +2705,12 @@
  ],
  "sounds": [
   {
-   "t": 17.7,
+   "t": 18.2,
    "name": "ui_press",
    "volume": 0.8
   },
   {
-   "t": 17.95,
+   "t": 18.45,
    "name": "ui_release",
    "volume": 0.7
   }

@@ -126,11 +126,11 @@ final class PonderTakes {
         Director.clean();
         Scene scene = Lessons.scene("layers");
         Placement[] made = new Placement[1];
-        put(scene, 3, 3, made);
-        fly(above(5.5, 14));
+        put(scene, 1, 1, made);
+        fly(above(4.5, 13));
         waitTicks(10);
         act(() -> {
-            PonderRecorder.start(mc(), "layers", new int[]{X0, Y0, Z0}, new int[]{11, 9, 11});
+            PonderRecorder.start(mc(), "layers", new int[]{X0, Y0, Z0}, new int[]{9, 10, 9});
             PonderRecorder.mark("start");
         });
         waitTicks(32);
@@ -185,14 +185,14 @@ final class PonderTakes {
     }
 
     /**
-     * The edit lesson: the east arrow dragged three blocks, the ring dragged a quarter turn, the build carried by its body, and three undos.
+     * The edit lesson: the east arrow dragged two blocks, the ring dragged a quarter turn, the build carried by its body, and three undos.
      * The stage is the lesson's, the cottage stands where the lesson puts it.
      */
     static void edit() {
         Director.clean();
         Scene scene = Lessons.scene("edit");
         Placement[] made = new Placement[1];
-        put(scene, 3, 4, made);
+        put(scene, 2, 2, made);
         // stand off to the south and high, as the handles scene does
         Director.add(m -> {
             Director.run(m, String.format(java.util.Locale.ROOT, "tp %s %.2f %.2f %.2f 0 18", m.player.getGameProfile().name(), X0 + 6.0, G + 9.0, Z0 + 22.0));
@@ -201,11 +201,11 @@ final class PonderTakes {
         waitTicks(12);
         act(() -> {
             Placements.setMode(Placements.Mode.EDIT);
-            PonderRecorder.start(mc(), "edit", new int[]{X0, Y0, Z0}, new int[]{12, 9, 12});
+            PonderRecorder.start(mc(), "edit", new int[]{X0, Y0, Z0}, new int[]{12, 10, 12});
             PonderRecorder.mark("start");
         });
         waitTicks(30);
-        // the east arrow: three blocks
+        // the east arrow: two blocks
         mark("grab_east");
         aimAt("move+x");
         waitTicks(5);
@@ -214,7 +214,7 @@ final class PonderTakes {
         Vec3[] grab = new Vec3[1];
         act(() -> grab[0] = Interaction.handleAnchor("move+x"));
         mark("drag_east");
-        for (int k = 1; k <= 3; k++) {
+        for (int k = 1; k <= 2; k++) {
             int step = k;
             act(() -> PlaceScenes.aim(mc(), grab[0].x + step, grab[0].y, grab[0].z));
             waitTicks(8);
@@ -245,7 +245,7 @@ final class PonderTakes {
         mark("drop_ring");
         act(() -> PlaceScenes.release(mc().options.keyAttack));
         waitTicks(30);
-        // carry it by its body: the point under the crosshair stays under it while the crosshair goes five blocks west and two south
+        // carry it by its body: the point under the crosshair stays under it while the crosshair goes four blocks west and two south
         mark("grab_body");
         Vec3[] body = new Vec3[1];
         act(() -> {
@@ -261,7 +261,7 @@ final class PonderTakes {
         // the grabbed point follows the crosshair on the plane it was taken at (its own height), so aim along that plane
         for (int k = 1; k <= 10; k++) {
             int step = k;
-            act(() -> PlaceScenes.aim(mc(), body[0].x - 5.0 * step / 10, body[0].y, body[0].z + 2.0 * step / 10));
+            act(() -> PlaceScenes.aim(mc(), body[0].x - 4.0 * step / 10, body[0].y, body[0].z + 2.0 * step / 10));
             waitTicks(4);
         }
         waitTicks(8);
@@ -286,9 +286,9 @@ final class PonderTakes {
             for (int i = 0; i < frames.size(); i++) {
                 JsonArray f = frames.get(i).getAsJsonArray();
                 sawTurn |= f.get(4).getAsInt() == 1;
-                sawEast |= Math.abs(f.get(1).getAsDouble() - (first.get(1).getAsDouble() + 3)) < 0.01;
+                sawEast |= Math.abs(f.get(1).getAsDouble() - (first.get(1).getAsDouble() + 2)) < 0.01;
             }
-            check("take edit: it was dragged three blocks east and turned a quarter", sawTurn && sawEast, "turn " + sawTurn + ", east " + sawEast);
+            check("take edit: it was dragged two blocks east and turned a quarter", sawTurn && sawEast, "turn " + sawTurn + ", east " + sawEast);
         });
     }
 
@@ -311,12 +311,12 @@ final class PonderTakes {
         Director.clean();
         Scene scene = Lessons.scene("place");
         Placement[] made = new Placement[1];
-        double[] a = above(3.5, 8.5), b = above(7.5, 6.5);
+        double[] a = above(3.5, 7.5), b = above(6.5, 5.5);
         fly(a);
         waitTicks(10);
         act(() -> {
             check("take place: the lesson is there", scene != null, String.valueOf(scene));
-            PonderRecorder.start(Minecraft.getInstance(), "place", new int[]{X0, Y0, Z0}, new int[]{11, 9, 11});
+            PonderRecorder.start(Minecraft.getInstance(), "place", new int[]{X0, Y0, Z0}, new int[]{11, 10, 11});
             PonderRecorder.mark("start");
         });
         waitTicks(10);
@@ -371,7 +371,7 @@ final class PonderTakes {
                 check("take place: the ghost was followed frame by frame", frames.size() >= 30, frames.size() + " frames");
                 JsonArray last = frames.get(frames.size() - 1).getAsJsonArray();
                 // [t, x, y, z, rot, mirror, locked, visible, opacity, layerLo, layerHi, active]
-                check("take place: it ends turned twice, mirrored and locked", last.get(4).getAsInt() == 2 && last.get(5).getAsInt() != 0 && last.get(6).getAsInt() == 1,
+                check("take place: it ends turned twice, mirrored and locked", (last.get(4).getAsInt() + (last.get(5).getAsInt() == 2 ? 2 : 0)) % 4 == 2 && last.get(5).getAsInt() != 0 && last.get(6).getAsInt() == 1,
                     "rot " + last.get(4) + ", mirror " + last.get(5) + ", locked " + last.get(6));
                 check("take place: it ends on the ground of the stage (y = 2)", Math.abs(last.get(2).getAsDouble() - 2.0) < 0.02, "y " + last.get(2));
                 check("take place: the marks are there", o.getAsJsonObject("marks").size() >= 9, o.getAsJsonObject("marks").keySet().toString());

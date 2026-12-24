@@ -46,7 +46,7 @@ public final class SceneReader {
     private static final Set<String> TOP = Set.of("format", "id", "title", "summary", "tags", "action", "duration", "stage", "palette", "groups", "ops", "tracks", "captions", "chips", "overlays", "panels", "sounds");
     private static final Set<String> GROUP = Set.of("id", "mode", "pos", "layers", "start", "match");
     private static final Set<String> OP = Set.of("t", "group", "do", "cells", "layer", "layers", "box", "key", "all", "anim", "dur", "stagger", "order", "from");
-    private static final Set<String> CAMERA_FIELDS = Set.of("t", "ease", "yaw", "pitch", "zoom", "focus");
+    private static final Set<String> CAMERA_FIELDS = Set.of("t", "ease", "yaw", "pitch", "zoom", "close", "focus");
     private static final Set<String> GROUP_FIELDS = Set.of("t", "ease", "pos", "turn", "mirror", "alpha", "visible", "window", "scale");
     private static final Set<String> CURSOR_FIELDS = Set.of("t", "ease", "at", "screen", "panel", "down", "shape", "alpha");
     private static final Set<String> ITEM = Set.of("type", "id", "t0", "t1", "fade", "keys", "states");
@@ -77,7 +77,7 @@ public final class SceneReader {
         "warning", Set.of("rect", "title", "text", "buttons", "focus", "lit", "wait"),
         "bar", Set.of("rect", "label", "value", "done"),
         "stamp", Set.of("rect", "text", "color", "size"),
-        "badge", Set.of("rect", "title", "right", "status", "color", "icon"));
+        "badge", Set.of("count", "rect", "title", "right", "status", "color", "icon"));
 
     static Scene parse(JsonElement root) {
         JsonObject o = obj(root, "");

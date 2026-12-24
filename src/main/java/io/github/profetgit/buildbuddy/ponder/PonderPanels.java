@@ -14,14 +14,14 @@ final class PonderPanels {
     private PonderPanels() {
     }
 
-    static void draw(GuiGraphicsExtractor g, List<Snapshot.ItemView> panels, int vx, int vy, int vw, int vh) {
+    static void draw(GuiGraphicsExtractor g, PonderView view, Scene scene, List<Snapshot.ItemView> panels, int vx, int vy, int vw, int vh) {
         for (Snapshot.ItemView p : panels) {
-            double[] r = p.vec("rect", defaultRect(p.type()));
-            int x = vx + (int) Math.round(r[0] * vw), y = vy + (int) Math.round(r[1] * vh), w = (int) Math.round(r[2] * vw), h = (int) Math.round(r[3] * vh);
+            int[] r = place(p, vx, vy, vw, vh);
+            int x = r[0], y = r[1], w = r[2], h = r[3];
             float a = (float) p.alpha;
             switch (p.type()) {
-                case "library" -> library(g, p, x, y, w, h, a);
-                case "save" -> save(g, p, x, y, w, h, a);
+                case "library" -> library(g, view, scene, p, x, y, w, h, a);
+                case "save" -> save(g, view, scene, p, x, y, w, h, a);
                 case "list" -> list(g, p, x, y, w, h, a);
                 case "warning" -> warning(g, p, x, y, w, h, a);
                 case "bar" -> bar(g, p, x, y, w, h, a);
@@ -35,6 +35,25 @@ final class PonderPanels {
                 }
             }
         }
+    }
+
+    /** Where a panel stands: its share of the picture, but no taller than what is in it, in the middle of that share (the Library keeps its top). */
+    private static int[] place(Snapshot.ItemView p, int vx, int vy, int vw, int vh) {
+        double[] r = p.vec("rect", defaultRect(p.type()));
+        int x = vx + (int) Math.round(r[0] * vw), y = vy + (int) Math.round(r[1] * vh), w = (int) Math.round(r[2] * vw), h = (int) Math.round(r[3] * vh);
+        int need = switch (p.type()) {
+            case "library" -> 20 + p.props().strings("cards").size() * (CARD_H + 2) + 5;
+            case "warning" -> 22 + Ui.wrap(p.str("text", ""), w - 16, 5).size() * 10 + 12 + p.props().strings("buttons").size() * 19 + 5;
+            case "save" -> 60 + w / 3;
+            case "bar" -> h = Math.max(h, 29); // holds its words however low the picture is
+            case "list" -> 40 + p.props().rows("rows").size() * 16 + 24;
+            default -> h;
+        };
+        if (need < h) {
+            if (!p.type().equals("library")) y += (h - need) / 2;
+            h = need;
+        }
+        return new int[]{x, y, w, h};
     }
 
     /**
@@ -51,12 +70,13 @@ final class PonderPanels {
         }
         if (item == null) return null;
         Snapshot.ItemView p = new Snapshot.ItemView(item, snap.t, 1);
-        double[] r = p.vec("rect", defaultRect(type));
-        int x = vx + (int) Math.round(r[0] * vw), y = vy + (int) Math.round(r[1] * vh), w = (int) Math.round(r[2] * vw), h = (int) Math.round(r[3] * vh);
+        int[] r = place(p, vx, vy, vw, vh);
+        int x = r[0], y = r[1], w = r[2], h = r[3];
         return switch (type) {
-            case "library" -> new int[]{x + w / 2, y + 20 + row * 22 + 10};
+            case "library" -> new int[]{x + w / 2 + 12, y + 20 + row * (CARD_H + 2) + CARD_H / 2 + 2};
             case "save" -> row == 0 ? new int[]{x + w - 8 - 27, y + h - 8 - 8} : new int[]{x + 8 + Math.min(w / 3, h - 52) + 8 + (x + w - 8 - (x + 8 + Math.min(w / 3, h - 52) + 8)) / 2, y + 20 + 17};
-            case "list" -> new int[]{x + w / 2, y + 20 + (p.props().strings("header").isEmpty() ? 0 : 11) + row * 16 + 7};
+            // row 100 is the first of its buttons
+            case "list" -> row >= 100 ? new int[]{x + 8 + 26, y + h - 14} : new int[]{x + w / 2, y + 20 + (p.props().strings("header").isEmpty() ? 0 : 11) + row * 16 + 7};
             case "warning" -> {
                 int n = Math.max(1, p.props().strings("buttons").size());
                 int bh = 15, gap = 4, by = y + h - 8 - n * (bh + gap) + gap;
@@ -65,6 +85,9 @@ final class PonderPanels {
             default -> new int[]{x + w / 2, y + h / 2};
         };
     }
+
+    /** How tall a card of the mock Library is. */
+    private static final int CARD_H = 28;
 
     private static double[] defaultRect(String type) {
         return switch (type) {
@@ -86,29 +109,29 @@ final class PonderPanels {
         return Ui.withAlpha(color, a);
     }
 
-    private static void library(GuiGraphicsExtractor g, Snapshot.ItemView p, int x, int y, int w, int h, float a) {
+    private static void library(GuiGraphicsExtractor g, PonderView view, Scene scene, Snapshot.ItemView p, int x, int y, int w, int h, float a) {
         frame(g, x, y, w, h, a, p.str("title", "Library"));
         List<String> cards = p.props().strings("cards");
         int hot = (int) Math.round(p.num("hot", -1));
-        int rowH = 20, ry = y + 20;
+        int rowH = CARD_H, ry = y + 20;
         for (int i = 0; i < cards.size() && ry + rowH <= y + h - 4; i++, ry += rowH + 2) {
             boolean on = i == hot;
             Ui.blit(g, "button_0", x + 6, ry, w - 12, rowH, a);
             if (on) Ui.blit(g, "button_1", x + 6, ry, w - 12, rowH, a);
-            Ui.icon(g, "house", x + 10, ry + 2, false, 16, a);
-            Ui.text(g, Ui.fit(cards.get(i), w - 42), x + 30, ry + 6, fade(on ? Ui.WHITE : Ui.LINE, a));
+            if (a < 0.6f || !view.portrait(g, scene, i == 0 ? "ghost" : "card" + i, x + 9, ry + 2, rowH - 4)) Ui.icon(g, "house", x + 13, ry + (rowH - 16) / 2, false, 16, a);
+            Ui.text(g, Ui.fit(cards.get(i), w - 50), x + 38, ry + (rowH - 8) / 2, fade(on ? Ui.WHITE : Ui.LINE, a));
             if (on) Ui.marching(g, x + 4, ry - 2, w - 8, rowH + 4, fade(Ui.CYAN, a), p.t);
         }
     }
 
-    private static void save(GuiGraphicsExtractor g, Snapshot.ItemView p, int x, int y, int w, int h, float a) {
+    private static void save(GuiGraphicsExtractor g, PonderView view, Scene scene, Snapshot.ItemView p, int x, int y, int w, int h, float a) {
         frame(g, x, y, w, h, a, "Save a build");
         String name = p.str("name", "My cottage");
         int typed = (int) Math.round(p.num("typed", name.length()));
         // the picture of the build, as a framed square on the left
         int pw = Math.min(w / 3, h - 52), px = x + 8, py = y + 20;
         Ui.blit(g, "inset", px, py, pw, pw, a);
-        Ui.icon(g, "house", px + (pw - 32) / 2, py + (pw - 32) / 2, false, 32, a);
+        if (a < 0.6f || !view.portrait(g, scene, "cottage", px + 2, py + 2, pw - 4)) Ui.icon(g, "house", px + (pw - 32) / 2, py + (pw - 32) / 2, false, 32, a);
         int fx = px + pw + 8, fw = x + w - 8 - fx;
         Ui.text(g, "Name", fx, py, fade(Ui.DIM, a));
         Ui.blit(g, "inset_on", fx, py + 10, fw, 14, a);
@@ -143,7 +166,7 @@ final class PonderPanels {
         List<String> header = p.props().strings("header");
         int hot = (int) Math.round(p.num("hot", -1));
         int cols = rows.isEmpty() ? 2 : rows.get(0).size();
-        int needR = w - 120, haveR = w - 84, toL = w - 76;
+        int needR = w - 104, haveR = w - 74, toL = w - 65;
         int ry = y + 20;
         if (!header.isEmpty()) {
             Ui.text(g, header.get(0), x + 28, ry, fade(Ui.DIM, a));
@@ -236,9 +259,10 @@ final class PonderPanels {
         double v = Math.max(0, Math.min(1, p.num("value", 0)));
         Ui.text(g, Ui.fit(p.str("label", "Progress"), w / 2), x + 6, y + 5, fade(Ui.LINE, a));
         String pct = Math.round(v * 100) + "%";
-        Ui.right(g, pct, x + w - 6, y + 5, fade(v >= 0.999 ? Ui.GOOD : Ui.WHITE, a));
+        boolean done = p.bool("done", false) && v >= 0.999;
+        Ui.right(g, pct, x + w - 6 - (done ? 17 : 0), y + 5, fade(v >= 0.999 ? Ui.GOOD : Ui.WHITE, a));
         Ui.bar(g, x + 6, y + h - 11, w - 12, 6, v, p.t, a);
-        if (p.bool("done", false) && v >= 0.999) Ui.icon(g, "check", x + w - 4 - 16, y - 7, false, 16, a);
+        if (done) Ui.icon(g, "check", x + w - 5 - 16, y, false, 16, a);
     }
 
     /** The "done" stamp of the progress panel, as the HUD draws it: lands a little large, a ring of sparks. */
@@ -264,7 +288,7 @@ final class PonderPanels {
         Ui.text(g, p.str("title", ""), tx, y + 7, fade(accent, a));
         String right = p.str("right", "");
         if (!right.isEmpty()) Ui.right(g, right, x + w - 8, y + 7, fade(Ui.LINE, a));
-        String status = p.str("status", "");
+        String status = p.str("status", "").replace("#", String.valueOf(Math.round(p.num("count", 0))));
         if (!status.isEmpty()) Ui.text(g, Ui.fit(status, w - 16), x + 8, y + 19, fade(Ui.DIM, a));
     }
 }
