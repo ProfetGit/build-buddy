@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Build Buddy icon: a blueprint ghost of a little house, built block by block (pack-icon-animation skill, pure 2D).
+"""Build Buddy icon: a blueprint ghost of a little cottage, built block by block (pack-icon-animation skill, pure 2D).
 
 No Blockbench: every frame is ray-cast on a 128 px canvas from boxes in world units (24 px per unit, 2:1 isometric,
 12x12 texel textures at 2 px per texel), so squash, stairs and the ghost lines stay pixel-crisp. Boxes are either solid
-(textured) or ghost (blueprint lines + hatched translucent fill). The loop (4 s, 20 fps, 80 frames): the ghost house
-shimmers, eight pieces drop onto their ghosts (four walls, then the four stairs of the roof), each snaps with a squash,
-a flash and a ring; the house is done, a check pops and the shine runs over it; then it goes back to a ghost.
+(textured) or ghost (flat blueprint faces with clean lines). The loop (4 s): the ghost shimmers, nine pieces drop onto
+their ghosts (four walls, the left half of the roof, a pause that is the still, the right half, the chimney), each snaps
+with a squash; the windows light up, a check pops, the chimney smokes; then it goes back to a ghost.
 
-  python3 dev/make_icon.py [--options]
+  python3 dev/make_icon.py
 
-Textures: dev/make_textures.py -> dev/icon/sprites. Outputs in dev/icon/out/ (icon-animated.gif 256 px, icon-512.png),
+Textures: dev/icon/house.lua (Aseprite) -> dev/icon/sprites. Outputs in dev/icon/out/ (icon-animated.gif 256 px, icon-512.png),
 the jar icon src/main/resources/assets/buildbuddy/icon.png, dev/icon/contact.png.
 """
 import math
@@ -27,58 +27,71 @@ MOD_ICON = ROOT / "src/main/resources/assets/buildbuddy/icon.png"
 N = 128
 U = 24                      # px per unit along x and z (and up)
 HU = U // 2
-OX, OY = 64, 68             # screen position of world (0, 0, 0)
+OX, OY = 64, 65             # screen position of world (0, 0, 0)
 import os
 TICK = 20                       # the design's step rate: stepped beats (blink, sparks) hold for 1/20 s
 FPS = int(os.environ.get("CYANO_FPS", TICK))
 FRAMES = int(4.0 * FPS)
 LEN = FRAMES / FPS
-STILL_FRAME = 28
+STILL_FRAME = 30
 GIF_SIZE, GIF_LIMIT = 256, 256 * 1024
 
 H = lambda s: tuple(int(s[i:i + 2], 16) for i in (1, 3, 5))
-NAVY, GRID, GRID_MAJOR = H("#14385C"), H("#1E4E7E"), H("#28608F")
+NAVY, GRID, GRID_MAJOR = H("#14385C"), H("#1A4570"), H("#28608F")
 LINE, CYAN, DIM = H("#E8F6FF"), H("#7FE3FF"), H("#8BB6D8")
+PLOT, PLOT_GRID, PLOT_EDGE = H("#1B4C79"), H("#245C8C"), H("#4C9CCB")
 INK = H("#0A1B30")
-SHADE_TINT = np.array(H("#0E2042"), float)
-FACE_K = {0: 0.64, 1: 1.0, 2: 0.82}          # +x (right), +y (top), +z (left)
-GHOST_FILL = {0: 0.22, 1: 0.40, 2: 0.30}
-GHOST_FILL_RGB = np.array(H("#5FC3F0"), float)
+SHADE_TINT = np.array(H("#3A1F4A"), float)
+FACE_K = {0: 0.70, 1: 1.0, 2: 0.87}          # +x (right), +y (top), +z (left)
+INK_F = np.array(INK, float)
+GHOST_FILL = {0: 0.56, 1: 0.60, 2: 0.58}
+CYAN_DIM = H("#4DA9DA")
+HALO = H("#2E7DB4")
+GHOST_RGB = {0: np.array(H("#2272B2"), float), 1: np.array(H("#5CC0EE"), float), 2: np.array(H("#3795D2"), float)}
 
-TEX = {n: np.array(Image.open(SPR / f"{n}.png").convert("RGBA")) for n in ("planks", "window", "brick")}
+TEX = {p.stem: np.array(Image.open(p).convert("RGBA")) for p in SPR.glob("*.png") if Image.open(p).size in ((12, 12), (12, 15), (28, 12))}
+# ghost drawing of doors and windows: texel rectangles (x0, y0, x1, y1) outlined on the blueprint
+FEATURE = {"wall_window_l": (4, 3, 10, 9), "wall_door": (1, 4, 8, 15), "wall_window_r": (2, 3, 8, 9)}
 
-T = dict(shimmer=0.10, drop=[0.45, 0.65, 0.85, 1.05, 1.60, 1.76, 1.92, 2.08], fall=0.15, pre=0.15,
-         done=2.40, badge=2.50, reset=3.30, reset_gap=0.05)
+T = dict(shimmer=0.02, drop=[0.35, 0.50, 0.65, 0.80, 1.00, 1.15, 1.75, 1.90, 2.10], fall=0.15, pre=0.15,
+         done=2.40, badge=2.45, badge_off=3.10, reset=3.30, reset_gap=0.05)
 
 
 # ---- the house -------------------------------------------------------------------------------------------------------
 
+EAVE = 1 / 6
+WH = 1.25                                    # wall height
+ROOF = {1: ((14, 0, 4), (9, 4, 8), (4, 8, 12)),     # texels: depth from the ridge, bottom, top of each step; front slope
+        0: ((14, 0, 4), (10, 4, 8), (6, 8, 12))}    # the far slope: 4-texel steps stay hidden behind the ridge line
+
+
 class Piece:
-    def __init__(self, name, cell, boxes, tex):
-        self.name, self.cell, self.boxes, self.tex = name, cell, boxes, tex      # tex: {face: texture name}
+    def __init__(self, name, cell, boxes, tex, kind):
+        self.name, self.cell, self.boxes, self.tex, self.kind = name, cell, boxes, tex, kind      # tex: {face: texture name}
         self.pivot = (cell[0] + 0.5, cell[1], cell[2] + 0.5)
 
 
-def wall(name, cx, cz, window_face=None):
-    tex = {0: "planks", 1: "planks", 2: "planks"}
-    if window_face is not None:
-        tex[window_face] = "window"
-    return Piece(name, (cx, 0, cz), [((cx, 0, cz), (cx + 1, 1, cz + 1))], tex)
+def wall(name, cx, cz, right="planks", left="planks"):
+    return Piece(name, (cx, 0, cz), [((cx, 0, cz), (cx + 1, WH, cz + 1))], {0: right, 1: f"top_{cx}{cz}", 2: left}, "wall")
 
 
-def stair(name, cx, cz):
-    hi = ((cx, 1.5, cz), (cx + 1, 2, cz + 0.5)) if cz == 1 else ((cx, 1.5, cz + 0.5), (cx + 1, 2, cz + 1))
-    return Piece(name, (cx, 1, cz), [((cx, 1, cz), (cx + 1, 1.5, cz + 1)), hi], {0: "brick", 1: "brick", 2: "brick"})
+def slope(name, cx, cz):
+    x0, x1 = cx - EAVE * (cx == 0), cx + 1 + EAVE * (cx == 1)
+    boxes = [((x0, WH + lo / 12, 1 if cz else 1 - d / 12), (x1, WH + hi / 12, 1 + d / 12 if cz else 1)) for d, lo, hi in ROOF[cz]]
+    return Piece(name, (cx, WH, cz), boxes, {0: "gable", 1: "roof_top", 2: "roof_front"}, "roof")
 
 
-PIECES = [wall("w00", 0, 0), wall("w01", 0, 1, 2), wall("w11", 1, 1), wall("w10", 1, 0, 0),
-          stair("r00", 0, 0), stair("r10", 1, 0), stair("r01", 0, 1), stair("r11", 1, 1)]
+CHIMNEY = ((17 / 12, WH + 1, 2 / 3), (22 / 12, WH + 5 / 3, 13 / 12))
+PIECES = [wall("w00", 0, 0), wall("w01", 0, 1, left="wall_window_l"), wall("w10", 1, 0, right="wall_window_r"),
+          wall("w11", 1, 1, right="wall_side", left="wall_door"),
+          slope("r00", 0, 0), slope("r01", 0, 1), slope("r10", 1, 0), slope("r11", 1, 1),
+          Piece("chimney", (1, WH + 1, 0), [CHIMNEY], {0: "chimney", 1: "chimney_top", 2: "chimney"}, "chimney")]
+PIECES[-1].pivot = ((CHIMNEY[0][0] + CHIMNEY[1][0]) / 2, WH + 1, (CHIMNEY[0][2] + CHIMNEY[1][2]) / 2)
 
 YY, XX = np.mgrid[0:N, 0:N]
 PX, PY = XX + 0.5 - OX, YY + 0.5 - OY
 X0 = (PX / U + PY / HU) / 2
 Z0 = (PY / HU - PX / U) / 2
-EPS = 0.5 / U
 
 
 def cast(lo, hi):
@@ -91,11 +104,25 @@ def cast(lo, hi):
     return hit, s, face, X0 - s, -s, Z0 - s
 
 
-def sample(tex, u, v):
-    t = TEX[tex]
-    ix = np.clip((u * 12).astype(int), 0, 11)
-    iy = np.clip((v * 12).astype(int), 0, 11)
-    return t[iy, ix, :3].astype(float)
+def dilate(m, diag=True):
+    p = np.pad(m, 1)
+    o = p | np.roll(p, 1, 0) | np.roll(p, -1, 0) | np.roll(p, 1, 1) | np.roll(p, -1, 1)
+    if diag:
+        o |= np.roll(np.roll(p, 1, 0), 1, 1) | np.roll(np.roll(p, 1, 0), -1, 1) | np.roll(np.roll(p, -1, 0), 1, 1) | np.roll(np.roll(p, -1, 0), -1, 1)
+    return o[1:-1, 1:-1]
+
+
+def borders(ids):
+    """First pixel of every region seen from above and from the left: clean two-pixel steps on the 2:1 slopes."""
+    e = np.zeros((N, N), bool)
+    e[1:] |= ids[1:] != ids[:-1]
+    e[:, 1:] |= ids[:, 1:] != ids[:, :-1]
+    return e
+
+
+def texel(u, v, wrap, h=12):
+    ix, iy = np.floor(u * 12 + 1e-6).astype(int), np.floor(v * 12 + 1e-6).astype(int)
+    return (ix % 12, iy % 12) if wrap else (np.clip(ix, 0, 11), np.clip(iy, 0, h - 1))
 
 
 def shade(rgb, face):
@@ -103,79 +130,109 @@ def shade(rgb, face):
     return rgb * k + SHADE_TINT * (1 - k) * 0.5
 
 
-def solid_piece(p, move=(0, 0, 0), scale=(1, 1, 1)):
-    """Colour (N,N,3), depth (N,N), edge mask for the solid piece."""
-    sx, sy, sz = scale
-    px, py, pz = p.pivot
+def face_uv(f, fx, fy, fz, h=1.0):
+    return (1 - fz, h - fy) if f == 0 else (fx, h - fy) if f == 2 else (fx, fz)
+
+
+def solid_piece(p, move=(0, 0, 0), scale=(1, 1, 1), eave=False, lit=0.0):
+    """Colour (N,N,3), depth (N,N) for the solid piece with the eave's shadow on the wall, and its face map."""
+    sc, pv = np.array(scale, float), np.array(p.pivot)
     col = np.zeros((N, N, 3))
     depth = np.full((N, N), np.inf)
-    for lo, hi in p.boxes:
-        wlo = (px + (lo[0] - px) * sx + move[0], py + (lo[1] - py) * sy + move[1], pz + (lo[2] - pz) * sz + move[2])
-        whi = (px + (hi[0] - px) * sx + move[0], py + (hi[1] - py) * sy + move[1], pz + (hi[2] - pz) * sz + move[2])
-        hit, s, face, x, y, z = cast(wlo, whi)
+    ids = np.full((N, N), 9)
+    for b, (lo, hi) in enumerate(p.boxes):
+        wlo = pv + (np.array(lo) - pv) * sc + move
+        whi = pv + (np.array(hi) - pv) * sc + move
+        hit, s, face, *w = cast(wlo, whi)
         hit &= s < depth
-        lx = px + (x - move[0] - px) / sx
-        ly = py + (y - move[1] - py) / sy
-        lz = pz + (z - move[2] - pz) / sz
-        cx, cy, cz = p.cell
-        fx, fy, fz = lx - cx, ly - cy, lz - cz
+        l = [pv[k] + (w[k] - move[k] - pv[k]) / sc[k] for k in range(3)]
+        fx, fy, fz = (l[k] - p.cell[k] for k in range(3))
+        ids[hit] = face[hit]
         c = np.zeros((N, N, 3))
         for f in (0, 1, 2):
             m = hit & (face == f)
             if not m.any():
                 continue
-            if f == 0:
-                u, v = 1 - fz, 1 - fy
-            elif f == 2:
-                u, v = fx, 1 - fy
+            if p.kind == "roof" and f == 0:
+                ix = np.clip(np.floor((1 + 14 / 12 - l[2]) * 12 + 1e-6).astype(int), 0, 27)
+                iy = np.clip(np.floor((WH + 1 - l[1]) * 12 + 1e-6).astype(int), 0, 11)
+            elif p.kind == "roof" and f == 1:
+                ix, iy = texel(fx, ROOF[p.cell[2]][b][0] / 12 - np.abs(l[2] - 1), True)
             else:
-                u, v = fx, fz
-            c[m] = shade(sample(p.tex[f], u, v), f)[m]
-        for fidx, coords in ((0, ((z, wlo[2], whi[2]), (y, wlo[1], whi[1]))), (1, ((x, wlo[0], whi[0]), (z, wlo[2], whi[2]))),
-                             (2, ((x, wlo[0], whi[0]), (y, wlo[1], whi[1])))):
-            m = hit & (face == fidx)
-            e = np.zeros((N, N), bool)
-            for a, l, h_ in coords:
-                e |= (a - l < EPS) | (h_ - a < EPS)
-            c[m & e] = c[m & e] * 0.72 + np.array(INK, float) * 0.28
+                ix, iy = texel(*face_uv(f, fx, fy, fz, WH if p.kind == "wall" else 1.0), p.kind != "wall", len(TEX[p.tex[f]]))
+            t = TEX[p.tex[f]][iy, ix, :3].astype(float)
+            glass = np.zeros((N, N), bool)
+            if lit > 0 and p.tex[f] + "_lit" in TEX:
+                t2 = TEX[p.tex[f] + "_lit"][iy, ix, :3].astype(float)
+                glass = (t2 != t).any(2)
+                t = t * (1 - lit) + t2 * lit
+            sh = shade(t, f)
+            if glass.any():
+                sh[glass] = t[glass] * 0.6 * lit + sh[glass] * (1 - 0.6 * lit)
+            if eave and f != 1:
+                sh[(iy < 2) & ~glass] = sh[(iy < 2) & ~glass] * 0.66 + INK_F * 0.10
+            c[m] = sh[m]
         col[hit] = c[hit]
         depth[hit] = s[hit]
-    return col, depth
+    return col, depth, ids
 
 
-def ghost_piece(p, light=0.0, lines_only=False):
-    """Blueprint look: hatched translucent fill, 1 px lines on every face boundary. Returns colour, alpha, depth."""
+def ghost_house(states):
+    """Blueprint look of every ghost piece together: flat translucent faces, clean lines at each block and face border."""
+    depth = np.full((N, N), np.inf)
+    ids = np.zeros((N, N), int)
+    faces = np.zeros((N, N), int)
+    light = np.zeros((N, N))
+    hollow = np.zeros((N, N), bool)
+    for i, st in enumerate(states):
+        if not st["ghost"]:
+            continue
+        p = PIECES[i]
+        for b, (lo, hi) in enumerate(p.boxes):
+            hit, s, face, x, y, z = cast(lo, hi)
+            m = hit & (s < depth - 1e-9)
+            fid = 100 * (i + 1) + 10 * b + face
+            flat = (face == 0) if p.kind == "roof" else (face != 1) & (p.kind == "wall")
+            fid = np.where(flat, 9000 + (10 if p.kind == "roof" else 0) + face, fid)      # one wall, one gable: no seams
+            if p.kind == "roof" and p.cell[2] == 0:
+                fid = np.where(face == 1, 9100, fid)      # the far slope is only slivers: no lines in it
+            for f in (0, 2):
+                r = FEATURE.get(p.tex[f])
+                if r:
+                    ix, iy = texel(*face_uv(f, x - p.cell[0], y - p.cell[1], z - p.cell[2], WH), False, 15)
+                    fid = fid + 5 * ((face == f) & (ix >= r[0]) & (ix < r[2]) & (iy >= r[1]) & (iy < r[3]))
+            if p.kind == "roof":
+                fid = fid + 5 * ((face == 0) & (np.abs(z - 1) < 0.25) & (y > WH + 2 / 12) & (y < WH + 0.5))
+            depth[m], ids[m], faces[m] = s[m], fid[m], face[m]
+            light[m], hollow[m] = st["light"], st.get("lines", False)
+    mask = ids > 0
+    line = borders(ids)
+    rim = dilate(~mask) & mask
     col = np.zeros((N, N, 3))
     alpha = np.zeros((N, N))
-    depth = np.full((N, N), np.inf)
-    hatch = ((XX + YY) % 6 == 0)
-    for lo, hi in p.boxes:
-        hit, s, face, x, y, z = cast(lo, hi)
-        hit &= s < depth
-        c = np.zeros((N, N, 3))
-        a = np.zeros((N, N))
-        for f, coords in ((0, ((z, lo[2], hi[2]), (y, lo[1], hi[1]))), (1, ((x, lo[0], hi[0]), (z, lo[2], hi[2]))),
-                          (2, ((x, lo[0], hi[0]), (y, lo[1], hi[1])))):
-            m = hit & (face == f)
-            e = np.zeros((N, N), bool)
-            for av, l, h_ in coords:
-                e |= (av - l < EPS) | (h_ - av < EPS)
-            fill = GHOST_FILL[f] + 0.10 * hatch
-            line = np.array(LINE if f == 1 else CYAN, float)
-            line = line * (1 - light) + 255 * light
-            c[m] = GHOST_FILL_RGB
-            a[m] = 0.0 if lines_only else np.clip(fill[m], 0, 0.95)
-            c[m & e] = line
-            a[m & e] = 1.0
-        col[hit], alpha[hit], depth[hit] = c[hit], a[hit], s[hit]
-    return col, alpha, depth
+    for f in (0, 1, 2):
+        m = mask & (faces == f)
+        col[m] = GHOST_RGB[f]
+        alpha[m] = GHOST_FILL[f]
+    alpha[hollow] = 0.0
+    inner = line & mask & ~rim
+    for m, c in ((inner, np.array(CYAN, float)), (rim, np.array(LINE, float))):
+        col[m] = c * (1 - light[m][:, None]) + 255 * light[m][:, None]
+        alpha[m] = 1.0
+    quiet = np.isin(ids, (9015, 9100))
+    quiet[1:] |= quiet[:-1].copy()
+    quiet[:, 1:] |= quiet[:, :-1].copy()
+    col[quiet & inner] = CYAN_DIM
+    fill = mask & ~inner & ~rim
+    alpha[fill] = np.clip(alpha[fill] + 0.35 * light[fill], 0, 1)
+    return col, alpha, depth, mask
 
 
 # ---- animation tracks ------------------------------------------------------------------------------------------------
 
-SQUASH = [(1.30, 0.62, 1.30), (1.12, 0.90, 1.12), (0.94, 1.12, 0.94), (1.03, 0.96, 1.03)]
-FLASH = [0.60, 0.32, 0.12]
-SPAWN_H = 0.55
+SQUASH = [(1.05, 0.86, 1.05), (1.02, 0.95, 1.02), (1.0, 1.04, 1.0), (1.0, 1.0, 1.0)]
+FLASH = [0.16, 0.08, 0.0]
+SPAWN_H = 0.60
 
 
 def piece_state(i, t):
@@ -194,17 +251,16 @@ def piece_state(i, t):
     if t < tl - 1e-9:
         k = (t - td) / T["fall"]
         y = SPAWN_H * (1 - k * k)
-        sc = (0.55, 0.55, 0.55) if f(t) == f(td) else (1, 1, 1)
-        return dict(ghost=True, light=0.0, lines=True, solid=True, move=y, scale=sc, flash=0.5 if f(t) == f(td) else 0.0)
+        return dict(ghost=True, light=0.0, lines=True, solid=True, move=y, scale=(1, 1, 1), flash=0.0)
     if t < tr - 1e-9:
         n = (t - tl) * TICK + 1e-6
         sc = tuple(float(np.interp(n, range(len(SQUASH) + 1), [q[c] for q in SQUASH] + [1.0])) for c in range(3))
+        if PIECES[i].kind == "chimney":
+            sc = (1, 1, 1)
         fl = float(np.interp(n, range(len(FLASH) + 1), FLASH + [0.0]))
         return dict(ghost=False, light=0.0, solid=True, move=0.0, scale=sc, flash=fl)
     n = f(t) - f(tr)
-    if n == 0:
-        return dict(ghost=False, light=0.0, solid=True, move=0.0, scale=(1.06, 1.06, 1.06), flash=0.85)
-    return dict(ghost=True, light=max(0.0, 0.8 - 0.25 * (n - 1)), solid=False)
+    return dict(ghost=True, light=max(0.0, 1.0 - 0.28 * n), solid=False)
 
 
 # ---- fx ---------------------------------------------------------------------------------------------------------------
@@ -229,15 +285,14 @@ def paste_grid(rgb, a, rows, cols, x, y, scale=1):
 
 
 def badge(rgb, a, k):
-    """Green check with an ink outline and a light top edge, popping in at scale k (0..1.3) at the top right of the house."""
+    """Green check with an ink outline and a light top edge, popping in at scale k (0..1.3) at the lower right."""
     if k <= 0:
         return
-    size = 2 if k >= 0.7 else 1
+    size = 3 if k >= 0.7 else 2
     w, h = 8 * size, 6 * size
     layer = np.zeros((N, N, 3))
     la = np.zeros((N, N))
-    ox = OX + 40 - w // 2 + (0 if size == 2 else 4)
-    oy = OY - 52 + (0 if size == 2 else 3)
+    ox, oy = 100 - w // 2, 105 - h // 2
     paste_grid(layer, la, CHECK, GREEN, ox, oy, size)
     m = la > 0
     lit = np.zeros_like(m)
@@ -246,12 +301,8 @@ def badge(rgb, a, k):
     dark[:-1] = m[:-1] & ~m[1:]
     layer[lit] = H("#9CF5B0")
     layer[dark] = H("#2A8A48")
-    ring = np.zeros_like(m)
-    for dy in (-1, 0, 1):
-        for dx in (-1, 0, 1):
-            ring |= np.roll(np.roll(m, dy, 0), dx, 1)
-    ring &= ~m
-    rgb[ring] = H("#0C3320")
+    ring = dilate(dilate(m), False) & ~m
+    rgb[ring] = INK
     a[ring] = 1.0
     rgb[m] = layer[m]
     a[m] = 1.0
@@ -274,7 +325,9 @@ def ring_fx(rgb, a, cell, n):
     cy = OY + HU * (cell[0] + cell[2] + 1) - U * cell[1]
     r = float(np.interp(n, range(6), [5, 11, 17, 23, 28, 32]))
     d = np.abs(XX + 0.5 - cx) / 2 + np.abs(YY + 0.5 - cy)
-    m = np.abs(d - r / 2) < 0.75
+    inside = d < r / 2
+    m = inside & ~(np.roll(inside, 1, 0) & np.roll(inside, -1, 0))
+    m = dilate(m, False) & ~inside
     colr = [LINE, LINE, CYAN, CYAN, DIM, DIM][ni]
     rgb[m] = colr
     a[m] = 1.0
@@ -282,45 +335,36 @@ def ring_fx(rgb, a, cell, n):
 
 def shimmer(light_mask_a, t):
     """A diagonal band that sweeps over the ghost lines: returns an (N,N) mask."""
-    k = (t - T["shimmer"]) / 0.32
+    k = (t - T["shimmer"]) / 0.48
     if k < 0 or k > 1:
         return None
-    pos = -20 + k * (N + 40)
+    pos = -62 + k * (N + 72)
     d = (XX - YY * 0.5) - pos
     return (d > -5) & (d < 5)
 
 
-def paper_bg(w=N, h=N, ax=0, marks=True):
-    """Blueprint paper on a w x h canvas whose art canvas starts at column ax: navy, a grid every 16 px (brighter every 64),
-    corner marks, a dashed plot round the footprint."""
+def paper_bg(w=N, h=N, ax=0, marks=True, grid=True):
+    """Blueprint paper on a w x h canvas whose art canvas starts at column ax: navy, a 2 px grid every 16 px, corner marks."""
     rgb = np.empty((h, w, 3), np.uint8)
     rgb[:] = NAVY
-    for i in range(0, h, 16):
-        rgb[i, :] = GRID_MAJOR if i % 64 == 0 else GRID
-    for j in range(0, w, 16):
-        rgb[:, j] = GRID_MAJOR if j % 64 == 0 else GRID
-    for i in range(0, h, 64):
-        for j in range(0, w, 64):
-            rgb[i, max(j - 1, 0):j + 2] = DIM
-            rgb[max(i - 1, 0):i + 2, j] = DIM
-    m = 6
+    for i in range(16, h if grid else 0, 16):
+        rgb[i - 1:i + 1] = GRID
+    for j in range(16, w if grid else 0, 16):
+        rgb[:, j - 1:j + 1] = GRID
+    pad = 0.27
+    plot = (X0 > -pad) & (X0 < 2 + pad) & (Z0 > -pad) & (Z0 < 2 + pad)
+    edge = plot & ~(np.roll(plot, 1, 0) & np.roll(plot, -1, 0))
+    art = rgb[:N, ax:ax + N]
+    lit = np.all(art == GRID, axis=2)
+    art[plot] = PLOT
+    art[plot & lit] = PLOT_GRID
+    art[edge] = PLOT_EDGE
     if marks:
-        for cx, cy, sx, sy in ((m, m, 1, 1), (w - 1 - m, m, -1, 1), (m, h - 1 - m, 1, -1), (w - 1 - m, h - 1 - m, -1, -1)):
-            for k in range(6):
-                rgb[cy, cx + sx * k] = DIM
-                rgb[cy + sy * k, cx] = DIM
-    pad = 0.18
-    pts = [(-pad, -pad), (2 + pad, -pad), (2 + pad, 2 + pad), (-pad, 2 + pad)]
-    scr = [(ax + OX + U * (x - z), OY + HU * (x + z)) for x, z in pts]
-    for k in range(4):
-        (x0, y0), (x1, y1) = scr[k], scr[(k + 1) % 4]
-        steps = int(max(abs(x1 - x0), abs(y1 - y0)) * 2)
-        for s in range(steps + 1):
-            if (s // 7) % 2 == 0:
-                x = int(round(x0 + (x1 - x0) * s / steps))
-                y = int(round(y0 + (y1 - y0) * s / steps))
-                if 0 <= x < w and 0 <= y < h:
-                    rgb[y, x] = H("#3C86B8")
+        m, ln = 6, 10
+        for ys, xs in ((slice(m, m + 2), slice(m, m + ln)), (slice(m, m + ln), slice(m, m + 2))):
+            for fy in (1, -1):
+                for fx in (1, -1):
+                    rgb[::fy, ::fx][ys, xs] = DIM
     return rgb
 
 
@@ -329,6 +373,23 @@ BG = paper_bg()
 
 # ---- one frame --------------------------------------------------------------------------------------------------------
 
+def smoke(rgb, a, t):
+    """Three square puffs climbing from the chimney once the house is done."""
+    cx = OX + U * (PIECES[-1].pivot[0] - PIECES[-1].pivot[2])
+    cy = OY + HU * (PIECES[-1].pivot[0] + PIECES[-1].pivot[2]) - U * CHIMNEY[1][1]
+    for j in range(3):
+        k = (t - T["done"] - 0.10 - 0.22 * j) / 0.55
+        if not 0 <= k < 1 or t >= T["reset"]:
+            continue
+        r = [2, 3, 4, 3, 2][int(k * 5)]
+        x, y = int(cx - 6 * k + 1), int(cy - 3 - 17 * k)
+        d = np.maximum(np.abs(XX + 0.5 - x), np.abs(YY + 0.5 - y))
+        m = (d < r) & ~((np.abs(XX + 0.5 - x) > r - 1) & (np.abs(YY + 0.5 - y) > r - 1))
+        rgb[m] = LINE
+        rgb[m & (YY + 0.5 - y > r - 2)] = H("#B4D3EA")
+        a[m] = 1.0
+
+
 def frame(f):
     """The art layer of frame f: (RGBA uint8, ring/fx drawn in). Transparent where the paper shows through."""
     t = f / FPS
@@ -336,80 +397,91 @@ def frame(f):
     rgb = np.zeros((N, N, 3))
     a = np.zeros((N, N))
 
+    shadow = np.zeros((N, N), bool)
+    for p, st in zip(PIECES, states):
+        if p.kind == "wall" and st["solid"] and not st["ghost"]:
+            shadow |= (X0 > p.cell[0]) & (X0 < p.cell[0] + 1.42) & (Z0 > p.cell[2] + 0.12) & (Z0 < p.cell[2] + 1.12)
+    rgb[shadow] = INK
+    a[shadow] = 0.55
+
     for i, st in enumerate(states):
         n = (t - T["drop"][i] - T["fall"]) * TICK + 1e-6
         if i < 4 and 0 <= n < 6 and st["solid"] and not st["ghost"]:
             ring_fx(rgb, a, PIECES[i].cell, n)
 
+    lit = float(np.clip((t - T["done"]) / 0.12, 0, 1)) if t < T["reset"] else 0.0
     best_s = np.full((N, N), np.inf)
     scol = np.zeros((N, N, 3))
     smask = np.zeros((N, N), bool)
+    sids = np.full((N, N), -1)
     for i, st in enumerate(states):
         if not st["solid"]:
             continue
-        c, d = solid_piece(PIECES[i], (0, st["move"], 0), st["scale"])
+        eave = i < 4 and states[i + 4]["solid"] and not states[i + 4]["ghost"]
+        c, d, fid = solid_piece(PIECES[i], (0, st["move"], 0), st["scale"], eave, lit)
         if st.get("flash"):
             c = c * (1 - st["flash"]) + 255 * st["flash"]
         m = d < best_s
         best_s[m] = d[m]
         scol[m] = c[m]
+        sids[m] = (10 * i + fid)[m]
         smask |= m & np.isfinite(d)
+    # light on the edges a piece shows, never on the seam between two pieces
+    side = sids % 10
+    e = np.zeros((N, N), bool)
+    e[:-1] = (side[:-1] == 1) & np.isin(side[1:], (0, 2)) & (sids[:-1] // 10 == sids[1:] // 10)
+    scol[e & smask] = scol[e & smask] * 0.62 + np.array(H("#FFF2CF"), float) * 0.38
+    e[:] = False
+    e[:, :-1] = (side[:, :-1] == 2) & (side[:, 1:] == 0) & (sids[:, :-1] // 10 == sids[:, 1:] // 10)
+    scol[e & smask] = scol[e & smask] * 0.84 + np.array(H("#FFF2CF"), float) * 0.16
     # shine over the finished house
     ts = (t - T["done"]) / 0.34
     if 0 <= ts <= 1 and smask.any():
         pos = -30 + ts * (N + 60)
         d = (XX + YY * 0.5) - pos
-        band = smask & (d > -6) & (d < 5)
-        core = smask & (d > -3) & (d < 2)
-        scol[band] = scol[band] * 0.78 + 255 * 0.22
-        scol[core] = scol[core] * 0.55 + 255 * 0.45
-    ink = np.zeros((N, N), bool)
-    for dy in (-1, 0, 1):
-        for dx in (-1, 0, 1):
-            ink |= np.roll(np.roll(smask, dy, 0), dx, 1)
-    ink &= ~smask
+        for band, k in ((np.abs(d) < 8, 0.18), (np.abs(d) < 4, 0.30)):
+            band &= smask
+            scol[band] = scol[band] * (1 - k) + 255 * k
+
+    g_c, g_a, g_s, gmask = ghost_house(states)
+    halo = dilate(dilate(gmask & (g_a > 0)), False) & ~gmask
+    rgb[halo] = HALO
+    a[halo] = 1.0
+    ink = dilate(dilate(smask), False) & ~smask & ~gmask & ~halo
     rgb[ink] = INK
     a[ink] = 1.0
     rgb[smask] = scol[smask]
     a[smask] = 1.0
 
-    # ghosts: nearest ghost layer, over the solid when it is nearer
-    g_s = np.full((N, N), np.inf)
-    g_c = np.zeros((N, N, 3))
-    g_a = np.zeros((N, N))
-    for i, st in enumerate(states):
-        if not st["ghost"]:
-            continue
-        c, al, d = ghost_piece(PIECES[i], st["light"], st.get("lines", False))
-        m = d < g_s
-        g_s[m] = d[m]
-        g_c[m] = c[m]
-        g_a[m] = al[m]
     sh = shimmer(None, t)
     if sh is not None:
         glow = (g_a >= 0.999) & sh
-        g_c[glow] = g_c[glow] * 0.2 + 255 * 0.8
+        g_c[glow] = g_c[glow] * 0.4 + 255 * 0.6
         fill = (g_a > 0) & (g_a < 0.999) & sh
-        g_a[fill] = np.clip(g_a[fill] + 0.30, 0, 0.95)
-    over = np.isfinite(g_s) & (g_a > 0) & (g_s < best_s)
-    base_a = a.copy()
-    out_rgb = rgb.copy()
-    new_a = g_a + base_a * (1 - g_a)
-    mix = np.where(new_a[..., None] > 0, (g_c * g_a[..., None] + rgb * (base_a * (1 - g_a))[..., None]) / np.maximum(new_a[..., None], 1e-9), 0)
-    out_rgb[over] = mix[over]
-    a = np.where(over, new_a, a)
-    rgb = out_rgb
+        g_c[fill] = g_c[fill] * 0.78 + 255 * 0.22
+    over = gmask & (g_a > 0) & (g_s < best_s - 1e-6)
+    veil = over & smask & (g_a > 0) & (g_a < 0.999)
+    g_a[veil] = 0.68
+    tone = rgb[veil] @ np.array([0.30, 0.59, 0.11]) / 255      # what shows through is blueprint blue too: wood or red under blue goes muddy
+    rgb[veil] = np.array(H("#12406E"), float) + np.clip(tone * 1.5 - 0.35, 0, 1)[:, None] * (np.array(H("#C8F4FF"), float) - np.array(H("#12406E"), float))
+    ga = g_a[..., None]
+    na = g_a + a * (1 - g_a)
+    mix = (g_c * ga + rgb * (a[..., None] * (1 - ga))) / np.maximum(na[..., None], 1e-9)
+    rgb[over] = mix[over]
+    a[over] = na[over]
+
+    smoke(rgb, a, t)
 
     # sparkles and the check
     bk = (t - T["badge"]) * TICK + 1e-6
-    if t >= T["badge"] and t < T["reset"]:
+    if T["badge"] <= t < T["badge_off"]:
         k = 0.4 if bk < 1 else 1.0
         badge(rgb, a, k)
-    if t >= T["reset"]:
-        bk2 = (t - T["reset"]) * TICK + 1e-6
-        if bk2 < 2:
-            badge(rgb, a, 1.0 if bk2 < 1 else 0.4)
-    for j, (sx, sy, st0) in enumerate(((-40, -14, 0.0), (44, -4, 0.10), (-6, -46, 0.20), (22, 34, 0.30), (-34, 26, 0.38))):
+    if t >= T["badge_off"]:
+        bk2 = (t - T["badge_off"]) * TICK + 1e-6
+        if bk2 < 1:
+            badge(rgb, a, 0.4)
+    for j, (sx, sy, st0) in enumerate(((-40, -14, 0.0), (44, -4, 0.10), (-6, -46, 0.20), (48, -46, 0.30), (-34, 26, 0.38))):
         k = int(math.floor((t - T["done"] - st0) * TICK + 1e-6))
         step = {0: 2, 1: 1, 2: 1, 3: 2}.get(k)
         if step:

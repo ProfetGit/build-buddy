@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build Buddy icon textures, drawn from scratch (12x12 texels, 2 px each in the icon): oak siding, window, roof bricks.
+Superseded by dev/icon/house.lua (running this overwrites the current planks and brick).
 
   python3 dev/make_textures.py        # writes dev/icon/sprites/{planks,window,brick}.png and a review sheet
 """

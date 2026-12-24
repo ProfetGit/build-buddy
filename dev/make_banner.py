@@ -17,7 +17,7 @@ import make_icon as mi  # noqa: E402
 ROOT = mi.ROOT
 W, H = 1536, 512
 S = 4
-ART_X = 896
+ART_X = 960
 LAYERS = (("banner_title", 8, (72, 150)), ("banner_tagline", 6, (74, 300)))
 GIF_LIMIT = 5 * 1024 * 1024
 GRID = 8
