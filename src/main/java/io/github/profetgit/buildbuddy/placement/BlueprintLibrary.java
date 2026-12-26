@@ -42,7 +42,7 @@ public final class BlueprintLibrary {
         return io.github.profetgit.buildbuddy.ui.Settings.get().saveToSchematics ? litematicaDir() : ownDir();
     }
 
-    /** Every schematic (.litematic, .schem, .schematic) in both folders, sorted by name within each. */
+    /** Every schematic (.litematic, .schem, .schematic, .nbt) in both folders, sorted by name within each. */
     public static List<Path> files() {
         List<Path> out = new ArrayList<>();
         for (Path dir : List.of(ownDir(), litematicaDir())) {
@@ -79,7 +79,7 @@ public final class BlueprintLibrary {
     public static Path find(String name) {
         for (Path p : files()) {
             String n = p.getFileName().toString();
-            if (n.equalsIgnoreCase(name) || n.equalsIgnoreCase(name + ".litematic") || n.equalsIgnoreCase(name + ".schem") || n.equalsIgnoreCase(name + ".schematic")) return p;
+            if (n.equalsIgnoreCase(name) || n.equalsIgnoreCase(name + ".litematic") || n.equalsIgnoreCase(name + ".schem") || n.equalsIgnoreCase(name + ".schematic") || n.equalsIgnoreCase(name + ".nbt")) return p;
         }
         return null;
     }

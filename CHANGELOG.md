@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.0.102
+
+- Blocks that have to be taken away are now marked in magenta: anything standing where the build has air. Grass, water, a thin snow layer and other things you can build over are not marked. The panel at the top and the Placed list say how many there are, a finished build keeps its ghost until they are gone, and the new "Show blocks to remove" setting under Ghost turns the marks off.
+- Chests, banners, heads, shulker boxes and other blocks that were invisible in the ghost now show as simple shapes facing the right way (also signs and beds on 1.21.1 and 1.20.1).
+- The pick block key (middle click) on a ghost block or a wrong block takes the item the build wants there.
+- Looking at a wrong or wrongly turned block says what should be there.
+- Structure files (.nbt) from structure blocks open like schematics.
+- Creative paste in your own world clears leftover snow: snow layers inside the build and ones that would be left floating. Snow resting on top of the build stays, and Ctrl+Z brings everything back.
+- Grass under a paste no longer turns grey.
+
 ## 0.0.99
 
 - The "How it works" lessons are made again from start to end, with a new cottage in all nine.

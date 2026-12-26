@@ -226,6 +226,46 @@ class SchematicReaderTest {
         unrelated.putString("hello", "world");
         NbtIo.writeCompressed(unrelated, dir.resolve("other.schem"));
         assertTrue(assertThrows(LitematicException.class, () -> SchematicReader.read(dir.resolve("other.schem"))).getMessage().contains("not a schematic this mod knows"));
-        assertTrue(SchematicReader.opens("A.SCHEM") && SchematicReader.opens("a.schematic") && SchematicReader.opens("a.litematic") && !SchematicReader.opens("a.nbt"));
+        assertTrue(SchematicReader.opens("A.SCHEM") && SchematicReader.opens("a.schematic") && SchematicReader.opens("a.litematic") && SchematicReader.opens("a.nbt") && !SchematicReader.opens("a.json"));
+    }
+
+    @Test
+    void vanillaStructure() throws IOException {
+        CompoundTag root = new CompoundTag();
+        root.putInt("DataVersion", now());
+        root.put("size", ints(2, 1, 2));
+        ListTag palette = new ListTag();
+        palette.add(SchematicReader.stateTag("minecraft:oak_stairs[facing=east]"));
+        palette.add(SchematicReader.stateTag("minecraft:structure_void"));
+        root.put("palette", palette);
+        ListTag blocks = new ListTag();
+        blocks.add(block(0, 1, 0));
+        blocks.add(block(1, 0, 1));
+        root.put("blocks", blocks);
+        Path file = dir.resolve("hut.nbt");
+        NbtIo.writeCompressed(root, dir.resolve("hut.nbt"));
+        Region r = SchematicReader.read(file, false).regions.get(0);
+        assertTrue(SchematicReader.opens("hut.nbt"));
+        assertEquals(Blocks.OAK_STAIRS, r.at(1, 0, 0).state().getBlock());
+        assertEquals(net.minecraft.core.Direction.EAST, r.at(1, 0, 0).state().getValue(net.minecraft.world.level.block.StairBlock.FACING));
+        assertTrue(r.at(0, 0, 0).isAir());
+        assertTrue(r.at(0, 0, 1).isAir());
+        assertEquals(1, r.nonAir());
+    }
+
+    @TempDir
+    Path dir;
+
+    private static ListTag ints(int... values) {
+        ListTag list = new ListTag();
+        for (int v : values) list.add(net.minecraft.nbt.IntTag.valueOf(v));
+        return list;
+    }
+
+    private static CompoundTag block(int state, int x, int z) {
+        CompoundTag b = new CompoundTag();
+        b.put("pos", ints(x, 0, z));
+        b.putInt("state", state);
+        return b;
     }
 }

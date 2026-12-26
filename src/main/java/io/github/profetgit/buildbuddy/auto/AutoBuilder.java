@@ -798,6 +798,12 @@ public final class AutoBuilder {
         return new ItemStack(item);
     }
 
+    /** The pick-block key on a ghost block: takes the item in hand. False when the player has none. */
+    public static boolean take(Minecraft mc, Item item) {
+        if (mode == Mode.OFF) workSlot = -1;
+        return hold(mc, mc.player, item);
+    }
+
     /** Puts the item in the player's hand: select its hotbar slot, or swap it in from the bag (into an empty hotbar slot if there is one). */
     private static boolean hold(Minecraft mc, LocalPlayer p, Item item) {
         Inventory inv = p.getInventory();

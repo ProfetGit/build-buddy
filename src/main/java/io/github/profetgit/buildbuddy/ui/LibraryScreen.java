@@ -307,7 +307,7 @@ public final class LibraryScreen extends BaseScreen {
         Ui.icon(g, model.all().isEmpty() ? "folder" : "cube", cx - 16, cy - 40, false, 32, a);
         if (model.all().isEmpty()) {
             Ui.centered(g, "No blueprints yet", cx, cy, Ui.withAlpha(Ui.LINE, a));
-            Ui.centered(g, "Drop a schematic file (.litematic, .schem) onto the window,", cx, cy + 14, Ui.withAlpha(Ui.DIM, a));
+            Ui.centered(g, "Drop a schematic file (.litematic, .schem, .nbt) onto the window,", cx, cy + 14, Ui.withAlpha(Ui.DIM, a));
             Ui.centered(g, "or put one in the blueprints folder.", cx, cy + 25, Ui.withAlpha(Ui.DIM, a));
             sampleBtn = new int[]{cx - 62, cy + 42, 124, Ui.FOOT_H};
             Ui.mainButton(g, "lib#sample", sampleBtn[0], sampleBtn[1], sampleBtn[2], sampleBtn[3], "Add a sample house", null, lastMx, lastMy, down.equals("sample"), true);
@@ -503,7 +503,7 @@ public final class LibraryScreen extends BaseScreen {
         lastQuery = null;
         if (added > 0) Sfx.play(Sfx.COMPLETE);
         else Sfx.play(Sfx.ERROR);
-        say(added > 0 ? "Added " + added + (added == 1 ? " blueprint" : " blueprints") + (skipped > 0 ? ", skipped " + skipped : "") : "Only .litematic, .schem and .schematic files can be added.");
+        say(added > 0 ? "Added " + added + (added == 1 ? " blueprint" : " blueprints") + (skipped > 0 ? ", skipped " + skipped : "") : "Only .litematic, .schem, .schematic and .nbt files can be added.");
     }
 
     /** Dev demo: where the "Add a sample house" button is (null when the Library is not empty). */

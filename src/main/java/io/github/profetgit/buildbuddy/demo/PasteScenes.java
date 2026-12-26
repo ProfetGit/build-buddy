@@ -157,6 +157,61 @@ final class PasteScenes {
         act(() -> check("pastewater/no water is left behind after the undo", waterAround(ox, oz) == 0, waterAround(ox, oz) + " water blocks"));
     }
 
+    /** Snow layers around a paste: indoor and floating ones go, the ones on top stay, and the undo brings all of them back. */
+    static void pasteSnow() {
+        UiScenes.setup();
+        var bp = Samples.snowRoom();
+        BlockPos o = new BlockPos(40, Director.G + 1, 60);
+        BlockPos indoor = o.offset(2, 1, 2), overTorch = o.offset(6, 2, 1), overFence = o.offset(6, 2, 2), overSlab = o.offset(6, 2, 3),
+            roof = o.offset(3, 4, 3), aboveBox = o.offset(1, 5, 1), bare = o.offset(8, 1, 2), grass = o.offset(8, 0, 2);
+        var gone = java.util.List.of(indoor, overTorch, overFence, overSlab, aboveBox, bare);
+        var holder = new Object[1];
+        java.util.Map<BlockPos, BlockState>[] snap = new java.util.Map[1];
+        act(() -> {
+            var server = mc().getSingleplayerServer();
+            server.submit(() -> {
+                var level = server.overworld();
+                int flags = net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE;
+                level.setBlock(grass, net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.SNOWY, true), flags);
+                for (BlockPos at : gone) level.setBlock(at, net.minecraft.world.level.block.Blocks.SNOW.defaultBlockState(), flags);
+                level.setBlock(roof, net.minecraft.world.level.block.Blocks.SNOW.defaultBlockState(), flags);
+            }).join();
+        });
+        waitTicks(10);
+        act(() -> {
+            snap[0] = snapshot(o, 9, 6, 5);
+            check("pastesnow/the snow is there before", gone.stream().allMatch(PasteScenes::snowAt) && snowAt(roof), "");
+            var server = mc().getSingleplayerServer();
+            server.submit(() -> {
+                var part = PasteJob.Part.of(io.github.profetgit.buildbuddy.ghost.OrientedRegion.of(bp, bp.regions.get(0), io.github.profetgit.buildbuddy.placement.Orientation.NONE), o.getX(), o.getY(), o.getZ());
+                PasteJob job = new PasteJob(server.overworld(), java.util.List.of(part));
+                while (!job.work(50_000_000L, 1_000_000)) { }
+                holder[0] = job;
+            }).join();
+        });
+        waitTicks(10);
+        act(() -> {
+            check("pastesnow/indoor snow is removed", !snowAt(indoor), "");
+            check("pastesnow/snow floating over torch, fence and bottom slab is removed", !snowAt(overTorch) && !snowAt(overFence) && !snowAt(overSlab), "");
+            check("pastesnow/snow floating just above the box is removed", !snowAt(aboveBox), "");
+            check("pastesnow/snow in an empty column of the box is removed and its grass is green", !snowAt(bare) && !mc().level.getBlockState(grass).getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.SNOWY), String.valueOf(mc().level.getBlockState(grass)));
+            check("pastesnow/snow on the roof stays", snowAt(roof), String.valueOf(mc().level.getBlockState(roof)));
+            var server = mc().getSingleplayerServer();
+            server.submit(() -> {
+                PasteJob job = (PasteJob) holder[0];
+                job.beginUndo();
+                while (!job.work(50_000_000L, 1_000_000)) { }
+            }).join();
+        });
+        waitTicks(10);
+        act(() -> check("pastesnow/undo restores every cell", differences(snap[0]) == 0, differences(snap[0]) + " differ " + firstDiffs(snap[0])));
+        UiScenes.teardown();
+    }
+
+    private static boolean snowAt(BlockPos at) {
+        return mc().level.getBlockState(at).is(net.minecraft.world.level.block.Blocks.SNOW);
+    }
+
     private static int waterAround(int ox, int oz) {
         int n = 0;
         for (int y = Director.G - 2; y <= Director.G + 8; y++) for (int z = oz - 8; z <= oz + 8; z++) for (int x = ox - 8; x <= ox + 8; x++) {

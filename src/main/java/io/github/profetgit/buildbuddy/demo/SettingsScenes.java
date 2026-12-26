@@ -112,6 +112,9 @@ final class SettingsScenes {
         act(() -> check("settings/opacity slider sets the default (25 %)", Math.abs(Settings.get().opacity - 0.25f) < 0.011f, "opacity " + Settings.get().opacity));
         act(() -> drag("range", 0.5, 1.0));
         act(() -> check("settings/draw distance reaches the renderer", Settings.get().range == 512 && GhostRenderer.range == 512, "range " + Settings.get().range + ", renderer " + GhostRenderer.range));
+        // on a small window the last row of the tab starts below the panel
+        act(() -> screen().mouseScrolled(100, 100, 0, -10));
+        waitTicks(20);
         act(() -> {
             clickId("fade");
             clickId("verify");
@@ -124,6 +127,9 @@ final class SettingsScenes {
             clickId("verify");
         });
         act(() -> check("settings/switching them back works", GhostRenderer.fadeEnabled && GhostRenderer.verifyEnabled, "fade " + GhostRenderer.fadeEnabled + ", verify " + GhostRenderer.verifyEnabled));
+
+        act(() -> screen().mouseScrolled(100, 100, 0, 10));
+        waitTicks(20);
 
         // the other groups
         act(() -> clickId("tab:MATERIALS"));

@@ -947,6 +947,7 @@ public final class Interaction {
             }
         }
         io.github.profetgit.buildbuddy.auto.AutoBuilder.frame(mc, mode == Mode.IDLE);
+        if (mode == Mode.IDLE) GhostAim.frame(mc);
         outlines(mc, pos);
     }
 
@@ -1319,7 +1320,8 @@ public final class Interaction {
     private static void finishedTick(Minecraft mc) {
         Placement p = Placements.active();
         io.github.profetgit.buildbuddy.verify.Verifier v = keepFinished || p == null || !p.locked || !p.ready() ? null : GhostRenderer.verifierOf(p);
-        if (v == null || !v.hadWork() || v.phase() != io.github.profetgit.buildbuddy.verify.Verifier.Phase.DONE) {
+        // blocks still to be removed keep the ghost: its marks say where they are
+        if (v == null || !v.hadWork() || v.phase() != io.github.profetgit.buildbuddy.verify.Verifier.Phase.DONE || v.counts().extra() > 0) {
             finishing = null;
             return;
         }
@@ -1431,6 +1433,7 @@ public final class Interaction {
         }
         if (guide) nextBlock(mc, camera, active);
         CellHighlight.emit(camera);
+        ExtraHighlight.emit(camera);
     }
 
 
@@ -1447,7 +1450,8 @@ public final class Interaction {
             guideTarget = v.nextTarget(camera.x, camera.y, camera.z, active.layerLo, active.layerHi);
         }
         if (guideTarget == Verifier.NO_TARGET) {
-            hint(mc, "Nothing left to build here.");
+            int extra = v.counts().extra();
+            hint(mc, extra > 0 ? String.format(java.util.Locale.ROOT, "Nothing left to build here. %,d to remove (magenta).", extra) : "Nothing left to build here.");
             return;
         }
         int x = BlockPos.getX(guideTarget), y = BlockPos.getY(guideTarget), z = BlockPos.getZ(guideTarget);

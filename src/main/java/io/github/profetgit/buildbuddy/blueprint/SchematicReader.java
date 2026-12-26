@@ -39,7 +39,7 @@ public final class SchematicReader {
     /** Whether a file name is one this reader opens. */
     public static boolean opens(String fileName) {
         String n = fileName.toLowerCase(Locale.ROOT);
-        return n.endsWith(".litematic") || n.endsWith(".schem") || n.endsWith(".schematic");
+        return n.endsWith(".litematic") || n.endsWith(".schem") || n.endsWith(".schematic") || n.endsWith(".nbt");
     }
 
     public static Blueprint read(Path file) throws IOException {
@@ -54,7 +54,7 @@ public final class SchematicReader {
                 return LitematicReader.read(in, name.substring(0, name.length() - ".litematic".length()), fixShapes);
             }
         }
-        String stem = name.replaceFirst("(?i)\\.(schem|schematic)$", "");
+        String stem = name.replaceFirst("(?i)\\.(schem|schematic|nbt)$", "");
         CompoundTag root;
         try (InputStream in = new BufferedInputStream(Files.newInputStream(file))) {
             root = NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap());
@@ -71,7 +71,8 @@ public final class SchematicReader {
         if (Nbt.getCompound(s, "Blocks").isPresent()) bp = sponge3(s, fallbackName);
         else if (Nbt.getByteArray(s, "BlockData").isPresent() && Nbt.getCompound(s, "Palette").isPresent()) bp = sponge12(s, fallbackName);
         else if (Nbt.getByteArray(s, "Blocks").isPresent()) bp = mcedit(s, fallbackName);
-        else throw new LitematicException("This file is not a schematic this mod knows (it is not Sponge .schem, MCEdit .schematic or .litematic).");
+        else if (s.contains("size") && s.contains("blocks")) bp = structure(s, fallbackName);
+        else throw new LitematicException("This file is not a schematic this mod knows (it is not Sponge .schem, MCEdit .schematic, a structure .nbt or .litematic).");
         return fixShapes ? ShapeFixer.fix(bp) : bp;
     }
 
@@ -169,6 +170,49 @@ public final class SchematicReader {
             if (!p.isEmpty()) tag.put("Properties", p);
         }
         return tag;
+    }
+
+    // ---- vanilla structure .nbt (structure blocks, the game's own buildings)
+
+    private static Blueprint structure(CompoundTag s, String fallbackName) {
+        ListTag size = Nbt.getListOrEmpty(s, "size");
+        int sx = Nbt.getIntOr(size, 0, 0), sy = Nbt.getIntOr(size, 1, 0), sz = Nbt.getIntOr(size, 2, 0);
+        if (sx <= 0 || sy <= 0 || sz <= 0) throw new LitematicException("This structure is empty (its size is " + sx + " x " + sy + " x " + sz + ").");
+        long volume = (long) sx * sy * sz;
+        if (sx > 4096 || sy > 4096 || sz > 4096 || volume > 64_000_000L) throw new LitematicException("This structure is too big to load (" + sx + " x " + sy + " x " + sz + ").");
+        // some have several palettes to choose from at random (shipwrecks): the first is as good as any
+        ListTag given = s.contains("palettes") ? (ListTag) Nbt.getListOrEmpty(s, "palettes").get(0) : Nbt.getListOrEmpty(s, "palette");
+        ListTag palette = new ListTag();
+        palette.add(stateTag("minecraft:air"));
+        for (int i = 0; i < given.size(); i++) {
+            CompoundTag entry = Nbt.getCompoundOrEmpty(given, i);
+            boolean nothing = Nbt.getStringOr(entry, "Name", Nbt.getStringOr(entry, "id", "")).equals("minecraft:structure_void");
+            palette.add(nothing ? stateTag("minecraft:air") : entry.copy());
+        }
+        short[] blocks = new short[(int) volume];
+        List<CompoundTag> entities = new ArrayList<>();
+        ListTag list = Nbt.getListOrEmpty(s, "blocks");
+        for (int i = 0; i < list.size(); i++) {
+            CompoundTag b = Nbt.getCompoundOrEmpty(list, i);
+            ListTag pos = Nbt.getListOrEmpty(b, "pos");
+            int x = Nbt.getIntOr(pos, 0, -1), y = Nbt.getIntOr(pos, 1, -1), z = Nbt.getIntOr(pos, 2, -1), state = Nbt.getIntOr(b, "state", -1);
+            if (x < 0 || y < 0 || z < 0 || x >= sx || y >= sy || z >= sz || state < 0 || state >= given.size() || state >= 65535) {
+                throw new LitematicException("This structure is damaged: a block is outside its size or its palette.");
+            }
+            blocks[(y * sz + z) * sx + x] = (short) (state + 1);
+            if (Nbt.getCompound(b, "nbt").isPresent()) {
+                CompoundTag e = Nbt.getCompoundOrEmpty(b, "nbt").copy();
+                e.putInt("x", x);
+                e.putInt("y", y);
+                e.putInt("z", z);
+                entities.add(e);
+            }
+        }
+        int fileData = Nbt.getIntOr(s, "DataVersion", SPONGE_DEFAULT_VERSION);
+        int current = SharedConstants.getCurrentVersion().dataVersion().version();
+        Blueprint.Metadata metadata = new Blueprint.Metadata(fallbackName, Nbt.getStringOr(s, "author", ""), "", 0, 0, fileData);
+        Region region = LitematicReader.finishRegion("Main", 0, 0, 0, sx, sy, sz, palette, blocks, entities, fileData, current);
+        return new Blueprint(metadata, List.of(region));
     }
 
     // ---- MCEdit .schematic

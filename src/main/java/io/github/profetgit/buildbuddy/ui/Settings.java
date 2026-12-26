@@ -27,6 +27,8 @@ public final class Settings {
         public int range = 192;
         public boolean fade = true;
         public boolean verify = true;
+        /** Mark blocks standing where the build has air. */
+        public boolean showExtras = true;
         /** Where new builds are saved (and downloads and dropped files go): the game's schematics folder, which Litematica reads too; off = config/buildbuddy/blueprints. */
         public boolean saveToSchematics = true;
         // Materials
@@ -91,6 +93,7 @@ public final class Settings {
         GhostRenderer.range = data.range;
         GhostRenderer.verifyEnabled = data.verify;
         GhostRenderer.fadeEnabled = data.fade;
+        io.github.profetgit.buildbuddy.verify.Verifier.markExtras = data.showExtras;
     }
 
     /** Call after changing a field: applies it and schedules a save. */

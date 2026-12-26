@@ -1,8 +1,8 @@
 package io.github.profetgit.buildbuddy.verify;
 
-/** How a placement is getting on: blocks by state. Unknown and unloaded blocks are counted but never held against it; neither are {@code off} ones, the right block standing in another state (a turned stair), which count as built. */
-public record Counts(int correct, int missing, int wrong, int unknown, int unloaded, int off) {
-    public static final Counts EMPTY = new Counts(0, 0, 0, 0, 0, 0);
+/** How a placement is getting on: blocks by state. Unknown and unloaded blocks are counted but never held against it; neither are {@code off} ones, the right block standing in another state (a turned stair), which count as built, nor are {@code extra} ones, blocks standing where the blueprint has air. */
+public record Counts(int correct, int missing, int wrong, int unknown, int unloaded, int off, int extra) {
+    public static final Counts EMPTY = new Counts(0, 0, 0, 0, 0, 0, 0);
 
     /** Blocks that still have to be placed or fixed. */
     public int todo() {

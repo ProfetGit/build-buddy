@@ -701,6 +701,33 @@ public final class GhostRenderer {
         return s.pending == null ? null : s.pending.verifier;
     }
 
+    /** The verifier of a ghost baked where the placement is now, or null while the placement is on its way somewhere else. */
+    public static Verifier verifierInPlace(Placement p) {
+        Slot s = SLOTS.get(p);
+        Ghost g = s == null ? null : inPlace(s);
+        return g == null ? null : g.verifier;
+    }
+
+    private static Ghost inPlace(Slot s) {
+        for (Ghost g : new Ghost[]{s.current, s.pending}) if (g != null && g.verifier != null && g.matches(g.placement)) return g;
+        return null;
+    }
+
+    /** What the other shown, locked placements want to stand where. */
+    private static List<Verifier.Claim> claimsAgainst(Placement mine) {
+        List<Verifier.Claim> out = new ArrayList<>();
+        for (Placement p : Placements.all()) {
+            Slot s = p == mine || !p.locked ? null : SLOTS.get(p);
+            if (s == null) continue;
+            for (Ghost g : new Ghost[]{s.current, s.pending}) {
+                if (g == null || g.regions == null || !g.matches(p)) continue;
+                for (OrientedRegion r : g.regions) out.add(new Verifier.Claim(r, g.bakeOrigin.getX() + r.ox, g.bakeOrigin.getY() + r.oy, g.bakeOrigin.getZ() + r.oz));
+                break;
+            }
+        }
+        return out;
+    }
+
     /** A block changed in the client's world: every verifier that covers it is told. */
     public static void onBlockChanged(long packedPos) {
         for (Slot s : SLOTS.values()) {
@@ -723,7 +750,9 @@ public final class GhostRenderer {
         double px = mc.player.getX(), py = mc.player.getY(), pz = mc.player.getZ();
         for (Slot s : SLOTS.values()) {
             for (Ghost g : new Ghost[]{s.current, s.pending}) {
-                if (g != null && g.verifier != null) g.verifier.process(view, budget, px, py, pz);
+                if (g == null || g.verifier == null) continue;
+                g.verifier.setClaims(claimsAgainst(g.placement));
+                g.verifier.process(view, budget, px, py, pz);
             }
         }
     }

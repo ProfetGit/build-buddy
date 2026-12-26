@@ -114,9 +114,10 @@ public final class BuildBuddyHud {
         Verifier.Phase phase = v == null ? Verifier.Phase.CHECKING : v.phase();
         if (v != lastVerifier) {
             lastVerifier = v;
-            wasDone = phase == Verifier.Phase.DONE;
+            wasDone = phase == Verifier.Phase.DONE && v.counts().extra() == 0;
         }
-        boolean done = phase == Verifier.Phase.DONE;
+        // not finished for the eye while something still has to be taken away
+        boolean done = phase == Verifier.Phase.DONE && v.counts().extra() == 0;
         if (done && !wasDone && show) {
             doneAtNs = System.nanoTime();
             Sfx.play(Sfx.COMPLETE);
@@ -132,8 +133,18 @@ public final class BuildBuddyHud {
             int lo = Math.max(0, p.layerLo) + 1, hi = (p.layerHi < 0 ? p.sizeY() - 1 : Math.min(p.sizeY() - 1, p.layerHi)) + 1;
             side = (lo == hi ? "Layer " + lo : "Layers " + lo + "-" + hi) + " of " + p.sizeY();
         }
-        // a little wider for a long name, by whole pixels on both sides
+        String status = switch (phase) {
+            case CHECKING -> "Checking the world...";
+            case EMPTY -> c.extra() > 0 ? String.format(java.util.Locale.ROOT, "%,d %s to remove", c.extra(), c.extra() == 1 ? "block" : "blocks")
+                : c.unloaded() > 0 ? c.unloaded() + " blocks not loaded" : "Nothing to build";
+            case DONE -> c.extra() > 0 ? String.format(java.util.Locale.ROOT, "Built. %,d %s to remove", c.extra(), c.extra() == 1 ? "block" : "blocks")
+                : String.format(java.util.Locale.ROOT, "All %,d blocks in place", c.judged());
+            case BUILDING -> String.format(java.util.Locale.ROOT, "%,d", c.todo()) + " to go" + (c.extra() > 0 ? String.format(java.util.Locale.ROOT, ", %,d to remove", c.extra()) : "")
+                + (c.unloaded() > 0 ? "   (" + c.unloaded() + " not loaded)" : "");
+        };
+        // a little wider for a long name or line, by whole pixels on both sides
         int want = Math.max(196, Math.min(248, Ui.font().width(p.name) + Ui.font().width(side) + 26));
+        want = Math.max(want, Math.min(300, Ui.font().width(status) + 50));
         int w = Math.round(Motion.follow("hud#w", want, 0.07) / 2) * 2, h = 44, middle = (g.guiWidth() - w) / 2, y = 6 - (int) Math.round((1 - a) * 12);
         // on a small screen it moves over for the auto-placing badge
         int room = autoLeft == Integer.MAX_VALUE ? 0 : Math.min(0, Math.max(4 - middle, autoLeft - 4 - w - middle));
@@ -153,14 +164,8 @@ public final class BuildBuddyHud {
         float drawn = Motion.follow("hud#bar", (float) Math.max(0, Math.min(1, fraction)), 0.12);
         Ui.bar(g, x + 8, y + 19, w - 16, 8, drawn, t, inner);
         int percent = fraction < 1 ? Math.min(99, Math.round(drawn * 100)) : Math.round(drawn * 100);
-        String status = switch (phase) {
-            case CHECKING -> "Checking the world...";
-            case EMPTY -> c.unloaded() > 0 ? c.unloaded() + " blocks not loaded" : "Nothing to build";
-            case DONE -> String.format(java.util.Locale.ROOT, "All %,d blocks in place", c.judged());
-            case BUILDING -> String.format(java.util.Locale.ROOT, "%,d", c.todo()) + " to go" + (c.unloaded() > 0 ? "   (" + c.unloaded() + " not loaded)" : "");
-        };
         // the words on the left, the share on the right, where the stamp comes down when it is finished
-        Ui.text(g, status, x + 8, y + 31, Ui.withAlpha(phase == Verifier.Phase.DONE ? Ui.GOOD : phase == Verifier.Phase.BUILDING ? Ui.LINE : Ui.DIM, inner));
+        Ui.text(g, status, x + 8, y + 31, Ui.withAlpha(done ? Ui.GOOD : phase == Verifier.Phase.DONE ? Ui.LINE : phase == Verifier.Phase.BUILDING ? Ui.LINE : Ui.DIM, inner));
         if (phase == Verifier.Phase.CHECKING || phase == Verifier.Phase.BUILDING) Ui.right(g, percent + "%", x + w - 8, y + 31, Ui.withAlpha(Ui.CYAN, inner));
         stamp(g, done, x, y, w, h, t);
     }

@@ -16,6 +16,7 @@
     "LevelRendererMixin",
     "LocalPlayerMixin",
     "MinecraftMixin",
+    "PickBlockMixin",
     "MouseHandlerInvoker",
     "MouseHandlerMixin",
     "OptionsMixin",

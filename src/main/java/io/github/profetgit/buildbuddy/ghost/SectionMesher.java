@@ -152,11 +152,12 @@ final class SectionMesher {
                         byte status = mask == null ? Verifier.MISSING : mask[cell];
                         if (status == Verifier.CORRECT) continue;
                         BlockState state = region.state(x, y, z);
-                        if (state.isAir() || state.getRenderShape() != RenderShape.MODEL) continue;
+                        if (state.isAir() || state.getRenderShape() == RenderShape.INVISIBLE) continue;
                         tint[0] = status == Verifier.WRONG ? WRONG_TINT : status == Verifier.OFF ? OFF_TINT : 0;
                         pos.set(wx + x, wy + y, wz + z);
                         BlockStateModel model = models.get(state);
-                        renderer.tesselateBlock(out, x - x0, y - y0, z - z0, view, pos, state, model, state.getSeed(pos));
+                        if (hasQuads(model)) renderer.tesselateBlock(out, x - x0, y - y0, z - z0, view, pos, state, model, state.getSeed(pos));
+                        else quads[0] += standIn(builder, ps, models, StandIn.of(state, view, pos), x - x0, y - y0, z - z0, tint[0]);
                     }
                 }
                 (pass == 0 ? layerQuads : wetQuads)[y - y0 + 1] = quads[0];
@@ -168,6 +169,55 @@ final class SectionMesher {
             return null;
         }
         return new Baked(mesh, bytes, format, quads[0], layerQuads, wetQuads != null && wetQuads[h] > wetQuads[0] ? wetQuads : null);
+    }
+
+    private static boolean hasQuads(BlockStateModel model) {
+        var parts = new java.util.ArrayList<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart>();
+        model.collectParts(net.minecraft.util.RandomSource.create(0), parts);
+        for (var part : parts) {
+            if (!part.getQuads(null).isEmpty()) return true;
+            for (var side : net.minecraft.core.Direction.values()) if (!part.getQuads(side).isEmpty()) return true;
+        }
+        return false;
+    }
+
+    private static int standIn(BufferBuilder builder, PoseStack ps, net.minecraft.client.renderer.block.BlockStateModelSet models, StandIn.Shape shape, int x, int y, int z, int tint) {
+        int made = 0;
+        var instance = new com.mojang.blaze3d.vertex.QuadInstance();
+        var parts = new java.util.ArrayList<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart>();
+        for (StandIn.Box box : shape.boxes()) {
+            parts.clear();
+            models.get(box.skin()).collectParts(net.minecraft.util.RandomSource.create(0), parts);
+            ps.pushPose();
+            ps.translate(x + 0.5f, y + 0.5f, z + 0.5f);
+            ps.rotateAround(com.mojang.math.Axis.YP.rotationDegrees(shape.yaw()), 0, 0, 0);
+            ps.translate(box.x0() / 16 - 0.5f, box.y0() / 16 - 0.5f, box.z0() / 16 - 0.5f);
+            ps.scale((box.x1() - box.x0()) / 16, (box.y1() - box.y0()) / 16, (box.z1() - box.z0()) / 16);
+            for (var part : parts) {
+                for (var side : net.minecraft.core.Direction.values()) {
+                    int grey = switch (side) {
+                        case UP -> 255;
+                        case DOWN -> 128;
+                        case NORTH, SOUTH -> 204;
+                        default -> 153;
+                    };
+                    for (BakedQuad quad : part.getQuads(side)) {
+                        instance.setLightCoords(LightCoordsUtil.FULL_BRIGHT);
+                        int r = grey, g = grey, b = grey;
+                        if (tint != 0) {
+                            r = r * (tint >> 16 & 255) / 255;
+                            g = g * (tint >> 8 & 255) / 255;
+                            b = b * (tint & 255) / 255;
+                        }
+                        instance.setColor(0xFF000000 | r << 16 | g << 8 | b);
+                        builder.putBakedQuad(ps.last(), quad, instance);
+                        made++;
+                    }
+                }
+            }
+            ps.popPose();
+        }
+        return made;
     }
 
     /**
@@ -330,6 +380,10 @@ final class SectionMesher {
         void block(BlockState state, BlockPos pos, int x, int y, int z, int tint) {
             BakedModel model = models.getBlockModel(state);
             long seed = state.getSeed(pos);
+            if (!hasQuads(model, state, seed)) {
+                standIn(StandIn.of(state, view, pos), x, y, z, tint);
+                return;
+            }
             Vec3 off = state.getOffset(view, pos);
             float ox = (float) (x + off.x), oy = (float) (y + off.y), oz = (float) (z + off.z);
             for (Direction side : SIDES) {
@@ -341,6 +395,51 @@ final class SectionMesher {
             }
             random.setSeed(seed);
             faces(model.getQuads(state, null, random), state, pos, ox, oy, oz, tint);
+        }
+
+        private boolean hasQuads(BakedModel model, BlockState state, long seed) {
+            random.setSeed(seed);
+            if (!model.getQuads(state, null, random).isEmpty()) return true;
+            for (Direction side : SIDES) {
+                random.setSeed(seed);
+                if (!model.getQuads(state, side, random).isEmpty()) return true;
+            }
+            return false;
+        }
+
+        private void standIn(StandIn.Shape shape, int x, int y, int z, int tint) {
+            if (seen != null && !skip) return;
+            double turn = Math.toRadians(shape.yaw());
+            float cos = (float) Math.cos(turn), sin = (float) Math.sin(turn);
+            for (StandIn.Box box : shape.boxes()) {
+                BakedModel skin = models.getBlockModel(box.skin());
+                for (Direction side : SIDES) {
+                    random.setSeed(0);
+                    float shade = side == Direction.UP ? 1f : side == Direction.DOWN ? 0.5f : side.getAxis() == Direction.Axis.Z ? 0.8f : 0.6f;
+                    float r = shade, g = shade, b = shade;
+                    if (tint != 0) {
+                        r *= (tint >> 16 & 255) / 255f;
+                        g *= (tint >> 8 & 255) / 255f;
+                        b *= (tint & 255) / 255f;
+                    }
+                    for (BakedQuad q : skin.getQuads(box.skin(), side, random)) {
+                        int[] v = q.getVertices();
+                        int stride = v.length / 4;
+                        if (out.remaining() < 4 * GpuBuffer.STRIDE) out = MemoryUtil.memRealloc(out, out.capacity() * 2);
+                        for (int i = 0; i < 4; i++) {
+                            int at = i * stride;
+                            float px = (box.x0() + Float.intBitsToFloat(v[at]) * (box.x1() - box.x0())) / 16 - 0.5f;
+                            float py = (box.y0() + Float.intBitsToFloat(v[at + 1]) * (box.y1() - box.y0())) / 16;
+                            float pz = (box.z0() + Float.intBitsToFloat(v[at + 2]) * (box.z1() - box.z0())) / 16 - 0.5f;
+                            out.putFloat(x + 0.5f + px * cos + pz * sin).putFloat(y + py).putFloat(z + 0.5f - px * sin + pz * cos);
+                            out.put((byte) (int) (255 * r)).put((byte) (int) (255 * g)).put((byte) (int) (255 * b)).put((byte) 255);
+                            out.putFloat(Float.intBitsToFloat(v[at + 4])).putFloat(Float.intBitsToFloat(v[at + 5]));
+                            out.putShort((short) 240).putShort((short) 240);
+                        }
+                        quads++;
+                    }
+                }
+            }
         }
 
         private void faces(List<BakedQuad> faces, BlockState state, BlockPos pos, float ox, float oy, float oz, int tint) {
@@ -424,7 +523,7 @@ final class SectionMesher {
                             byte status = mask == null ? Verifier.MISSING : mask[cell];
                             if (status == Verifier.CORRECT) continue;
                             BlockState state = region.state(x, y, z);
-                            if (state.isAir() || state.getRenderShape() != RenderShape.MODEL) continue;
+                            if (state.isAir() || state.getRenderShape() == RenderShape.INVISIBLE) continue;
                             writer.block(state, pos.set(wx + x, wy + y, wz + z), x - x0, y - y0, z - z0, tint(status));
                         }
                     }

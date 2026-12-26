@@ -116,6 +116,7 @@ public final class SettingsScreen extends BaseScreen {
                     v -> (int) v + " ms"));
             }
             case GHOST -> {
+                r.add(new Toggle("showExtras", "Show blocks to remove", "Mark in magenta what stands where the build has air.", () -> d.showExtras, v -> d.showExtras = v));
                 r.add(new Slider("opacity", "Opacity of new ghosts", "How see-through a ghost is when you place it.", 5, 100, 5, () -> d.opacity * 100, v -> d.opacity = (float) (v / 100),
                     v -> (int) v + " %"));
                 r.add(new Slider("range", "Draw distance", "How far from you ghost blocks are drawn.", 64, 512, 16, () -> d.range, v -> d.range = (int) v,

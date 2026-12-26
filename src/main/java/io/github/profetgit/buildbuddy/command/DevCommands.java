@@ -200,7 +200,7 @@ public final class DevCommands {
         BlueprintLibrary.load(found, bp -> {
             loaded = bp;
             loadedRef = BlueprintLibrary.refOf(found);
-            loadedName = bp.meta.name().isBlank() ? found.getFileName().toString().replaceFirst("(?i)\\.(litematic|schem|schematic)$", "") : bp.meta.name();
+            loadedName = bp.meta.name().isBlank() ? found.getFileName().toString().replaceFirst("(?i)\\.(litematic|schem|schematic|nbt)$", "") : bp.meta.name();
             say(loadedName + ": " + bp.sizeX + " x " + bp.sizeY + " x " + bp.sizeZ + ", " + bp.totalBlocks() + " blocks, " + bp.regions.size() + " region(s), read in " + (System.nanoTime() - t0) / 1_000_000 + " ms.");
             if (!bp.unknownBlocks().isEmpty()) say("Unknown blocks (shown red): " + String.join(", ", bp.unknownBlocks()));
             say("Now /buildbuddy place, then aim and click.");
@@ -355,6 +355,7 @@ public final class DevCommands {
         }
         Counts c = v.counts();
         say(p.name + ": " + (v.scanned() ? Math.round(v.progress() * 100) + "% built. " : "still checking the world (" + Math.round(v.scanFraction() * 100) + "%). ") + c.correct() + " right, " + c.missing() + " missing, " + c.wrong() + " wrong"
+            + (c.extra() > 0 ? ", " + c.extra() + " to remove" : "")
             + (c.unknown() > 0 ? ", " + c.unknown() + " unknown blocks" : "") + (c.unloaded() > 0 ? ", " + c.unloaded() + " in chunks that are not loaded" : "") + (v.settled() ? "." : " (still checking)."));
         for (int l = 0; l < v.height; l++) {
             int todo = v.layerCount(l, Verifier.MISSING) + v.layerCount(l, Verifier.WRONG);

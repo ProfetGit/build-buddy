@@ -9,6 +9,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -60,6 +62,7 @@ public final class PasteJob implements PasteRun {
     private final long total;
     private int partIdx, colIdx, lx, ly, lz;
     private boolean inColumn;
+    private int snowPart, snowCol;
     private @Nullable ColumnOrder order;
     private volatile State state = State.RUNNING;
     private volatile long placed, same, unloaded;
@@ -178,6 +181,7 @@ public final class PasteJob implements PasteRun {
                             if (want.isAir() || r.unknown[pal]) continue;
                             pos.set(p.wx + x, p.wy + ly, p.wz + lz);
                             place(pos, want, p.blockEntities.get(idx));
+                            if (ly == 0 || r.states[blocks[idx - layer] & 0xFFFF].isAir() || r.unknown[blocks[idx - layer] & 0xFFFF]) settleGround(pos.below(), want);
                             if ((++budgetCheck & 63) == 0 && (System.nanoTime() >= end || placed + same >= limit)) return false;
                         }
                         lx = col[0];
@@ -192,8 +196,65 @@ public final class PasteJob implements PasteRun {
             partIdx++;
             order = null;
         }
+        if (!clearSnow(end, maxBlocks)) return false;
         state = State.DONE;
         return true;
+    }
+
+    /**
+     * Air cells are skipped and no neighbour pass runs, so snow layers can be left indoors or floating. Run once every part is in.
+     * Snow stays only if it can survive and, inside the box, lies right on the topmost block the blueprint has in its column.
+     */
+    private boolean clearSnow(long end, int maxCells) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int seen = 0; snowPart < parts.size(); snowPart++, snowCol = 0) {
+            Part p = parts.get(snowPart);
+            OrientedRegion r = p.region;
+            while (snowCol < r.sx * r.sz) {
+                if (seen >= maxCells || System.nanoTime() >= end) return false;
+                int x = p.wx + snowCol % r.sx, z = p.wz + snowCol / r.sx;
+                snowCol++;
+                seen += r.sy + 1;
+                if (!level.hasChunk(x >> 4, z >> 4)) continue;
+                int top = topBuilt(x, z);
+                boolean removed = false;
+                for (int y = p.wy; y <= p.wy + r.sy || removed; y++) {
+                    removed = false;
+                    pos.set(x, y, z);
+                    BlockState have = level.getBlockState(pos);
+                    if (!have.is(Blocks.SNOW) || built(x, y, z)) continue;
+                    boolean keep = have.canSurvive(level, pos) && (y >= p.wy + r.sy || (y > top && built(x, y - 1, z)));
+                    if (keep) continue;
+                    BlockPos at = pos.immutable();
+                    record(at, have, null);
+                    level.setBlock(at, Blocks.AIR.defaultBlockState(), FLAGS);
+                    settleGround(at.below(), Blocks.AIR.defaultBlockState());
+                    removed = true;
+                }
+            }
+        }
+        return true;
+    }
+
+    private boolean built(int x, int y, int z) {
+        for (Part p : parts) {
+            OrientedRegion r = p.region;
+            int lx = x - p.wx, ly = y - p.wy, lz = z - p.wz;
+            if (lx < 0 || ly < 0 || lz < 0 || lx >= r.sx || ly >= r.sy || lz >= r.sz) continue;
+            int pal = r.blocks[(ly * r.sz + lz) * r.sx + lx] & 0xFFFF;
+            if (!r.states[pal].isAir() || r.unknown[pal]) return true;
+        }
+        return false;
+    }
+
+    private int topBuilt(int x, int z) {
+        int top = Integer.MIN_VALUE;
+        for (Part p : parts) {
+            for (int y = p.wy + p.region.sy - 1; y >= p.wy && y > top; y--) {
+                if (built(x, y, z)) top = y;
+            }
+        }
+        return top;
     }
 
     private void place(BlockPos.MutableBlockPos pos, BlockState want, @Nullable CompoundTag data) {
@@ -212,6 +273,16 @@ public final class PasteJob implements PasteRun {
             if (made != null) BlockData.load(made, level.registryAccess(), data);
         }
         placed++;
+    }
+
+    /** No neighbour pass runs, so grass the paste stands on would keep "snowy" and show its untinted, grey top. */
+    private void settleGround(BlockPos ground, BlockState above) {
+        BlockState have = level.getBlockState(ground);
+        if (!have.hasProperty(BlockStateProperties.SNOWY)) return;
+        BlockState want = have.setValue(BlockStateProperties.SNOWY, above.is(BlockTags.SNOW));
+        if (want == have) return;
+        record(ground, have, null);
+        level.setBlock(ground, want, FLAGS);
     }
 
     private void record(BlockPos at, BlockState have, @Nullable BlockEntity entity) {

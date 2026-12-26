@@ -257,6 +257,8 @@ public final class Director {
                 case "safety" -> PlaceScenes.safety();
                 case "hints" -> PlaceScenes.hints();
                 case "verify" -> VerifyScenes.verify();
+                case "extras" -> ExtraScenes.extras();
+                case "standins" -> StandInScenes.standins();
                 case "verify-perf" -> VerifyScenes.perf();
                 case "hud" -> VerifyScenes.hud();
                 case "wheel" -> UiScenes.wheel();
@@ -268,6 +270,7 @@ public final class Director {
                 case "paste" -> PasteScenes.paste();
                 case "paste-ops" -> PasteScenes.pasteOps();
                 case "paste-water" -> PasteScenes.pasteWater();
+                case "pastesnow" -> PasteScenes.pasteSnow();
                 case "undo" -> UiScenes.undo();
                 case "layer-caps" -> UiScenes.layerCaps();
                 case "ghost-flicker" -> FlickerScenes.flicker();

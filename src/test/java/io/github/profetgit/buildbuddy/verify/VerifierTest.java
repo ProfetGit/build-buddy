@@ -326,6 +326,83 @@ class VerifierTest {
     }
 
     @Test
+    void aBlockWhereTheBlueprintHasAirIsExtraUntilItIsBroken() {
+        // a stone floor with two layers of air over it
+        Blueprint bp = blueprint(4, 3, 4, (c, k) -> c[1] == 0 ? STONE : null);
+        Verifier v = verifier(bp, Orientation.NONE, 0, 0, 0);
+        FakeWorld w = new FakeWorld();
+        buildAll(v, w);
+        w.set(1, 1, 1, DIRT);
+        w.set(2, 2, 2, Blocks.TORCH.defaultBlockState());
+        w.set(4, 1, 1, DIRT); // beside the box: not looked at
+        run(v, w);
+        assertEquals(2, v.counts().extra());
+        assertEquals(Verifier.EXTRA, v.statusAt(1, 1, 1));
+        assertEquals(0, v.counts().todo(), "extra blocks are neither missing nor wrong");
+        assertEquals(16, v.counts().judged());
+        assertEquals(1.0, v.progress(), 1e-9);
+        int version = v.version(0, 0);
+        w.set(1, 1, 1, Blocks.AIR.defaultBlockState());
+        v.markDirty(BlockPos.asLong(1, 1, 1));
+        run(v, w);
+        assertEquals(1, v.counts().extra());
+        assertEquals(version, v.version(0, 0), "the ghost has nothing to bake again");
+        w.set(2, 2, 2, Blocks.AIR.defaultBlockState());
+        v.markDirty(BlockPos.asLong(2, 2, 2));
+        run(v, w);
+        assertEquals(0, v.counts().extra());
+        assertEquals(Verifier.NONE, v.statusAt(2, 2, 2));
+    }
+
+    @Test
+    void whatCanBeBuiltOverIsNotExtra() {
+        Blueprint bp = blueprint(5, 1, 1, (c, k) -> null);
+        Verifier v = verifier(bp, Orientation.NONE, 0, 0, 0);
+        FakeWorld w = new FakeWorld();
+        w.set(0, 0, 0, Blocks.WATER.defaultBlockState());
+        w.set(1, 0, 0, Blocks.LAVA.defaultBlockState());
+        w.set(2, 0, 0, Blocks.SHORT_GRASS.defaultBlockState());
+        w.set(3, 0, 0, Blocks.SNOW.defaultBlockState());
+        run(v, w);
+        assertEquals(0, v.counts().extra());
+    }
+
+    @Test
+    void withTheMarksOffNothingIsExtra() {
+        Blueprint bp = blueprint(2, 1, 1, (c, k) -> c[0] == 0 ? STONE : null);
+        Verifier v = verifier(bp, Orientation.NONE, 0, 0, 0);
+        FakeWorld w = new FakeWorld();
+        w.set(1, 0, 0, DIRT);
+        Verifier.markExtras = false;
+        try {
+            run(v, w);
+            assertEquals(0, v.counts().extra());
+            assertEquals(1, v.counts().missing());
+        } finally {
+            Verifier.markExtras = true;
+        }
+        assertEquals(1, v.counts().extra(), "switched on again it is there without looking again");
+    }
+
+    @Test
+    void whatAnotherPlacementWantsIsNotExtra() {
+        Blueprint air = blueprint(3, 1, 1, (c, k) -> null);
+        Verifier v = verifier(air, Orientation.NONE, 0, 0, 0);
+        FakeWorld w = new FakeWorld();
+        w.set(1, 0, 0, STONE);
+        w.set(2, 0, 0, DIRT);
+        run(v, w);
+        assertEquals(2, v.counts().extra());
+        Blueprint other = blueprint(2, 1, 1, (c, k) -> c[0] == 0 ? STONE : null);
+        v.setClaims(List.of(new Verifier.Claim(OrientedRegion.of(other, other.regions.get(0), Orientation.NONE), 1, 0, 0)));
+        run(v, w);
+        assertEquals(1, v.counts().extra(), "the stone is wanted there; its air cell claims nothing");
+        v.setClaims(List.of());
+        run(v, w);
+        assertEquals(2, v.counts().extra());
+    }
+
+    @Test
     void lenientMatchingIgnoresWhatPlayersAndTheGameChange() {
         Matcher m = Matcher.LENIENT;
         BlockState stairs = Blocks.OAK_STAIRS.defaultBlockState();

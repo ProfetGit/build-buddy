@@ -57,7 +57,7 @@ public final class LibraryModel {
         public String title() {
             Info i = info;
             if (i != null && i.name() != null && !i.name().isBlank()) return i.name();
-            return fileName.replaceFirst("(?i)\\.(litematic|schematic|schem)$", "");
+            return fileName.replaceFirst("(?i)\\.(litematic|schematic|schem|nbt)$", "");
         }
 
         /** How a saved placement names this file (needs the game folders, so it is worked out when asked). */

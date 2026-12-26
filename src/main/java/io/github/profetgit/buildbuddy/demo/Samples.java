@@ -136,6 +136,38 @@ public final class Samples {
         return g.build("Build Buddy sample house");
     }
 
+    /** A small hut (floor and walls, a window hole, a hole in the floor) with a strip of empty yard beside it inside the same box. */
+    static Blueprint hutWithYard() {
+        Grid g = new Grid(11, 4, 7);
+        g.fill(0, 0, 0, 6, 0, 6, Blocks.STONE_BRICKS.defaultBlockState());
+        g.fill(0, 1, 0, 6, 3, 6, Blocks.OAK_PLANKS.defaultBlockState());
+        g.fill(1, 1, 1, 5, 3, 5, Blocks.AIR.defaultBlockState());
+        g.set(3, 2, 0, Blocks.AIR.defaultBlockState());
+        g.set(2, 0, 3, Blocks.AIR.defaultBlockState());
+        return g.build("Hut with a yard");
+    }
+
+    /** A row of the blocks without a block model, facing north, with a log wall behind for the ones that hang on it. */
+    static Blueprint standins() {
+        Grid g = new Grid(11, 3, 3);
+        g.fill(0, 0, 2, 10, 2, 2, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState());
+        g.set(0, 0, 0, Blocks.CHEST.defaultBlockState());
+        g.set(1, 0, 0, Blocks.ENDER_CHEST.defaultBlockState());
+        g.set(2, 0, 0, Blocks.OAK_SIGN.defaultBlockState().setValue(net.minecraft.world.level.block.StandingSignBlock.ROTATION, 8));
+        g.set(3, 0, 0, Blocks.BANNER.pick(net.minecraft.world.item.DyeColor.RED).defaultBlockState().setValue(net.minecraft.world.level.block.BannerBlock.ROTATION, 8));
+        g.set(5, 0, 0, Blocks.SKELETON_SKULL.defaultBlockState().setValue(net.minecraft.world.level.block.SkullBlock.ROTATION, 0));
+        g.set(6, 0, 0, Blocks.SHULKER_BOX.defaultBlockState());
+        g.set(7, 0, 0, Blocks.DECORATED_POT.defaultBlockState());
+        g.set(8, 0, 1, Blocks.BED.pick(net.minecraft.world.item.DyeColor.BLUE).defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.FACING, Direction.SOUTH));
+        g.set(8, 0, 0, Blocks.BED.pick(net.minecraft.world.item.DyeColor.BLUE).defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.FACING, Direction.SOUTH).setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.FOOT));
+        g.set(10, 0, 0, Blocks.SPRUCE_STAIRS.defaultBlockState());
+        g.set(1, 1, 1, Blocks.OAK_WALL_SIGN.defaultBlockState());
+        g.set(3, 1, 1, Blocks.WALL_BANNER.pick(net.minecraft.world.item.DyeColor.YELLOW).defaultBlockState());
+        g.set(5, 1, 1, Blocks.SKELETON_WALL_SKULL.defaultBlockState());
+        g.set(7, 1, 1, Blocks.CHEST.defaultBlockState());
+        return g.build("Shelf");
+    }
+
     /**
      * 5 wide (x), 4 tall (y), 3 deep (z) with the kinds auto-placing has to get right: a floor, a ring of walls with log corners,
      * panes and a door, a torch on a wall, a hanging lantern, top and bottom slabs, and a roof of stairs facing all four ways.
@@ -245,6 +277,20 @@ public final class Samples {
         return g.build("Build Buddy water pillar");
     }
 
+    /** A closed room, a torch, a fence and a bottom slab on a porch, a torch on the roof, and a bare column at x 8. */
+    static Blueprint snowRoom() {
+        Grid g = new Grid(9, 5, 5);
+        BlockState planks = Blocks.OAK_PLANKS.defaultBlockState();
+        g.fill(0, 0, 0, 7, 0, 4, planks);
+        g.fill(0, 1, 0, 4, 3, 4, planks);
+        g.fill(1, 1, 1, 3, 2, 3, Blocks.AIR.defaultBlockState());
+        g.set(6, 1, 1, Blocks.TORCH.defaultBlockState());
+        g.set(6, 1, 2, Blocks.OAK_FENCE.defaultBlockState());
+        g.set(6, 1, 3, Blocks.OAK_SLAB.defaultBlockState());
+        g.set(1, 4, 1, Blocks.TORCH.defaultBlockState());
+        return g.build("Build Buddy snow room");
+    }
+
     public static Blueprint tower() {
         Grid g = new Grid(9, 24, 9);
         BlockState brick = Blocks.STONE_BRICKS.defaultBlockState(), mossy = Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
@@ -307,6 +353,10 @@ public final class Samples {
     }
 
     /** A box of stone bricks, solid: what a mass fill can match exactly. */
+    static Blueprint empty(int sx, int sy, int sz) {
+        return new Grid(sx, sy, sz).build("empty");
+    }
+
     static Blueprint uniform(int sx, int sy, int sz) {
         Grid g = new Grid(sx, sy, sz);
         g.fill(0, 0, 0, sx - 1, sy - 1, sz - 1, Blocks.STONE_BRICKS.defaultBlockState());

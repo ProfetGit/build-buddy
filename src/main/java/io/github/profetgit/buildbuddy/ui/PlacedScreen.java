@@ -121,9 +121,10 @@ public final class PlacedScreen extends BaseScreen {
                 info += switch (v.phase()) {
                     case CHECKING -> "   checking...";
                     case EMPTY -> "";
-                    case DONE -> "   done";
+                    case DONE -> v.counts().extra() > 0 ? "   built" : "   done";
                     case BUILDING -> "   " + Math.round(v.progress() * 100) + "%";
                 };
+                if (v.counts().extra() > 0) info += String.format(java.util.Locale.ROOT, "   %,d to remove", v.counts().extra());
             } else if (p.status == Placement.Status.MISSING) {
                 info = "file missing";
             } else if (p.status == Placement.Status.FAILED) {

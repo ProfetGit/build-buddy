@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 /**
  * Compares the world with a placed blueprint, block by block, and keeps the answer up to date at a cost that follows
  * the edits, not the size of the build. Every cell of the placement has a state: not part of the build (air in the
- * blueprint), correct, missing, wrong, unknown (a block this game version does not have) or unloaded (its chunk is not
+ * blueprint; extra when a block that cannot simply be built over stands there), correct, missing, wrong, unknown (a block this game version does not have) or unloaded (its chunk is not
  * here, so nothing can be said). Cells are checked section by section at first, nearest the player first, within a time
  * budget per call; after that only the cells the world reports as changed are rechecked, ahead of anything else, so a
  * block placed shows up at once even while a huge build is still being scanned.
@@ -25,12 +25,22 @@ import net.minecraft.world.level.block.state.properties.SlabType;
  * cells change, which is how the ghost knows to bake it again.
  */
 public final class Verifier {
-    public static final byte NONE = 0, CORRECT = 1, MISSING = 2, WRONG = 3, UNKNOWN = 4, UNLOADED = 5, OFF = 6;
+    public static final byte NONE = 0, CORRECT = 1, MISSING = 2, WRONG = 3, UNKNOWN = 4, UNLOADED = 5, OFF = 6, EXTRA = 7;
     public static final long NO_TARGET = Long.MIN_VALUE;
     static final int SEC = 16;
-    private static final int STATES = 7;
+    private static final int STATES = 8;
+    /** Whether blocks standing where the blueprint has air are told apart for the player (Settings); they are tracked either way. */
+    public static volatile boolean markExtras = true;
     /** How many dirty cells are rechecked per slice of work before the clock is looked at again. */
     private static final int DIRTY_BATCH = 256;
+
+    /** A turned region of another placement at its world position: what it wants to stand somewhere is not in this one's way. */
+    public record Claim(OrientedRegion region, int wx, int wy, int wz) {
+        boolean wants(int x, int y, int z) {
+            int lx = x - wx, ly = y - wy, lz = z - wz;
+            return lx >= 0 && ly >= 0 && lz >= 0 && lx < region.sx && ly < region.sy && lz < region.sz && !region.state(lx, ly, lz).isAir();
+        }
+    }
 
     /** One turned region of the blueprint and what is known about each of its cells. */
     public static final class Part {
@@ -41,6 +51,8 @@ public final class Verifier {
         public final int nx, ny, nz;
         final int[] version;
         final boolean[] checked, queued, hasUnloaded;
+        /** Extra cells per section. */
+        public final int[] extras;
         /** Cells per palette slot and state: {@code [slot * STATES + state]}. */
         final int[] paletteCounts;
         final boolean[] air;
@@ -59,6 +71,7 @@ public final class Verifier {
             this.checked = new boolean[n];
             this.queued = new boolean[n];
             this.hasUnloaded = new boolean[n];
+            this.extras = new int[n];
             this.paletteCounts = new int[r.states.length * STATES];
             this.air = new boolean[r.states.length];
             for (int i = 0; i < air.length; i++) air[i] = r.states[i].isAir();
@@ -86,6 +99,7 @@ public final class Verifier {
     private boolean enqueued;
     private int pollTick;
     private long changes;
+    private List<Claim> claims = List.of();
     /** Sections looked at at least once, of all of them: until every one has been, the counts say nothing about the build. */
     private int checkedSections;
     private final int totalSections;
@@ -128,7 +142,7 @@ public final class Verifier {
     // ---- reading
 
     public Counts counts() {
-        return new Counts(counts[CORRECT], counts[MISSING], counts[WRONG], counts[UNKNOWN], counts[UNLOADED], counts[OFF]);
+        return new Counts(counts[CORRECT], counts[MISSING], counts[WRONG], counts[UNKNOWN], counts[UNLOADED], counts[OFF], markExtras ? counts[EXTRA] : 0);
     }
 
     /** How the build stands, for the people who read it: see {@link Phase}. */
@@ -280,6 +294,27 @@ public final class Verifier {
     }
 
     // ---- telling it about changes
+
+    /** The other shown placements. When those that reach into this one change, everything is looked at again. */
+    public void setClaims(List<Claim> others) {
+        List<Claim> near = new ArrayList<>();
+        for (Claim c : others) {
+            for (Part p : parts) {
+                if (c.wx() < p.wx + p.region.sx && p.wx < c.wx() + c.region().sx && c.wy() < p.wy + p.region.sy && p.wy < c.wy() + c.region().sy
+                    && c.wz() < p.wz + p.region.sz && p.wz < c.wz() + c.region().sz) {
+                    near.add(c);
+                    break;
+                }
+            }
+        }
+        if (near.equals(claims)) return;
+        claims = near;
+        if (!enqueued) return;
+        for (int pi = 0; pi < parts.size(); pi++) {
+            Part p = parts.get(pi);
+            for (int sec = 0; sec < p.sections(); sec++) enqueue(pi, p, sec);
+        }
+    }
 
     /** A block at this world position changed. Cheap: it only notes the position. */
     public void markDirty(long packedPos) {
@@ -451,7 +486,7 @@ public final class Verifier {
         byte now;
         boolean unloaded = false;
         if (p.air[pal]) {
-            now = NONE;
+            now = extra(world, p.wx + lx, p.wy + ly, p.wz + lz, p.status[idx]);
         } else if (r.unknown[pal]) {
             now = UNKNOWN;
         } else {
@@ -478,10 +513,25 @@ public final class Verifier {
             layers[layer][now]++;
             p.paletteCounts[pal * STATES + before]--;
             p.paletteCounts[pal * STATES + now]++;
-            p.version[p.sectionIndex(lx, ly, lz)]++;
+            int sec = p.sectionIndex(lx, ly, lz);
+            if (before == EXTRA) p.extras[sec]--;
+            if (now == EXTRA) p.extras[sec]++;
+            // nothing is drawn by the ghost in an air cell, so an extra coming or going is no reason to bake it again
+            if (!p.air[pal]) p.version[sec]++;
             changes++;
         }
         return unloaded;
+    }
+
+    /** An air cell of the blueprint: a block in the way, unless it can be built over or another placement wants one there. */
+    private byte extra(WorldView world, int x, int y, int z, byte before) {
+        // out of sight is not the same as cleared
+        if (!world.loaded(x >> 4, z >> 4)) return before;
+        BlockState actual = world.get(x, y, z);
+        if (actual.isAir() || actual.canBeReplaced()) return NONE;
+        for (Part p : parts) if (new Claim(p.region, p.wx, p.wy, p.wz).wants(x, y, z)) return NONE;
+        for (Claim c : claims) if (c.wants(x, y, z)) return NONE;
+        return EXTRA;
     }
 
     // ---- where to build next
